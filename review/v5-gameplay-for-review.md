@@ -104,4 +104,4 @@ A polar bear face button, our own drawing, sits beside the ♪ in the cafe's cor
 
 New player-facing text: Rhyming game, Last kana, Last two kana, Which one ends the same way?, ＿ ends with ＿. Look for ＿., N of M rhymes on the first try, No rhymes in your village yet., Learn a few more words and the bear will find some., Play again, Back to the cafe.
 
-Open for Amelia: the button's Japanese label. おなじ おと ("same sound") is in place until she picks.
+Button label: おなじ おと ("same sound"), confirmed by Amelia.
