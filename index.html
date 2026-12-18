@@ -993,6 +993,7 @@ function startLesson(id,step){
       <div class="pic">${pictureSVG(id)}</div>
       <div class="word" lang="ja">${w.kana}</div>
       <div class="en">${w.en}</div>
+      ${insideHTML(id)}
       <div class="row">${hearBtn(w)}</div>
       <button class="big go" id="next">Next</button>`,false);
     speak(w.kana);
@@ -1032,8 +1033,35 @@ function arrive(id,note){
   speak(wordOf(id).kana);
 }
 
+/* ============ WORDS INSIDE WORDS ============ */
+// hand-checked for the village's own words; looked-up words only when the kanji agree (子犬 holds 犬)
+const INSIDE={
+  niwatori:{parts:[['にわ','garden'],['とり','bird','tori']], gist:'A garden bird.'},
+  koneko:{parts:[['こ','child, little'],['ねこ','cat','neko']], gist:'A little cat.'},
+};
+function insideHTML(id){
+  const w=wordOf(id); let parts=null, gist='';
+  if(INSIDE[id]){ parts=INSIDE[id].parts; gist=INSIDE[id].gist; }
+  else if(isExtra(id)&&w.kanji&&w.kanji[0]){
+    const k=WORDS.find(x=>x.id!==id&&[...x.kana].length>=2&&learned(x.id)&&w.kana.includes(x.kana)&&x.kanji[0]&&w.kanji[0].includes(x.kanji[0]));
+    if(k) parts=[[k.kana,k.en,k.id]];
+  }
+  if(!parts) return '';
+  const known=parts.filter(q=>q[2]&&learned(q[2])).map(q=>q[0]);
+  return `<div class="note" style="font-size:16px;color:var(--ink);background:#fff3d6;border:2.5px dashed var(--line);border-radius:14px;padding:8px 10px;margin:2px 0">
+    <b>Inside this word:</b> ${parts.map(q=>`<span lang="ja" style="font-size:20px;font-weight:800">${q[0]}</span> = ${q[1]}`).join(' + ')}${gist?`. ${gist}`:''}
+    ${known.length?`<br>You already know <span lang="ja">${known.join('、')}</span>!`:''}</div>`;
+}
+
 /* ============ PROMPT-FIRST CORRECTION (Lyster & Ranta: prompt before modelling) ============ */
 // step 1: echo her try back, puzzled, with the doubtful part marked; step 2: pause at the gap and let her hear it; step 3: model it
+// the next letter she needs: the first one after the part of her try that is right
+function nextLetter(w,text){
+  const want=[...toHira(w.kana)], got=[...toHira(clean(text||''))], shown=c=>isKata(w.kana[0])?toKata(c):c;
+  let p=0; while(p<want.length&&p<got.length&&want[p]===got[p]) p++;
+  if(p>=want.length) return null;
+  return {head:want.slice(0,p).map(shown).join(''), next:shown(want[p])};
+}
 const MARK=t=>`<span style="background:#ffd9a8;border-radius:6px;padding:0 3px">${t}</span>`;
 function promptFor(w,text,tries){
   const want=[...toHira(w.kana)], got=[...toHira(clean(text))];
@@ -1047,7 +1075,8 @@ function promptFor(w,text,tries){
     let why='That part does not sound right to me.';
     const wb=want.slice(p,want.length-q).map(c=>c.normalize('NFD').replace(/[\u3099\u309a]/g,'')).join('');
     const gb=got.slice(p,got.length-q).map(c=>c.normalize('NFD').replace(/[\u3099\u309a]/g,'')).join('');
-    if(bad && wb===gb) why='Look at the little marks on that one.';
+    const nb=c=>c?c.normalize('NFD').replace(/[\u3099\u309a]/g,''):'';
+    if(bad && (wb===gb || (want[p]&&got[p]&&want[p]!==got[p]&&nb(want[p])===nb(got[p])))) why='Look at the little marks on that one.';
     else if(!bad) why='Something is missing there.';
     else if(gap===0) why='One letter too many?';
     speak(got.map(shown).join(''));
@@ -1055,7 +1084,9 @@ function promptFor(w,text,tries){
   }
   if(tries===2){
     speak(w.kana);
-    return {html:`Listen. <span lang="ja" style="font-size:22px">${head}${MARK('＿'.repeat(Math.max(1,gap)))}${tail}</span> Fill the gap.`};
+    if(p>=want.length) return {html:`Listen. <span lang="ja" style="font-size:22px">${w.kana}</span> One letter too many?`};
+    const rest=want.length-p-1;
+    return {html:`Listen. <span lang="ja" style="font-size:22px">${head}${MARK(shown(want[p]))}${'＿'.repeat(rest)}</span> ${p?`After ${head} comes ${shown(want[p])}.`:`It starts with ${shown(want[p])}.`}`};
   }
   speak(w.kana);
   return {html:`It's <span lang="ja" style="font-size:22px">${w.kana}</span>. Type it in.`};
@@ -1076,7 +1107,8 @@ function openRepair(id){
   $('hintBtn').onclick=()=>{
     hint++;
     if(hint===1) setNote(`It means “${w.en}”.`,'');
-    else { miss=true; setNote(`It means “${w.en}”. It starts with ${[...w.kana][0]}.`,''); }
+    else { miss=true; const cur=phoneKb&&$('typed')?$('typed').value:typed; const n=nextLetter(w,cur);
+      setNoteHTML(!n?`It means “${w.en}”. Check for an extra letter.`: n.head?`It means “${w.en}”. After <span lang="ja">${n.head}</span> comes ${MARK(n.next)}.`:`It means “${w.en}”. It starts with ${MARK(n.next)}.`,''); }
   };
   $('showBtn').onclick=()=>{ miss=true; setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); };
   onSubmit=(text)=>{
@@ -1094,6 +1126,7 @@ function openInfo(id){
     <div class="pic">${pictureSVG(id)}</div>
     <div class="word" lang="ja">${w.kana}</div>
     <div class="en">${w.en}</div>
+    ${insideHTML(id)}
     <div class="row">${hearBtn(w)}</div>`,false);
   speak(w.kana);
 }

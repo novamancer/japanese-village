@@ -36,3 +36,8 @@ Step 2: "Listen. ね＿ Fill the gap." (the word is spoken). Step 3: "It's ね�
 ## Wrong picks speak (build 4.2, Amelia)
 - Match step, wrong word tapped: it is spoken, and the note says: "That one is ペンギン, “penguin”. Try another."
 - Kana counter, wrong cloche: its letter is spoken, then the order again. Note: "That one is ふ. Listen again."
+
+## Words inside words + next-letter hints (build 4.3, Amelia)
+- Word card: "Inside this word: にわ = garden + とり = bird. A garden bird." / "Inside this word: こ = child, little + ねこ = cat. A little cat." / "You already know とり!" Looked-up words get the note only when the kanji agree (子犬 holds 犬).
+- Typing ladder step 2: "Listen. にわ[と]＿ After にわ comes と." (or "It starts with に." when nothing is right yet)
+- Mend Hint, second tap: "It means “cat”. After ね comes こ." / "It means “cat”. It starts with ね." / "It means “cat”. Check for an extra letter."
