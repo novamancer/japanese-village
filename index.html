@@ -691,7 +691,7 @@ const ART = {
     </g>${dust(18,-44)}`),
   tsuki:()=>G(`
     <circle class="p-glow" cx="-2" cy="-34" r="40" fill="#fff6c8" stroke="none"/>
-    <path d="M6 -64 A30 30 0 1 0 6 -4 A24 24 0 1 1 6 -64 Z" fill="#fff1b8"/>
+    <path d="M10 -62.3 A30 30 0 1 0 10 -5.7 A34 34 0 0 1 10 -62.3 Z" fill="#ffe98a"/>
     ${eye(-12,-36)}<ellipse cx="-12" cy="-28" rx="3.4" ry="2" fill="#f4a6a0" opacity=".75" stroke="none"/><path d="M-16 -24 q4 3 8 0" fill="none" stroke-width="2"/>
     <path d="M-4 -60 Q10 -80 26 -66 L30 -52 Q18 -66 2 -58 Z" fill="#7fb2e0"/><circle cx="32" cy="-50" r="4" fill="#fff"/>
     ${dust(16,-12)}`),
@@ -1520,8 +1520,9 @@ function endPlacing(){ placing=null; clearTimeout(placeT); document.body.classLi
 function placeAt(e){
   const pt=V.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
   const q=pt.matrixTransform(V.getScreenCTM().inverse());
-  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(548,Math.max(150,q.y+20)));
-  const id=placing; if(!S.pos) S.pos={}; S.pos[id]={x,y}; save(); endPlacing(); popId=id; render();
+  const id=placing, top=wordOf(id)&&wordOf(id).home==='sky'?84:150; // sky things may go back up into the sky
+  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(548,Math.max(top,q.y+20)));
+  if(!S.pos) S.pos={}; S.pos[id]={x,y}; save(); endPlacing(); popId=id; render();
   toast(wordOf(id).kana,'Settled in.');
 }
 

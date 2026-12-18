@@ -79,3 +79,8 @@ The word card ("In your village") has a Practice button. It runs the first-learn
 New player-facing text: Practice, Practice · n of 3, Practice · say it?, Want to say it out loud?, Say it, Done, Nice practice!
 
 Reading to confirm: practice doesn't change when a word next wears (it doesn't count as a review), so practising can never make the village harder.
+
+## Sheet 16: the moon (Amelia, Dec 18)
+
+1. Art: the crescent's inner edge now has its outline, and the fill is a warmer yellow, so it reads as a moon rather than a letter C.
+2. Placement: moving any thing was capped at the hills line, so once the moon (or sun, stars, clouds) was moved down it could never go back up to where it started. Sky things can now go up to just under the top bar. Land and water things keep the old limit.
