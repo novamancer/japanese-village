@@ -41,3 +41,10 @@ Step 2: "Listen. ね＿ Fill the gap." (the word is spoken). Step 3: "It's ね�
 - Word card: "Inside this word: にわ = garden + とり = bird. A garden bird." / "Inside this word: こ = child, little + ねこ = cat. A little cat." / "You already know とり!" Looked-up words get the note only when the kanji agree (子犬 holds 犬).
 - Typing ladder step 2: "Listen. にわ[と]＿ After にわ comes と." (or "It starts with に." when nothing is right yet)
 - Mend Hint, second tap: "It means “cat”. After ね comes こ." / "It means “cat”. It starts with ね." / "It means “cat”. Check for an extra letter."
+
+## Placing things (build 4.4, Amelia)
+- After a parcel arrives: "Tap a spot in the village for コーヒー." [Keep it in the mailbox]; then "Settled in."
+- After a village word arrives: "なや is in its spot." [Move it] [Looks good]
+- Info card: [Move it] / [Place it in the village]; "Put it back where it lives" / "Put it back in the mailbox"
+- Parcel arrival toast is now just "A parcel came from the town!"
+- Barn: なや (納屋, JMdict "barn (for storage); shed"), arrival line "A little red barn went up by the farm!"

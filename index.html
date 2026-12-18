@@ -128,6 +128,10 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 /* toast */
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 18px;font-weight:700;text-align:center;z-index:20;display:none;max-width:90vw;box-shadow:0 4px 0 var(--line)}
 #toast.show{display:block;animation:up .3s ease-out}
+#placebar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;z-index:19;display:none;width:min(92vw,420px);box-shadow:0 4px 0 var(--line);gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+#placebar.show{display:flex;animation:up .3s ease-out}
+#placebar span{flex:1 1 100%}
+body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -150,6 +154,7 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
   <div id="kbd"><div id="cands"></div><div id="keys"></div></div>
 </div>
 <div id="toast"></div>
+<div id="placebar"></div>
 
 <script>
 {
@@ -212,6 +217,7 @@ const wordOf=id=>W[id]||(typeof ALL!=='undefined'&&ALL.extra&&ALL.extra[id])||nu
 const isExtra=id=>!W[id];
 // What the village says when each one arrives (English, for review)
 const ARRIVE = {
+  naya:'A little red barn went up by the farm!',
   ido:'The well is yours now.', mizu:'Fresh water fills the bucket.', ie:'A little house went up.',
   neko:'A cat moved in!', onna:'A woman moved in!', onnako:'A girl moved in!', inu:'A dog moved in!',
   hana:'A flower bloomed by the well.', ki:'A tree grew tall.', taiyou:'The sun came out.',
@@ -245,6 +251,7 @@ const PLACE = {
   tsuki:{x:440,y:100,s:.9}, hoshi:{x:500,y:56,s:.6}, kumo:{x:640,y:110,s:.95,wx:18,wd:'16s'},
   yuki:{x:392,y:190,s:.7}, kaze:{x:660,y:236,s:.8,wx:20,wd:'7s'},
   mailbox:{x:168,y:298,s:.8},
+  naya:{x:-236,y:336,s:.95,z:300},
   // batch 2: the meadow and farm, to the left of the plot (x -360 to 0); a few join the plot, sky and sea
   zou:{x:-292,y:350,s:1.25}, saru:{x:-196,y:338,s:.85}, kuma:{x:-120,y:350,s:1},
   kitsune:{x:-320,y:440,s:.85,wx:18,wd:'13s'}, usagi:{x:-232,y:452,s:.8,wx:14,wd:'9s'}, nezumi:{x:-176,y:530,s:.6,wx:20,wd:'8s'},
@@ -273,7 +280,7 @@ function adopt(d){ // accepts a build-1 save, a build-2 save, or nothing
 function load(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!d){ try{d=JSON.parse(localStorage.getItem(KEY1))}catch(e){} }
-  ALL=adopt(d); for(const t of Object.values(ALL.towns)){ if(!t.words) t.words={}; if(!ALL.extra) ALL.extra={}; if(!ALL.wanted) ALL.wanted=[]; for(const id of Object.keys(t.words)) if(!wordOf(id)) delete t.words[id]; }
+  ALL=adopt(d); for(const t of Object.values(ALL.towns)){ if(!t.words) t.words={}; if(!ALL.extra) ALL.extra={}; if(!ALL.wanted) ALL.wanted=[]; for(const id of Object.keys(t.words)){ if(!wordOf(id)){delete t.words[id];continue} const own=isExtra(id)&&WORDS.find(x=>x.kana===wordOf(id).kana); if(own&&!t.words[own.id]){ t.words[own.id]=t.words[id]; delete t.words[id]; if(t.pos&&t.pos[id]){t.pos[own.id]=t.pos[id];delete t.pos[id]} } } }
   S=ALL.towns[ALL.current]; save();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}}
@@ -365,6 +372,14 @@ const ART = {
     <path d="M0 -58 Q15 -38 13 -30 A13 13 0 0 1 -13 -30 Q-15 -38 0 -58 Z" fill="#a8daf2"/>
     <path d="M-6 -44 q-3 4 -2 8" fill="none" stroke="#fff" stroke-width="2.5"/>
     ${face(0,-34,5.5)}${crack(-14,-18)}${dust(10,-60)}`),
+  naya:()=>G(`
+    <rect x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
+    <path d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
+    <path d="M-34 -76 L34 -76" fill="none" stroke-width="2"/>
+    <rect x="-10" y="-74" width="20" height="16" rx="2" fill="#fff3dc"/><path d="M-9 -59 Q-7 -68 -2 -66 Q2 -71 6 -65 Q9 -66 9 -59 Z" fill="#f0c95a" stroke-width="1.6"/>
+    <rect x="-18" y="-40" width="36" height="40" fill="#fff3dc"/>
+    <path d="M-18 -40 L18 0 M18 -40 L-18 0 M0 -40 v40" fill="none" stroke-width="2.4"/>
+    ${crack(24,-36)}${dust(-30,-58)}`),
   ie:()=>G(`
     <rect x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
     <path d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
@@ -778,6 +793,9 @@ ART.mailbox=()=>G(`
   ${face(0,-46,5.5)}
   <path d="M16 -64 h8 v-14 h-10" fill="none" stroke-width="2.2"/><path d="M24 -78 h10 l-4 4 l4 4 h-10 z" fill="#ffd56b" stroke-width="2"/>${crack(-12,-70)}${dust(-20,-80)}`);
 function parcelIds(){ return Object.keys(S.words).filter(isExtra); }
+const posOf=id=>S.pos&&S.pos[id];
+function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}; return q?Object.assign({},base,{x:q.x,y:q.y,z:q.y}):PLACE[id]||null; }
+const looseParcels=()=>parcelIds().filter(id=>!posOf(id));
 
 /* ============ VILLAGE ============ */
 const V=document.getElementById('village');
@@ -797,14 +815,14 @@ function drawVillage(){
   <g stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M352 352 v-34" fill="none"/><path d="M336 318 h24 l8 7 l-8 7 h-24 z" fill="#e7c9a0"/><path d="M342 325 h14 m-5 -4 l5 4 l-5 4" fill="none" stroke-width="2.2"/></g>
   <path d="M20 352 Q20 330 60 330 L300 330 Q340 330 340 352 L346 520 Q346 548 310 548 L50 548 Q14 548 14 520 Z" fill="#efdcbc" stroke="${L}" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
   ${[[40,310],[330,300],[200,300],[110,540],[250,552]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#8ccf8a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
-  const zOf=id=>PLACE[id].z ?? PLACE[id].y;
-  const items = ORDER.filter(id=>id==='ido'||learned(id)).concat(parcelIds().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
-    const p=PLACE[id], worn=id==='mailbox'?parcelIds().some(isDue):isDue(id), unnamed=id==='ido'&&!learned('ido');
+  const zOf=id=>placeOf(id).z ?? placeOf(id).y;
+  const items = ORDER.filter(id=>id==='ido'||learned(id)).concat(parcelIds().filter(posOf)).concat(looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
+    const p=placeOf(id), worn=id==='mailbox'?looseParcels().some(isDue):isDue(id), unnamed=id==='ido'&&!learned('ido');
     const walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
     const cls=['thing',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
     const q = unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${ART[id]()}</g></g></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g>${q}${sparks}</g>`;
   }).join('');
   V.innerHTML = sky + items;
   sizeStage();
@@ -819,11 +837,13 @@ function sizeStage(){
 }
 function scrollHome(){ stage.scrollTo({left:Math.max(0,(180-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 function scrollToThing(id){
-  const px=(PLACE[id].x-VX0)/VW*V.clientWidth - stage.clientWidth/2;
+  if(!placeOf(id)) id='mailbox';
+  const px=(placeOf(id).x-VX0)/VW*V.clientWidth - stage.clientWidth/2;
   stage.scrollTo({left:Math.max(0,px),behavior:'smooth'});
 }
 new ResizeObserver(sizeStage).observe(stage);
 V.addEventListener('click',e=>{
+  if(placing){ const t=e.target.closest('.thing'); if(t&&t.dataset.id==='mailbox'&&!posOf(placing)){ endPlacing(); openMail(); return; } placeAt(e); return; }
   const g=e.target.closest('.thing'); if(!g) return;
   const id=g.dataset.id;
   if(id==='mailbox'){ openMail(); return; }
@@ -847,7 +867,7 @@ function hud(){
   b.textContent='Learn a new word';
 }
 function render(){drawVillage();hud()}
-$('status').onclick=()=>{const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(PLACE[d]?d:'mailbox')};
+$('status').onclick=()=>{const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(d)};
 let toastT;
 function toast(jp,msg){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',3200)}
 
@@ -1028,9 +1048,34 @@ function startLesson(id,step){
   }
 }
 function arrive(id,note){
-  closeSheet(); learn(id); const spot=PLACE[id]?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
-  toast(wordOf(id).kana, (ARRIVE[id]||'A parcel came from the town. It is waiting in your mailbox.') + (note?`<br><small>${note}</small>`:''));
+  closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
+  setTimeout(()=>startPlacing(id,true),700);
+  toast(wordOf(id).kana, (ARRIVE[id]||'A parcel came from the town!') + (note?`<br><small>${note}</small>`:''));
   speak(wordOf(id).kana);
+}
+
+/* ============ PLACING THINGS (Amelia: she puts new things where she wants them) ============ */
+let placing=null, placeT=null;
+function startPlacing(id,arrival){
+  const w=wordOf(id), bar=$('placebar'); placing=null; clearTimeout(placeT);
+  const home=!!PLACE[id];
+  if(arrival&&home){
+    bar.innerHTML=`<span><b lang="ja">${w.kana}</b> is in its spot.</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Looks good</button>`;
+    placeT=setTimeout(endPlacing,9000);
+  } else {
+    placing=id; document.body.classList.add('placing');
+    bar.innerHTML=`<span>Tap a spot in the village for <b lang="ja">${w.kana}</b>.</span><button class="hear" data-pb="cancel">${arrival?'Keep it in the mailbox':'Cancel'}</button>`;
+  }
+  bar.className='show';
+  bar.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{ if(b.dataset.pb==='move'){clearTimeout(placeT);startPlacing(id,false)} else endPlacing(); });
+}
+function endPlacing(){ placing=null; clearTimeout(placeT); document.body.classList.remove('placing'); $('placebar').className=''; }
+function placeAt(e){
+  const pt=V.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  const q=pt.matrixTransform(V.getScreenCTM().inverse());
+  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(548,Math.max(150,q.y+20)));
+  const id=placing; if(!S.pos) S.pos={}; S.pos[id]={x,y}; save(); endPlacing(); popId=id; render();
+  toast(wordOf(id).kana,'Settled in.');
 }
 
 /* ============ WORDS INSIDE WORDS ============ */
@@ -1127,8 +1172,11 @@ function openInfo(id){
     <div class="word" lang="ja">${w.kana}</div>
     <div class="en">${w.en}</div>
     ${insideHTML(id)}
-    <div class="row">${hearBtn(w)}</div>`,false);
+    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button></div>
+    ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   speak(w.kana);
+  $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
+  const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
 }
 
 
@@ -1395,7 +1443,7 @@ function noMatch(q){
   $('againBtn').onclick=()=>openLookup();
 }
 function openMail(){
-  const ids=parcelIds();
+  const ids=looseParcels();
   const tile=id=>`<button class="choice" data-p="${id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${esc(wordOf(id).en)}">${pictureSVG(id,isDue(id))}</button>`;
   const due=ids.filter(isDue).length;
   openSheet(`<div class="ctop"><span class="step">Your mailbox</span>${closeBtn}</div>
