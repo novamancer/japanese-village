@@ -248,7 +248,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <h1>Japanese Village</h1>
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
-  <div id="stage"><svg id="village" viewBox="-560 0 1280 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+  <div id="stage"><svg id="village" viewBox="-800 0 1520 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
   <footer>
     <div id="status"></div>
     <button class="big" id="learnBtn">Learn a new word</button>
@@ -325,6 +325,28 @@ const WORDS = [
   {id:'basu',    kana:'バス',   alt:[], kanji:[],       en:'bus',      home:'town'},
   {id:'basutei', kana:'バスてい', alt:['バスてい'], kanji:['バス停'], en:'bus stop', home:'town'},
   {id:'kippu',   kana:'きっぷ', alt:[], kanji:['切符'], en:'ticket',   home:'town'},
+  // Version 5 (Amelia, Dec 18): numbers and money, in a little market past the station.
+  // Taught in a shopping frame (パン ふたつ ください) rather than as one big list (report R2, R6); NUM_ORDER spaces the numbers out.
+  {id:'mise',    kana:'みせ',   alt:[], kanji:['店'],   en:'shop',     home:'shop'},
+  {id:'kudasai', kana:'ください', alt:[], kanji:['下さい'], en:'please (give me)', home:'shop'},
+  {id:'hitotsu', kana:'ひとつ', alt:[], kanji:['一つ'], en:'one (thing)', home:'shop'},
+  {id:'futatsu', kana:'ふたつ', alt:[], kanji:['二つ'], en:'two (things)', home:'shop'},
+  {id:'mittsu',  kana:'みっつ', alt:[], kanji:['三つ'], en:'three (things)', home:'shop'},
+  {id:'en',      kana:'えん',   alt:[], kanji:['円'],   en:'yen',      home:'shop'},
+  {id:'ikura',   kana:'いくら', alt:[], kanji:[],       en:'how much?', home:'shop'},
+  {id:'okane',   kana:'おかね', alt:[], kanji:['お金'], en:'money',    home:'shop'},
+  {id:'hyaku',   kana:'ひゃく', alt:[], kanji:['百'],   en:'100', home:'shop', num:100},
+  {id:'ichi',    kana:'いち',   alt:[], kanji:['一'],   en:'1',   home:'shop', num:1},
+  {id:'ni',      kana:'に',     alt:[], kanji:['二'],   en:'2',   home:'shop', num:2},
+  {id:'san',     kana:'さん',   alt:[], kanji:['三'],   en:'3',   home:'shop', num:3},
+  {id:'go',      kana:'ご',     alt:[], kanji:['五'],   en:'5',   home:'shop', num:5},
+  {id:'juu',     kana:'じゅう', alt:[], kanji:['十'],   en:'10',  home:'shop', num:10},
+  {id:'sen',     kana:'せん',   alt:[], kanji:['千'],   en:'1,000', home:'shop', num:1000},
+  {id:'yon',     kana:'よん',   alt:['し'], kanji:['四'], en:'4', home:'shop', num:4},
+  {id:'roku',    kana:'ろく',   alt:[], kanji:['六'],   en:'6',   home:'shop', num:6},
+  {id:'nana',    kana:'なな',   alt:['しち'], kanji:['七'], en:'7', home:'shop', num:7},
+  {id:'hachi8',  kana:'はち',   alt:[], kanji:['八'],   en:'8',   home:'shop', num:8},   // same kana as the bee: the picture tells them apart
+  {id:'kyuu',    kana:'きゅう', alt:['く'], kanji:['九'], en:'9', home:'shop', num:9},
   // Amelia, Dec 18: the mailbox is a prompted spawn, the first one the game suggests (word pending her choice: ポスト)
   {id:'mailbox', kana:'ポスト', alt:[], kanji:[], en:'mailbox', home:'land', prompted:true},
 ];
@@ -332,6 +354,9 @@ const WORDS = [
 const STARTER_HOME={mizu:'water',taiyou:'sky',ame:'sky'};
 WORDS.forEach((w,i)=>{ w.starter = i<12; if(!w.home) w.home = STARTER_HOME[w.id]||'land'; });
 const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+// numbers come into the picker two at a time, in this order, so they are not learned as one block (report R6)
+const NUM_ORDER=['hyaku','ichi','ni','san','go','juu','sen','yon','roku','nana','hachi8','kyuu'];
+const COUNTERS=['hitotsu','futatsu','mittsu'];
 // words found with "Write a word" are kept in ALL.extra (shared by every town) and arrive as parcels
 const wordOf=id=>W[id]||(typeof ALL!=='undefined'&&ALL.extra&&ALL.extra[id])||null;
 const isExtra=id=>!W[id];
@@ -355,7 +380,14 @@ const ARRIVE = {
   kuma:'A bear moved in!', nezumi:'A mouse scurried in!', uma:'A horse trotted onto the farm!',
   ushi:'A cow moved onto the farm!', buta:'A pig moved onto the farm!', niwatori:'A chicken moved onto the farm!',
   koneko:'A kitten moved in next to the cat!', koinu:'A puppy tumbled in after the dog!', tamago:'An egg turned up under the tree!', ninjin:'A carrot popped up on the farm!', gyuunyuu:'Fresh milk, by the bakery!', akachan:'A baby came home!', candy:'A sweet candy, just for the girl!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
-  saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!'
+  saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!',
+  mise:'A little shop opened past the station!', kudasai:'A friendly sign went up at the shop.', en:'A shiny coin rolled into the shop!',
+  ikura:'A price tag appeared at the shop.', okane:'A coin purse turned up at the shop!',
+  hitotsu:'One apple sits in a crate at the shop.', futatsu:'Two apples sit in a crate at the shop.', mittsu:'Three apples sit in a crate at the shop.',
+  hyaku:'A number flag joined the shop bunting!', ichi:'A number flag joined the shop bunting!', ni:'A number flag joined the shop bunting!',
+  san:'A number flag joined the shop bunting!', go:'A number flag joined the shop bunting!', juu:'A number flag joined the shop bunting!',
+  sen:'A number flag joined the shop bunting!', yon:'A number flag joined the shop bunting!', roku:'A number flag joined the shop bunting!',
+  nana:'A number flag joined the shop bunting!', hachi8:'A number flag joined the shop bunting!', kyuu:'A number flag joined the shop bunting!'
 };
 // Where each one stands in the village (viewBox 360 x 560), drawing scale, wander distance
 const PLACE = {
@@ -374,6 +406,10 @@ const PLACE = {
   tsuki:{x:440,y:100,s:.9}, hoshi:{x:500,y:56,s:.6}, kumo:{x:640,y:110,s:.95,wx:18,wd:'16s'},
   yuki:{x:392,y:190,s:.7}, kaze:{x:660,y:236,s:.8,wx:20,wd:'7s'},
   mailbox:{x:180,y:476,s:.85},
+  // version 5: the market corner, left of the station (x -800 to -600)
+  mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
+  okane:{x:-704,y:452,s:.65}, en:{x:-642,y:450,s:.55},
+  hitotsu:{x:-770,y:520,s:.62}, futatsu:{x:-700,y:528,s:.62}, mittsu:{x:-630,y:520,s:.62},
   // the station corner, left of the meadow (x -560 to -370)
   eki:{x:-470,y:350,s:1.1}, kippu:{x:-392,y:356,s:.6}, densha:{x:-470,y:412,s:.95,wx:34,wd:'14s'},
   basutei:{x:-400,y:536,s:.85}, basu:{x:-504,y:540,s:.85,wx:26,wd:'16s'}, // back in the middle (Amelia, Dec 18)
@@ -387,7 +423,10 @@ const PLACE = {
   pengin:{x:684,y:524,s:.7},
 };
 const ORDER = WORDS.map(w=>w.id);
-const VX0 = -560, VW = 1280; // village spans x -560 (station) through -360 (meadow) to 720 (sea); the stage scrolls sideways
+const VX0 = -800, VW = 1520; // village spans x -800 (market) through -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
+// the number flags hang on a bunting line over the market, in NUM_ORDER
+const bunY=x=>246-20*((x+700)/90)**2;
+NUM_ORDER.forEach((id,i)=>{ const x=-786+i*15.6; PLACE[id]={x,y:Math.round(bunY(x)+23),s:.32,z:200+i}; });
 const DAY = 86400000;
 const INTERVALS = [1,2,4,7,14,30]; // days; up one step on a clean mend, down one on a miss
 
@@ -966,6 +1005,69 @@ function parcelArt(w){ return G(`
   <text x="21" y="-16" font-size="11" font-weight="700" fill="${L}" stroke="none">${tagText(w)}</text></g>
   ${crack(-18,-34)}${dust(-26,-46)}`); }
 // travel words (Amelia, Dec 18)
+/* ---------- version 5: the market, money and numbers ---------- */
+const apple=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#f07a6a"/><path d="M${x} ${y-9} q1 -5 4 -6" fill="none" stroke-width="2"/><path d="M${x+2} ${y-12} q6 -4 9 0 q-5 4 -9 0z" fill="#8ccf8a" stroke-width="1.6"/><path d="M${x-4} ${y-4} q-2 3 -1 6" fill="none" stroke="#fff" stroke-width="2"/>`;
+const crate=n=>{ const xs=n===1?[0]:n===2?[-11,11]:[-20,0,20];
+  return G(`${xs.map(x=>apple(x,-34)).join('')}
+    <rect x="-30" y="-28" width="60" height="28" rx="4" fill="#e7c9a0"/>
+    <path d="M-30 -14 H30" fill="none" stroke-width="2"/>
+    ${face(0,-17,8)}
+    ${dust(24,-50)}`); };
+const NUMC=['#ffd1dc','#cfe8f3','#ffe29a','#d6f0c2','#e6d8ff','#ffd8b5'];
+const numFlag=(id)=>{ const w=W[id], i=NUM_ORDER.indexOf(id), d=String(w.num), n=w.num<=10?w.num:0;
+  const row=(c,y,off)=>[...Array(c)].map((_,k)=>`<circle cx="${(k-(c-1)/2)*7}" cy="${y}" r="2.6" fill="${L}" stroke="none"/>`).join('');
+  const dots=n?row(Math.min(n,5),-27)+row(Math.max(0,n-5),-20):'';
+  return G(`<path d="M-14 -76 Q0 -86 14 -76" fill="none" stroke-width="2"/>
+    <path d="M-24 -78 H24 V-14 L0 0 L-24 -14 Z" fill="${NUMC[i%NUMC.length]}"/>
+    <text x="0" y="-52" text-anchor="middle" font-size="${d.length>3?16:d.length>2?20:26}" font-weight="800" fill="${L}" stroke="none">${d}</text>
+    ${n?`${eye(-6,-41)}${eye(6,-41)}<path d="M-2 -37 q2 2 4 0" fill="none" stroke-width="1.6"/>`+dots:face(0,-36,6)}
+    ${dust(18,-82)}`); };
+NUM_ORDER.forEach(id=>ART[id]=()=>numFlag(id));
+ART.hitotsu=()=>crate(1); ART.futatsu=()=>crate(2); ART.mittsu=()=>crate(3);
+ART.mise=()=>G(`
+  <rect x="-44" y="-62" width="6" height="62" fill="#c99a6b"/><rect x="38" y="-62" width="6" height="62" fill="#c99a6b"/>
+  <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="#fff"/>
+  ${[-36,-12,12,36].map(x=>`<path d="M${x-8} -82 H${x+4} L${x+6} -60 H${x-10} Z" fill="#f7a8c0" stroke="none"/>`).join('')}
+  <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="none"/>
+  <path d="M-52 -60 ${[-39,-26,-13,0,13,26,39,52].map(x=>`q6.5 9 13 0`).join(' ')}" fill="#fff"/>
+  <rect x="-48" y="-30" width="96" height="30" rx="4" fill="#e7c9a0"/>
+  <path d="M-48 -22 H48" fill="none" stroke-width="2"/>
+  ${apple(-30,-39)}${apple(-18,-39)}
+  <rect x="16" y="-46" width="22" height="16" rx="3" fill="#fff3dc"/><path d="M20 -40 h14 M20 -35 h9" fill="none" stroke-width="2"/>
+  ${face(0,-10,8)}
+  ${crack(-40,-18)}${dust(30,-90)}`);
+ART.en=()=>G(`
+  <ellipse cx="0" cy="-2" rx="18" ry="4" fill="#e7dcc6" stroke="none"/>
+  <circle cx="0" cy="-26" r="24" fill="#e3e8ee"/>
+  <circle cx="0" cy="-26" r="18" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M-6 -40 l6 7 l6 -7 M0 -33 v7 M-5 -30 h10" fill="none" stroke-width="2.4"/>
+  ${face(0,-16,7)}
+  ${dust(20,-54)}`);
+ART.okane=()=>G(`
+  <circle cx="-10" cy="-52" r="5" fill="#ffd54d"/><circle cx="10" cy="-52" r="5" fill="#ffd54d"/>
+  <path d="M-26 -42 Q-30 0 0 0 Q30 0 26 -42 Z" fill="#9fd39a"/>
+  <path d="M-26 -42 Q0 -50 26 -42" fill="#ffd54d" stroke-width="2.6"/>
+  <circle cx="-5" cy="-50" r="4.5" fill="#ffd54d" stroke-width="2"/><circle cx="5" cy="-50" r="4.5" fill="#ffd54d" stroke-width="2"/>
+  <ellipse cx="0" cy="-54" rx="16" ry="4" fill="#ffe08a" stroke-width="2"/>
+  <path d="M-16 -30 q-2 10 4 18" fill="none" stroke="#fff" stroke-width="2.6"/>
+  ${face(0,-22,7)}
+  ${dust(20,-62)}`);
+ART.ikura=()=>G(`
+  <path d="M0 -76 Q-14 -76 -10 -62" fill="none" stroke-width="2"/>
+  <path d="M-20 -60 L-6 -70 H22 V-6 H-20 Z" fill="#fff3dc"/>
+  <circle cx="-8" cy="-60" r="3" fill="#fdf3e1" stroke-width="2"/>
+  <text x="2" y="-34" text-anchor="middle" font-size="26" font-weight="800" fill="#e9776a" stroke="none">?</text>
+  ${face(1,-20,6)}
+  ${dust(20,-74)}`);
+ART.kudasai=()=>G(`
+  ${apple(6,-62)}
+  <path d="M-8 -52 q-3 -4 0 -8 M20 -52 q3 -4 0 -8" fill="none" stroke-width="2"/>
+  <path d="M-46 -30 L-30 -36 L-26 -14 L-44 -10 Z" fill="#9fc6ec"/>
+  <path d="M-30 -36 Q-14 -40 4 -38 L30 -40 Q40 -40 40 -34 Q40 -28 32 -28 L26 -28 Q30 -20 22 -16 Q8 -10 -26 -14 Z" fill="#ffe0c7"/>
+  <path d="M28 -40 q-6 6 -2 12 M18 -39 q-2 5 2 10" fill="none" stroke-width="1.8"/>
+  ${eye(-12,-26)}${eye(-1,-26)}<path d="M-9 -20 q2 2 4 0" fill="none" stroke-width="1.6"/>
+  <ellipse cx="-18" cy="-21" rx="3" ry="1.8" fill="#f4a6a0" opacity=".75" stroke="none"/>
+  ${dust(28,-56)}`);
 ART.eki=()=>G(`
   <rect x="-40" y="-50" width="80" height="50" fill="#fff3dc"/>
   <path d="M-52 -48 L0 -80 L52 -48 Z" fill="#7fb2e0"/>
@@ -1021,10 +1123,10 @@ const V=document.getElementById('village');
 let popId=null, mendId=null;
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-  <rect x="-600" y="-400" width="1720" height="1400" fill="#fdf3e1"/>
-  <rect x="-600" y="-400" width="1720" height="660" fill="url(#sky)"/>
-  <path d="M-600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-600 1000 Z" fill="#cfe6bf"/>
-  <path d="M-600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-600 1000 Z" fill="#e3efcf"/>
+  <rect x="-840" y="-400" width="1960" height="1400" fill="#fdf3e1"/>
+  <rect x="-840" y="-400" width="1960" height="660" fill="url(#sky)"/>
+  <path d="M-840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-840 1000 Z" fill="#cfe6bf"/>
+  <path d="M-840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-840 1000 Z" fill="#e3efcf"/>
   <g stroke="${L}" stroke-linecap="round"><path d="M-600 414 H-372 M-600 422 H-372" stroke-width="3" fill="none"/>${[-590,-568,-546,-524,-502,-480,-458,-436,-414,-392].map(x=>`<rect x="${x}" y="410" width="10" height="16" rx="2" fill="#c99a6b" stroke-width="2"/>`).join('')}<path d="M-600 414 H-372 M-600 422 H-372" stroke="#b9c3cc" stroke-width="1.4" fill="none"/></g>
   <ellipse cx="478" cy="446" rx="96" ry="40" fill="#a8daf2" stroke="${L}" stroke-width="3"/>
   <path d="M410 438 q8 -4 16 0 M500 462 q8 -4 16 0 M452 428 q8 -4 16 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -1035,6 +1137,7 @@ function drawVillage(){
   <g stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M352 352 v-34" fill="none"/><path d="M336 318 h24 l8 7 l-8 7 h-24 z" fill="#e7c9a0"/><path d="M342 325 h14 m-5 -4 l5 4 l-5 4" fill="none" stroke-width="2.2"/></g>
   <path d="M20 352 Q20 330 60 330 L300 330 Q340 330 340 352 L346 520 Q346 548 310 548 L50 548 Q14 548 14 520 Z" fill="#efdcbc" stroke="${L}" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
   ${[[40,310],[330,300],[200,300],[110,540],[250,552]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#8ccf8a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
+  const bunting=['mise',...NUM_ORDER].some(learned)?`<path d="M-794 ${bunY(-794)} Q-700 ${2*bunY(-700)-(bunY(-794)+bunY(-606))/2} -606 ${bunY(-606)}" fill="none" stroke="${L}" stroke-width="2"/>${[-794,-606].map(x=>`<path d="M${x} ${bunY(x)} V${bunY(x)+150}" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${bunY(x)} V${bunY(x)+150}" stroke="#c99a6b" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
   const zOf=id=>placeOf(id).z ?? placeOf(id).y;
   const windy=learned('kaze'); // grass, leaves and the tree sway only once the wind lives here
   const items = ORDER.filter(id=>id==='ido'||learned(id)).concat(parcelIds().filter(posOf)).concat(!learned('mailbox')&&looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
@@ -1045,7 +1148,7 @@ function drawVillage(){
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
     return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
   }).join('');
-  V.innerHTML = sky + items;
+  V.innerHTML = sky + bunting + items;
   sizeStage();
   addLabels();
   // keep walkers still if they are not animals/people
@@ -1064,7 +1167,7 @@ function motionOf(id,p){
 }
 // Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
 // so the label never gives away a word she is being asked to remember
-const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff'};
+const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc'};
 // Amelia, Dec 18: labels show for recent words only; tapping any thing shows its label for a while
 const RECENT_DAYS=3, TAG_SHOW_MS=6000;
 const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY;
@@ -1331,10 +1434,11 @@ function setNote(t,cls){const n=$('note'); if(n){n.textContent=t;n.className='no
 
 /* ============ LESSON: scene tap > meet > match > type ============ */
 let currentWord=null;
+const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town']];
+  const groups=[['Around the village',w=>w.starter],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))]];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
     <button class="big go" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
@@ -1630,11 +1734,13 @@ function openInfo(id){
     <div class="en">${w.en}</div>
     ${insideHTML(id)}
     <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button></div>
-    <button class="big go" id="practiceBtn">Practice</button>
+    ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button>':''}
+    <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
     ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   speak(w.kana);
   $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
   $('practiceBtn').onclick=()=>startPractice(id);
+  const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
 }
 
@@ -1710,6 +1816,103 @@ function openKana(){
   if(!synth) $('kGo').disabled=true;
   $('beatBtn').onclick=()=>beatGame();
   $('rhymeBtn').onclick=()=>rhymeGame();
+}
+/* ============ THE SHOP (version 5): customers order a count, she rings up the price in kana ============ */
+// Report R2/R5: numbers are met inside a frame (パン ふたつ ください) and answered by recall on the register, not by matching.
+// Budget: every order line uses words she knows, plus at most one she hasn't met (the thing being bought).
+const SELL=['pan','tamago','ninjin','gyuunyuu','candy','hana','sakana'];
+const NUMV=Object.fromEntries(NUM_ORDER.map(id=>[W[id].num,id]));
+const HUND={1:'ひゃく',2:'にひゃく',3:'さんびゃく',4:'よんひゃく',5:'ごひゃく',6:'ろっぴゃく',7:'ななひゃく',8:'はっぴゃく',9:'きゅうひゃく'};
+const THOU={1:'せん',2:'にせん',3:'さんぜん',4:'よんせん',5:'ごせん',6:'ろくせん',7:'ななせん',8:'はっせん',9:'きゅうせん'};
+const TENS={1:'じゅう',2:'にじゅう',3:'さんじゅう',4:'よんじゅう',5:'ごじゅう',6:'ろくじゅう',7:'ななじゅう',8:'はちじゅう',9:'きゅうじゅう'};
+// every price she can say with the number words she has: one digit times じゅう, ひゃく or せん
+function sayablePrices(){
+  const out=[], k=v=>learned(NUMV[v]);
+  for(const [unit,tab] of [[100,HUND],[1000,THOU],[10,TENS]]) if(k(unit)) for(let m=1;m<=9;m++) if(m===1||k(m)){
+    const kana=tab[m], plain=(m===1?'':W[NUMV[m]].kana)+W[NUMV[unit]].kana;
+    out.push({yen:m*unit,kana:kana+'えん',alt:m===1&&unit===1000?['いっせんえん']:[],plain,join:kana});
+  }
+  return out;
+}
+const shopReady=()=>learned('kudasai')&&COUNTERS.some(learned);
+function shopGame(){
+  if(!shopReady()){
+    const need=['kudasai','hitotsu'].filter(id=>!learned(id));
+    openSheet(`<div class="ctop"><span class="step">The shop</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG('mise')}</div>
+      <div class="prompt">Customers will ask for things like <span lang="ja">パン ひとつ ください</span>. Learn these words to open the shop:</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${need.map(id=>`<button class="choice" data-learn="${id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${W[id].en}">${pictureSVG(id)}</button>`).join('')}</div>`,false);
+    card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
+    return;
+  }
+  const ROUND=5; let i=0, perfect=0;
+  const next=()=>i<ROUND?order():done();
+  function order(){
+    const who=nextCustomer();
+    const known=SELL.filter(learned), item=W[(known.length?known:SELL)[Math.floor(Math.random()*(known.length||SELL.length))]];
+    const counts=COUNTERS.filter(learned), cid=counts[Math.floor(Math.random()*counts.length)], n=COUNTERS.indexOf(cid)+1;
+    const line=`${item.kana} ${W[cid].kana} ください`;
+    let basket=0, missed=false;
+    const scene=state=>`${KCSS}<svg viewBox="0 20 320 282" style="width:100%;max-height:46vh" class="${state||''}" id="counter">
+      <rect x="-10" y="0" width="340" height="310" fill="#fdf3e1"/>
+      <path d="M-10 20 H330 V48 ${[...Array(12)].map(()=>'q-14 12 -28.3 0').join(' ')} Z" fill="#f7a8c0" stroke="${L}" stroke-width="3"/>
+      <g transform="translate(38 238) scale(${1.05*(CSCALE[who]||1)})"><g class="comein"><g class="cust" style="transform-box:fill-box;transform-origin:50% 100%"><g class="art">${ART[who]()}</g></g></g></g>
+      <g class="bub" id="sBub" stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M110 62 h170 a14 14 0 0 1 14 14 v30 a14 14 0 0 1 -14 14 h-140 l-62 34 l40 -34 h-8 a14 14 0 0 1 -14 -14 v-30 a14 14 0 0 1 14 -14z" fill="#fff"/>
+        <text x="195" y="98" text-anchor="middle" font-size="${[...line].length>12?17:20}" font-weight="800" fill="${L}" stroke="none" lang="ja">${line}</text></g>
+      <rect x="-10" y="236" width="340" height="26" rx="6" fill="#e7c9a0" stroke="${L}" stroke-width="3"/>
+      <rect x="-10" y="262" width="340" height="40" fill="#c99a6b" stroke="${L}" stroke-width="3"/>
+      <g id="shelf">${[0,1,2,3].map(j=>`<g class="cl" data-item="${j}" transform="translate(${120+j*40} 236) scale(.5)"><rect x="-40" y="-90" width="80" height="96" fill="transparent"/>${artOf(item.id)}</g>`).join('')}</g>
+      ${heartRow(who)}
+    </svg>`;
+    openSheet(`<div class="ctop"><span class="step">The shop · customer ${i+1} of ${ROUND}</span>${closeBtn}</div>
+      ${scene()}
+      <div class="prompt" id="sPrompt">Tap what they asked for, as many as they want.</div>
+      <div class="row"><button class="hear" id="sLess" aria-label="Take one back">− one</button><span id="sCount" style="font-size:22px;font-weight:800;min-width:2.5em;text-align:center">0</span><button class="big go" id="sGive" style="flex:1">Hand it over</button></div>
+      <div class="note" id="note"></div>`,false);
+    const say=()=>speak(line); say(); $('sBub').onclick=say;
+    const paint=()=>{ $('sCount').textContent=basket; card.querySelectorAll('[data-item]').forEach(g=>g.style.opacity=+g.dataset.item<4-basket?1:.25); };
+    card.querySelectorAll('[data-item]').forEach(g=>g.onclick=()=>{ if(basket<4){basket++;paint()} });
+    $('sLess').onclick=()=>{ if(basket>0){basket--;paint()} };
+    $('sGive').onclick=()=>{
+      if(basket===n){ $('counter').classList.add('happy'); speak(W[cid].kana); setTimeout(()=>ring(who,item,cid,n,missed),900); }
+      else { missed=true; const sv=$('counter'); sv.classList.add('tilt'); setTimeout(()=>sv.classList.remove('tilt'),700);
+        speak(W[cid].kana); setNoteHTML(`They asked for <b lang="ja">${W[cid].kana}</b>. Listen again and count.`,'warm'); }
+    };
+  }
+  function ring(who,item,cid,n,missed){
+    const prices=learned('en')?sayablePrices():[];
+    if(!prices.length){ i++; if(!missed) perfect++; toast(item.kana,'Thank you! '+(learned('en')?'Learn a number like ひゃく to ring up prices.':'Learn えん and a number like ひゃく to ring up prices.')+addServe(who)); return next(); }
+    // shop prices stay believable: hundreds of yen when she can say them, then tens, then thousands
+    const band=[100,10,1000].map(u=>prices.filter(x=>x.yen%u===0&&x.yen<u*10)).find(b=>b.length);
+    const p=band[Math.floor(Math.random()*band.length)], ans={kana:p.kana,alt:p.alt,kanji:[]};
+    const ask=learned('ikura')?'いくら？':'';
+    const picks=[p,...band.filter(x=>x.yen!==p.yen).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    openSheet(`<div class="ctop"><span class="step">The shop · ring it up</span>${closeBtn}</div>
+      <div style="display:flex;align-items:center;gap:14px;justify-content:center">
+        <svg viewBox="${-50-(n-1)*30} -84 ${100+(n-1)*60} 96" style="width:${70+(n-1)*34}px">${[...Array(n)].map((_,j)=>`<g transform="translate(${(j-(n-1)/2)*60} 0)">${artOf(item.id)}</g>`).join('')}</svg>
+        <div><div style="font-size:15px;color:var(--soft)">${n} × <span lang="ja">${item.kana}</span>${ask?` · <span lang="ja">${ask}</span>`:''}</div>
+        <div style="font-size:40px;font-weight:800">¥${p.yen.toLocaleString('en-US')}</div></div></div>
+      <div class="prompt">Say the price: ring it up in kana.</div>
+      ${p.join!==p.plain?`<div class="note">${p.plain} sounds like <b lang="ja">${p.join}</b> when they join.</div>`:''}
+      <div class="fieldwrap">${fieldHTML()}</div>
+      <div class="row" id="sPick" style="flex-wrap:wrap">${picks.map(x=>`<button class="choice" lang="ja" data-p="${x.yen}" style="font-size:17px">${x.kana}</button>`).join('')}</div>
+      <div class="note" id="note"></div>`,(kata=false,!phoneKb));
+    wireField(); if(ask) speak(ask);
+    autoW=ans; hintTarget=p.kana; let tries=0;
+    const win=()=>{ onSubmit=null; i++; if(!missed&&tries===0) perfect++; speak(p.kana); setNote('Ka-ching!'+addServe(who),''); setTimeout(next,1400); };
+    const miss=()=>{ tries++; speak(p.kana); typed=''; showTyped(); if(!phoneKb) cands(); hintAfterMiss(tries);
+      setNote(tries===1?'Not quite. Listen, then try again.':`The register needs ${p.kana}. Press it key by key.`,'warm'); };
+    onSubmit=t=>check(ans,t).ok?win():miss();
+    card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ if(+b.dataset.p===p.yen){ b.classList.add('yes'); win(); } else { b.classList.add('no'); b.disabled=true; const o=prices.find(x=>x.yen===+b.dataset.p); speak(o.kana); tries++; setNote(`That one is ¥${o.yen.toLocaleString('en-US')}.`,''); } });
+  }
+  function done(){
+    openSheet(`<div class="ctop"><span class="step">The shop</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG('okane')}</div>
+      <div class="prompt" style="font-size:22px">${perfect} of ${ROUND} customers served perfectly</div>
+      <button class="big go" id="sAgain">Open again</button>`,false);
+    $('sAgain').onclick=()=>shopGame();
+  }
+  next();
 }
 /* ============ BEAT GAME (cafe): one tap per beat (mora), then hear-the-difference pairs ============ */
 // Evidence (research report, rule 8): mora tapping and long/short + small-っ pairs with instant feedback.
