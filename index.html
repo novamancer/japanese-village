@@ -1327,12 +1327,13 @@ function kDrill(){
 }
 /* ============ MENU ============ */
 /* ============ WRITE A WORD: look-up in the bundled JMdict common words ============ */
-let DICT=null, dictLoading=null;
+let DICT=null, dictLoading=null, lastQuery='';
 function loadDict(){
   if(DICT) return Promise.resolve(DICT);
   if(!dictLoading) dictLoading=fetch('dict.json').then(r=>{if(!r.ok) throw 0; return r.json()}).then(d=>{
     DICT=d.w.map(e=>({jid:e[0],kana:e[1],kanji:e[2],senses:e[3],pos:e[4],fb:Math.max(0,16-2*Math.log2(Math.max(1,(e[6]||99999)/40))),
       gl:e[3].map(s=>s.split('; ').map(g=>g.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()))}));
+    const n=ALL.wanted.length; ALL.wanted=ALL.wanted.filter(w=>!searchWords(w.q).length); if(ALL.wanted.length!==n) save();
     return DICT;
   }).catch(e=>{dictLoading=null; throw e});
   return dictLoading;
@@ -1340,7 +1341,14 @@ function loadDict(){
 const hasKana=t=>/[\u3041-\u30ff]/.test(t);
 const plainGloss=g=>g.replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
 function searchWords(q){
-  q=q.trim().toLowerCase(); if(!q) return [];
+  q=q.trim().toLowerCase().replace(/^(a|an|the) /,''); if(!q) return [];
+  if(!hasKana(q)&&/s$/.test(q)){
+    const all=[q,q.replace(/ies$/,'y'),q.replace(/es$/,''),q.replace(/s$/,'')].filter((v,i,a)=>v.length>1&&a.indexOf(v)===i).flatMap(searchWords1);
+    const seen=new Set(); return all.sort((a,b)=>b.score-a.score).filter(r=>{const k=r.cur||r.e.jid; if(seen.has(k)) return false; seen.add(k); return true}).slice(0,8);
+  }
+  return searchWords1(q);
+}
+function searchWords1(q){
   const out=[], seenKana=new Set();
   if(hasKana(q)){
     const h=toHira(clean(q));
@@ -1368,8 +1376,14 @@ function searchWords(q){
       if(best>0) out.push({e,score:best+e.fb+(e.pos.includes('n')?3:0)-Math.min(6,e.kana.length/3),en});
     }
   }
-  out.sort((a,b)=>b.score-a.score);
-  return out.slice(0,8);
+  // a dictionary hit for a word the village already has becomes that word, with its picture and its home
+  const own=e=>WORDS.find(w=>toHira(w.kana)===toHira(e.kana)&&(w.kanji.length?e.kanji.some(k=>w.kanji.includes(k)):true));
+  const seen=new Set(), res=[];
+  for(const r of out.sort((a,b)=>b.score-a.score)){
+    if(r.e){ const w=own(r.e); if(w){ r.cur=w.id; delete r.e; } }
+    const key=r.cur||r.e.jid; if(seen.has(key)) continue; seen.add(key); res.push(r);
+  }
+  return res.slice(0,8);
 }
 // nearest words when nothing matches: one or two letters off, or the closest start
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -1384,7 +1398,8 @@ function closestWords(q){
       if(best<=(q2.length>=8?2:1)) out.push({e,score:10-best+e.fb/4,en});}
   }
   out.sort((a,b)=>b.score-a.score);
-  return out.slice(0,4);
+  for(const r of out){ const w=WORDS.find(w=>toHira(w.kana)===toHira(r.e.kana)&&(w.kanji.length?r.e.kanji.some(k=>w.kanji.includes(k)):true)); if(w){ r.cur=w.id; delete r.e; } }
+  return out.filter((r,i,a)=>a.findIndex(x=>(x.cur||x.e.jid)===(r.cur||r.e.jid))===i).slice(0,4);
 }
 function extraFrom(r){
   const id='j'+r.e.jid;
@@ -1411,7 +1426,7 @@ function openLookup(){
   wireField();
   loadDict().catch(()=>setNote('The word book could not be opened. Check the connection once, then try again.','warm'));
   onSubmit=async text=>{
-    const q=(text||'').trim(); if(!q) return;
+    const q=(text||'').trim(); if(!q) return; lastQuery=q;
     setNote('Looking…','');
     try{ await loadDict(); }catch(e){ setNote('The word book could not be opened. Check the connection once, then try again.','warm'); return; }
     const res=searchWords(q), box=$('results');
@@ -1423,6 +1438,7 @@ function openLookup(){
 }
 function pickResult(r){
   const id=r.cur||extraFrom(r);
+  if(lastQuery){ const n=ALL.wanted.length; ALL.wanted=ALL.wanted.filter(w=>w.q.toLowerCase()!==lastQuery.toLowerCase()); if(ALL.wanted.length!==n) save(); }
   allowAbc=false; abc=false;
   if(learned(id)) openInfo(id); else startLesson(id,'meet');
 }
