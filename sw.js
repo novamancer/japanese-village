@@ -1,11 +1,11 @@
 // Keeps the village working offline. Bump VERSION with every release so phones pick up the new game.
-const VERSION = 'jv-build4-6';
+const VERSION = 'jv-build4-7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './dict.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('jv-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Network first, so updates arrive when online; the saved copy when offline.
 self.addEventListener('fetch', e => {
