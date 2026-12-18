@@ -84,3 +84,16 @@ Reading to confirm: practice doesn't change when a word next wears (it doesn't c
 
 1. Art: the crescent's inner edge now has its outline, and the fill is a warmer yellow, so it reads as a moon rather than a letter C.
 2. Placement: moving any thing was capped at the hills line, so once the moon (or sun, stars, clouds) was moved down it could never go back up to where it started. Sky things can now go up to just under the top bar. Land and water things keep the old limit.
+
+## Sheet 17: beat and pitch game (Amelia, Dec 18)
+
+A ♪ button sits in the top corner of the cafe's kana screen (the polar bear button for the rhyming game will sit beside it once its rules are settled). One round has 9 short steps, built on the research report's rule 8 (mora tapping, extra-beat pairs, feedback every time):
+
+- **Tap the beats (4 steps):** one of her own words with its picture; she taps the drum once per beat. ー, small っ and ん each count as a beat; small ゃゅょ join the beat before. Words with those tricky beats come first. A wrong count shows the word split into its beats, says it again, and she tries again.
+- **Hear the difference (4 steps):** two words that differ by one extra beat (きて/きって, おばさん/おばあさん, ビル/ビール, かた/かった, とり/とおり …); she hears one and picks it. These are listening-only, not words she has to learn.
+- **Pitch (1 step):** あめ (rain) and あめ (candy), each with its picture and a little melody line; she hears one and picks which. Rain starts high and drops; candy starts low and rises.
+
+Readings for Myriad/Amelia:
+1. Pitch uses the device's Japanese voice reading 雨 and 飴, so how clear the melody is depends on the voice. It's the only pitch pair her words have today; more can come as she learns pairs like はし (bridge/chopsticks).
+2. The game doesn't change any schedules or hearts; it's pure practice.
+3. New player-facing text: Beat game, Tap the drum once for each beat, tap, Your turn: tap along, Which one did you hear?, Same kana, different melody, Hear it again, It starts high, then drops / It starts low, then rises, Play again, Back to the cafe, Every kana is one beat. So are ー, small っ and ん. And the melody can change the word.

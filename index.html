@@ -154,6 +154,12 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #kbd{margin-top:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .ctop{display:flex;align-items:center;gap:8px}
+.gamebtn{width:44px;height:44px;border-radius:14px;border:3px solid var(--line);background:linear-gradient(#fff6d8,#ffe29a);box-shadow:0 3px 0 var(--line);font-size:24px;line-height:1;display:grid;place-items:center;color:var(--line);font-weight:800}
+.drum{width:150px;height:150px;border-radius:50%;border:4px solid var(--line);background:radial-gradient(circle at 40% 35%,#fff,#ffd3dd 60%,#f7a8c0);box-shadow:0 6px 0 var(--line);margin:6px auto;display:block;font-size:20px;font-weight:800;color:var(--line);touch-action:manipulation}
+.drum:active,.drum.hit{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.beats{display:flex;justify-content:center;gap:6px;min-height:46px;flex-wrap:wrap}
+.beats .b{min-width:40px;height:44px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;background:#fff}
+.beats .b.on{background:#bfe3c4}.beats .b.dot{min-width:18px;width:18px;height:18px;border-radius:50%;background:#f7a8c0;align-self:center}
 .ctop .step{flex:1;font-size:14px;color:var(--soft);font-weight:700}
 .pic{align-self:center;width:min(48vw,190px);aspect-ratio:1;background:radial-gradient(circle at 50% 60%,#fff 0,#fff3d6 70%);border:3px solid var(--line);border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none}
 #sheet.kb .pic{width:min(30vw,120px)}
@@ -1684,7 +1690,7 @@ function openKana(){
   const m=kMastery(), cols=KS.set==='combo'?3:5;
   const cells=KROWS[KS.set].map(r=>krow(KS.set,r)).map(row=>row.map(c=>c?`<button class="kc ${KS.sel===c?'sel':''}" data-kc="${c}" lang="ja">${kshow(c)}<i>${[0,1,2].map(n=>`<b class="${(m[c]||0)>n?'f':''}"></b>`).join('')}</i></button>`:`<span class="kc empty"></span>`).join('')).join('');
   const sel = KS.sel ? `<div class="row" style="align-items:center"><span class="word" style="font-size:36px" lang="ja">${kshow(KS.sel)}</span>${synth?`<button class="hear" data-say="${KS.sel}">Hear it</button>`:''}<button class="hear" id="kRestart" style="background:var(--peach)">Start this letter over</button></div>` : `<div class="note">The full chart, to study any letter, chosen or not. Tap a letter to hear it. The dots show how well you know it.</div>`;
-  openSheet(`<div class="ctop"><span class="step">Kana refresher</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">Kana refresher</span><button class="gamebtn" id="beatBtn" aria-label="Beat game">♪</button>${closeBtn}</div>
     <div class="ktabs">${KSETS.map(([k,t,a])=>`<button class="ktab ${KS.set===k?'on':''}" data-set="${k}" lang="ja" aria-label="${a}">${t}</button>`).join('')}</div>
     <div class="ktabs"><button class="ktab ${KS.kata?'':'on'}" data-kata="0" lang="ja">ひらがな</button><button class="ktab ${KS.kata?'on':''}" data-kata="1" lang="ja">カタカナ</button></div>
     <div class="note" style="margin:-4px 0 0">${KSETS.find(x=>x[0]===KS.set)[2]}</div>
@@ -1701,6 +1707,85 @@ function openKana(){
   const r=$('kRestart'); if(r) r.onclick=()=>{delete kMastery()[KS.sel];save();const c=KS.sel;openKana();toast(kshow(c),'This letter starts fresh. It will come up first in practice.')};
   $('kGo').onclick=()=>kDrill();
   if(!synth) $('kGo').disabled=true;
+  $('beatBtn').onclick=()=>beatGame();
+}
+/* ============ BEAT GAME (cafe): one tap per beat (mora), then hear-the-difference pairs ============ */
+// Evidence (research report, rule 8): mora tapping and long/short + small-っ pairs with instant feedback.
+const SMALLY=new Set([...'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ']);
+const morae=k=>{ const out=[]; for(const ch of k){ if(SMALLY.has(ch)&&out.length) out[out.length-1]+=ch; else if(ch!==' '&&ch!=='　') out.push(ch); } return out; };
+// Pitch: two words with the same kana and a different melody. hl = high/low per beat.
+const PITCH_PAIRS=[[{id:'ame',k:'雨',hl:'HL'},{id:'candy',k:'飴',hl:'LH'}]];
+const pitchLine=(kana,hl)=>{ const m=morae(kana), w=m.length*34; const pts=[...hl].map((c,j)=>`${17+j*34},${c==='H'?8:30}`).join(' ');
+  return `<svg width="${w}" height="38" viewBox="0 0 ${w} 38" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#e86a8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${[...hl].map((c,j)=>`<circle cx="${17+j*34}" cy="${c==='H'?8:30}" r="6" fill="#fff" stroke="${L}" stroke-width="2.5"/>`).join('')}</svg>`; };
+const BEAT_PAIRS=[['きて','きって'],['おばさん','おばあさん'],['おじさん','おじいさん'],['ビル','ビール'],['かた','かった'],['ゆき','ゆうき'],['さか','さっか'],['へや','へいや'],['いえ','いいえ'],['とり','とおり']];
+function beatGame(){
+  const known=WORDS.filter(w=>learned(w.id)&&!w.prompted&&morae(w.kana).length<=6);
+  const pool=(known.length>=4?known:WORDS.filter(w=>w.starter)).slice();
+  const score=w=>(/[ーっッん]/.test(w.kana)?0:1)+Math.random()*1.5;   // long sounds, small っ and ん first: that's where the beats hide
+  const taps=pool.sort((a,b)=>score(a)-score(b)).slice(0,4);
+  const pairs=BEAT_PAIRS.slice().sort(()=>Math.random()-.5).slice(0,4);
+  const round=[]; for(let i=0;i<4;i++){ if(taps[i]) round.push({t:'tap',w:taps[i]}); round.push({t:'pair',p:pairs[i]}); }
+  round.splice(3,0,{t:'pitch',p:PITCH_PAIRS[Math.floor(Math.random()*PITCH_PAIRS.length)]});
+  let i=0, got=0;
+  const next=()=>{ if(i>=round.length) return done(); const r=round[i]; r.t==='tap'?tapStep(r.w):r.t==='pitch'?pitchStep(r.p):pairStep(r.p); };
+  function pitchStep(p){
+    const ans=p[Math.random()<.5?0:1], opts=p.slice().sort(()=>Math.random()-.5);
+    openSheet(`${head(i+1)}
+      <div class="prompt">Same kana, different melody. Which one did you hear?</div>
+      <div class="row"><button class="hear" id="again">Hear it again</button></div>
+      <div class="row">${opts.map(o=>`<button class="choice" data-o="${o.id}" style="padding:6px 10px"><div class="pic" style="width:84px;margin:0 auto">${pictureSVG(o.id)}</div><div lang="ja" style="font-size:24px">${wordOf(o.id).kana}</div>${pitchLine(wordOf(o.id).kana,o.hl)}</button>`).join('')}</div>
+      <div class="note" id="note"></div>`,false);
+    const say=()=>speak(ans.k); say(); $('again').onclick=say; let first=true;
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      const o=p.find(x=>x.id===b.dataset.o);
+      if(o===ans){ b.classList.add('yes'); setNoteHTML('<span class="okmark">✓</span>'+(o.hl[0]==='H'?'It starts high, then drops.':'It starts low, then rises.'),'good'); if(first) got++; i++; setTimeout(next,1600); }
+      else { first=false; b.classList.add('no'); b.disabled=true; speak(o.k); setNote(o.hl[0]==='H'?'That one starts high, then drops. Listen again.':'That one starts low, then rises. Listen again.',''); setTimeout(say,1600); }
+    });
+  }
+  const head=n=>`<div class="ctop"><span class="step">Beat game · ${n} of ${round.length}</span>${closeBtn}</div>`;
+  function tapStep(w){
+    const m=morae(w.kana); let n=0, timer=null, first=true;
+    openSheet(`${head(i+1)}
+      <div class="pic" style="width:110px">${pictureSVG(w.id)}</div>
+      <div class="word" lang="ja">${w.kana}</div>
+      <div class="prompt">Tap the drum once for each beat.</div>
+      <div class="beats" id="beats"></div>
+      <button class="drum" id="drum" aria-label="Drum">tap</button>
+      <div class="row">${hearBtn(w)}</div>
+      <div class="note" id="note"></div>`,false);
+    speak(w.kana);
+    const B=$('beats'), D=$('drum');
+    const check=()=>{
+      D.disabled=true;
+      B.innerHTML=m.map(x=>`<span class="b on" lang="ja">${x}</span>`).join('');
+      if(n===m.length){ setNoteHTML('<span class="okmark">✓</span>'+m.length+' beats','good'); if(first) got++; speak(w.kana); i++; setTimeout(next,1500); }
+      else { first=false; setNote(`That was ${n}. ${w.kana} has ${m.length} beats: one for each box. Listen, then try again.`,'warm'); speak(w.kana);
+        setTimeout(()=>{ n=0; D.disabled=false; B.innerHTML=''; setNote('Your turn: tap along.',''); },2600); }
+    };
+    D.onpointerdown=e=>{ e.preventDefault(); if(D.disabled) return; n++; D.classList.add('hit'); setTimeout(()=>D.classList.remove('hit'),90);
+      B.insertAdjacentHTML('beforeend','<span class="b dot"></span>'); clearTimeout(timer); timer=setTimeout(check,1100); };
+  }
+  function pairStep(p){
+    const ans=p[Math.random()<.5?0:1], opts=p.slice().sort(()=>Math.random()-.5);
+    openSheet(`${head(i+1)}
+      <div class="prompt">Which one did you hear?</div>
+      <div class="row"><button class="hear" id="again">Hear it again</button></div>
+      <div class="row">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o}" style="font-size:26px">${o}<br><small style="letter-spacing:3px">${'●'.repeat(morae(o).length)}</small></button>`).join('')}</div>
+      <div class="note" id="note"></div>`,false);
+    const say=()=>speak(ans); say(); $('again').onclick=say; let first=true;
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.o===ans){ b.classList.add('yes'); setNoteHTML('<span class="okmark">✓</span>'+ans+' · '+morae(ans).length+' beats','good'); if(first) got++; i++; setTimeout(next,1300); }
+      else { first=false; b.classList.add('no'); b.disabled=true; speak(b.dataset.o); setNote(`That one is ${b.dataset.o}, ${morae(b.dataset.o).length} beats. Listen for the extra beat.`,''); setTimeout(say,1600); }
+    });
+  }
+  function done(){
+    openSheet(`<div class="ctop"><span class="step">Beat game</span>${closeBtn}</div>
+      <div class="prompt" style="font-size:22px">${got} of ${round.length} right the first time</div>
+      <div class="note">Every kana is one beat. So are ー, small っ and ん. And the melody can change the word.</div>
+      <button class="big go" id="bAgain">Play again</button><button class="big alt" id="bBack">Back to the cafe</button>`,false);
+    $('bAgain').onclick=()=>beatGame(); $('bBack').onclick=()=>openKana();
+  }
+  next();
 }
 // The serving game: a customer asks for a letter, she serves the cloche with that letter, then rings it up on the register.
 // Amelia, Dec 18: a variety of people and critters come into the cafe. Anyone may come in, whether or not she knows their word yet;
