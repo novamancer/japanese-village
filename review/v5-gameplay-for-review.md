@@ -46,3 +46,18 @@ A villager who really lives in the village says something about what she really 
 Who speaks: the nearest villager who can talk (a person or animal sender), is learned and placed, isn't worn, and isn't the word being praised. If nobody qualifies, nothing is said. There is always at least 20 s between any two lines. The bubble is a white speech pill over the speaker, shows 2.6 s after the event and stays 5 s.
 
 Readings for Myriad/Amelia to confirm: the 3 min gap, the 1 in 2 chance, the milestone list, and the 3-review threshold for mend praise.
+
+## Sheet 13: five-hearts requests (Amelia, Dec 18)
+
+When a resident reaches five hearts (100 serves), they send one special letter asking for the thing that is theirs, from Amelia's pairing list. The letter is pink with a heart, all kana:
+
+いつも ありがとう！ / だいすき！ / ＿が ほしいです。 / ＿より
+
+Live pairs so far: ねこ → こねこ, いぬ → こいぬ (new word and new art, puppy, on this sheet), おんなのひと → いえ.
+
+Readings for Myriad/Amelia:
+1. Only four pairs from the brainstorm reached this thread (cat→kitten, dog→puppy, person→house, girl→candy). The rest of the list is needed.
+2. "Person" is read as おんなのひと (the woman).
+3. Girl → candy is not built yet: candy needs a word and art. The usual word is あめ, which is the same sound as rain (あめ), already in the game. Amelia's pick: あめ anyway, キャンディ, or another sweet.
+4. If the paired thing is already in the village, there's no special letter (her mail rule: the wanted thing must not exist yet).
+5. One special letter per resident, ever. It arrives even past the five-letter cap.

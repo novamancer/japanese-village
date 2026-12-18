@@ -229,6 +229,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .env.new{animation:qb 1.4s ease-in-out infinite;background:#fff3dc}
 .letter{background:#fffdf6;border:2.5px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:18px}
 .letter p{margin:6px 0;font-size:22px;font-weight:700}.letter b{color:var(--accent)}
+.letter.heart{border-color:#e88aa3;background:#fff4f7}.letter.heart::before{content:'♥';display:block;text-align:center;color:#e86a8a;font-size:26px;line-height:1}
 .letter .sign{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:20px;font-weight:700;margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -300,6 +301,7 @@ const WORDS = [
   {id:'naya',kana:'なや',         alt:[], kanji:['納屋'], en:'barn',      home:'land'},
   {id:'niwatori',kana:'にわとり',     alt:[], kanji:['鶏'],   en:'chicken',   home:'land'},
   {id:'koneko',  kana:'こねこ',       alt:[], kanji:['子猫'], en:'kitten',    home:'land'},
+  {id:'koinu',   kana:'こいぬ',       alt:[], kanji:['子犬'], en:'puppy',     home:'land'},
   {id:'chouchou',kana:'ちょうちょう', alt:['ちょうちょ'], kanji:['蝶々','蝶'], en:'butterfly', home:'sky'},
   {id:'hachi',   kana:'はち',         alt:[], kanji:['蜂'],   en:'bee',       home:'sky'},
   {id:'saru',    kana:'さる',         alt:[], kanji:['猿'],   en:'monkey',    home:'land'},
@@ -340,7 +342,7 @@ const ARRIVE = {
   tori:'A bird flew in!', usagi:'A rabbit hopped into the meadow!', kitsune:'A fox moved into the meadow!',
   kuma:'A bear moved in!', nezumi:'A mouse scurried in!', uma:'A horse trotted onto the farm!',
   ushi:'A cow moved onto the farm!', buta:'A pig moved onto the farm!', niwatori:'A chicken moved onto the farm!',
-  koneko:'A kitten moved in next to the cat!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
+  koneko:'A kitten moved in next to the cat!', koinu:'A puppy tumbled in after the dog!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
   saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!'
 };
 // Where each one stands in the village (viewBox 360 x 560), drawing scale, wander distance
@@ -368,7 +370,7 @@ const PLACE = {
   zou:{x:-292,y:350,s:1.25}, saru:{x:-196,y:338,s:.85}, kuma:{x:-120,y:350,s:1},
   kitsune:{x:-320,y:440,s:.85,wx:18,wd:'13s'}, usagi:{x:-232,y:452,s:.8,wx:14,wd:'9s'}, nezumi:{x:-176,y:530,s:.6,wx:20,wd:'8s'},
   uma:{x:-110,y:440,s:1,wx:16,wd:'18s'}, ushi:{x:-40,y:460,s:.95}, buta:{x:-300,y:526,s:.85,wx:12,wd:'14s'},
-  niwatori:{x:-80,y:530,s:.75,wx:22,wd:'10s'}, koneko:{x:204,y:538,s:.6,wx:14,wd:'9s'},
+  niwatori:{x:-80,y:530,s:.75,wx:22,wd:'10s'}, koneko:{x:204,y:538,s:.6,wx:14,wd:'9s'}, koinu:{x:258,y:548,s:.6,wx:16,wd:'8s'},
   tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:92,y:340,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
@@ -812,6 +814,18 @@ const ART = {
     <path d="M-2 -19 q2 6 4 0" fill="#e9776a" stroke-width="1.6"/>
     <ellipse cx="24" cy="-6" rx="6" ry="7.5" fill="#fff3dc"/>
     ${dust(16,-46)}`),
+  koinu:()=>G(`
+    <path d="M10 -8 q9 -2 10 -11" fill="none" stroke-width="5"/><path d="M10 -8 q9 -2 10 -11" fill="none" stroke="#f6e6cf" stroke-width="2.5"/>
+    <ellipse cx="0" cy="-8" rx="11" ry="9" fill="#f6e6cf"/>
+    ${feet(-5,5,-1,'#f6e6cf')}
+    <circle cx="0" cy="-34" r="21" fill="#f6e6cf"/>
+    <ellipse cx="-20" cy="-32" rx="7.5" ry="14" fill="#9c6b45" transform="rotate(24 -20 -32)"/>
+    <ellipse cx="20" cy="-32" rx="7.5" ry="14" fill="#9c6b45" transform="rotate(-24 20 -32)"/>
+    <ellipse cx="-8" cy="-42" rx="6" ry="5" fill="#9c6b45" stroke="none" opacity=".55"/>
+    ${face(0,-34,8)}
+    <ellipse cx="0" cy="-27" rx="3" ry="2.2" fill="#3b2b22" stroke-width="1"/>
+    <path d="M-2 -23 q2 6 4 0" fill="#f49ab0" stroke-width="1.5"/>
+    ${dust(16,-58)}`),
   koneko:()=>G(`
     <path d="M10 -6 Q24 -8 22 -24" fill="none" stroke-width="4.5"/><path d="M10 -6 Q24 -8 22 -24" fill="none" stroke="#cfd3da" stroke-width="2"/>
     <ellipse cx="0" cy="-9" rx="11" ry="9" fill="#cfd3da"/>
@@ -1372,7 +1386,7 @@ function sayBubble(who,line){
 /* ============ THE MAILBOX AS THE TUTORIAL'S NEXT STEP (Amelia, Dec 18) ============ */
 // the well teaches how to play; then the first one who could send mail moves in, and the game suggests a mailbox,
 // which arrives with a letter in it already: a request for the sun, because it is awfully chilly
-const SENDERS=['neko','inu','onna','onnako','tori','koneko','usagi','kitsune','kuma','nezumi','uma','ushi','buta','niwatori','saru','zou','pengin','kaeru','ahiru','kame'];
+const SENDERS=['neko','inu','onna','onnako','tori','koneko','koinu','usagi','kitsune','kuma','nezumi','uma','ushi','buta','niwatori','saru','zou','pengin','kaeru','ahiru','kame'];
 const mailboxDue=()=>learned('ido')&&!learned('mailbox')&&SENDERS.some(learned);
 const letters=()=>S.letters||(S.letters=[]);
 const unreadLetters=()=>letters().filter(l=>!l.read);
@@ -1386,6 +1400,14 @@ function offerMailbox(){
     <button class="link" id="mbLater">Maybe later</button>`,false);
   $('mbYes').onclick=()=>startLesson('mailbox','meet');
   $('mbLater').onclick=()=>closeSheet();
+}
+// Five-hearts requests (Amelia, Dec 18): at 5 hearts a resident asks for the thing that is theirs.
+// The pairing list is the bible; only pairs whose wanted word exists in WORDS are live.
+const PAIRS={neko:'koneko', inu:'koinu', onna:'ie'};
+function heartRequest(id){
+  const want=PAIRS[id]; if(!want||!wordOf(want)||learned(want)) return false;
+  if(letters().some(l=>l.kind==='heart'&&l.from===id)) return false;
+  letters().push({kind:'heart',want,from:id,read:false,done:false,at:now()}); save(); render(); return true;
 }
 function firstLetter(){
   if(letters().some(l=>l.kind==='sun')) return;
@@ -1623,7 +1645,7 @@ function openKana(){
 // The serving game: a customer asks for a letter, she serves the cloche with that letter, then rings it up on the register.
 // Amelia, Dec 18: a variety of people and critters come into the cafe. Anyone may come in, whether or not she knows their word yet;
 // the ones living in her village come a little more often. Big ones are drawn a little smaller to fit through the door.
-const CUSTOMERS=['neko','onna','inu','onnako','kaeru','ahiru','kame','usagi','kitsune','kuma','nezumi','saru','zou','pengin','buta','koneko','tori','niwatori','uma','ushi'];
+const CUSTOMERS=['neko','onna','inu','onnako','kaeru','ahiru','kame','usagi','kitsune','kuma','nezumi','saru','zou','pengin','buta','koneko','koinu','tori','niwatori','uma','ushi'];
 const CSCALE={zou:.78,uma:.92,ushi:.95,kuma:.95,nezumi:1.15,koneko:1.15,tori:1.15,niwatori:1.1};
 let lastCustomer=null;
 // Hearts (Amelia, Dec 18): each word-customer she knows counts the orders she serves them; a heart for every 20, five hearts at 100.
@@ -1648,6 +1670,7 @@ function sparkleChime(){
 }
 function addServe(id){ if(!learned(id)) return ''; const before=heartsOf(id); serves()[id]=(serves()[id]||0)+1; save(); const after=heartsOf(id);
   if(after>before) setTimeout(sparkleChime,250);
+  if(after>before&&after>=HEARTS&&heartRequest(id)) return ` ${wordOf(id).kana} adores your cafe! ♥♥♥♥♥ A special letter is on its way.`;
   if(after>before) return after>=HEARTS?` ${wordOf(id).kana} adores your cafe! ♥♥♥♥♥`:` ${wordOf(id).kana} likes you a little more ♥`; return ''; }
 function nextCustomer(){
   const pool=CUSTOMERS.filter(id=>id!==lastCustomer), known=pool.filter(learned);
@@ -1864,13 +1887,14 @@ function noMatch(q){
 // Amelia, Dec 18: the request is entirely in Japanese (kana), and a little picture of the sender sits at the bottom as a clue
 function letterText(l){
   const w=wordOf(l.want), f=wordOf(l.from);
-  const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
+  const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
+    :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいです。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
 function openLetter(i){
   const l=letters()[i], w=wordOf(l.want), t=letterText(l); l.read=true; save(); render();
   openSheet(`<div class="ctop"><span class="step">A letter</span>${closeBtn}</div>
-    <div class="letter" lang="ja">${t.html}
+    <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
       ${l.kind==='sun'?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
       <div class="sign"><span>${t.sign}</span><span class="pic" style="width:64px">${pictureSVG(l.from)}</span></div></div>
     <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}</div>
