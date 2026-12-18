@@ -34,3 +34,12 @@ Not live yet. It ships when these sheets are approved.
 ## Not changed
 - The kana counter's register still uses OK (it is a letter drill, not a word).
 - Desktop: the card is capped at 480 px wide and the keyboard at 560 px, both centred. Phones look the same as before.
+
+## Amelia's rulings (Dec 18), built
+- Items 1 to 3 (mailbox tile, mail truck, plot grass): struck as misfiled. Nothing to build.
+- **Labels:** recent words only, unless tapped. "Recent" means learned in the last 3 days. One tap on a thing shows its label for 6 s. A tap on a thing whose label is showing opens its card, as before. A worn thing still goes straight to mending, with no label. **Sheet 6.**
+- **Bird:** とり sits in the tree, on the top-left of the canopy, not on the nest. The nest keeps its egg. **Sheet 6.**
+- **Cow tail:** new art for Myriad's check. **Sheet 6** shows it close up, before and after.
+- **Wind:** かぜ is already a full learnable word with its own art (batch 1, "In the sky", ARRIVE line "A breeze blew through town."). The grass, leaf and tree sway only once it lives in the village. No change needed.
+
+Readings for Myriad to confirm: "recent" is 3 days, and the tapped label shows for 6 s.

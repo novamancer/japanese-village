@@ -337,7 +337,7 @@ const PLACE = {
   kitsune:{x:-320,y:440,s:.85,wx:18,wd:'13s'}, usagi:{x:-232,y:452,s:.8,wx:14,wd:'9s'}, nezumi:{x:-176,y:530,s:.6,wx:20,wd:'8s'},
   uma:{x:-110,y:440,s:1,wx:16,wd:'18s'}, ushi:{x:-40,y:460,s:.95}, buta:{x:-300,y:526,s:.85,wx:12,wd:'14s'},
   niwatori:{x:-80,y:530,s:.75,wx:22,wd:'10s'}, koneko:{x:204,y:538,s:.6,wx:14,wd:'9s'},
-  tori:{x:190,y:150,s:.8,wx:40,wd:'12s'}, chouchou:{x:92,y:340,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
+  tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:92,y:340,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
 const ORDER = WORDS.map(w=>w.id);
@@ -928,8 +928,19 @@ function motionOf(id,p){
 // Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
 // so the label never gives away a word she is being asked to remember
 const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8'};
+// Amelia, Dec 18: labels show for recent words only; tapping any thing shows its label for a while
+const RECENT_DAYS=3, TAG_SHOW_MS=6000;
+const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY;
+const tagShown={};  // id -> time a tap showed its label
 function addLabels(){
-  V.querySelectorAll('.thing').forEach(g=>{
+  V.querySelectorAll('.thing').forEach(g=>{ const id=g.dataset.id; if(isRecent(id)||Date.now()-(tagShown[id]||0)<TAG_SHOW_MS) putTag(g); });
+}
+function showTag(g){
+  const id=g.dataset.id; tagShown[id]=Date.now(); putTag(g);
+  setTimeout(()=>{ if(isRecent(id)||Date.now()-(tagShown[id]||0)<TAG_SHOW_MS) return; const sp=V.querySelector(`.thing[data-id="${id}"] .tagspot`); if(sp) sp.innerHTML=''; }, TAG_SHOW_MS+50);
+}
+function putTag(g){
+  {
     const id=g.dataset.id; if(id==='mailbox'||!learned(id)||g.classList.contains('worn')) return;
     const w=wordOf(id), spot=g.querySelector('.tagspot'), art=g.querySelector('.art'); if(!w||!spot||!art) return;
     let top; try{ top=art.getBBox().y; }catch(e){ return; }
@@ -940,7 +951,7 @@ function addLabels(){
       <path d="M-5 -3 L0 3.5 L5 -3" fill="${c}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><rect x="-4" y="-5.2" width="8" height="3" fill="${c}"/>
       <ellipse cx="${-wd/2+8}" cy="-19" rx="3.2" ry="1.7" fill="#fff" opacity=".85"/>
       <text x="0" y="-8.6" text-anchor="middle" font-size="14" font-weight="800" fill="#4a382c" lang="ja">${esc(w.kana)}</text></g></g>`;
-  });
+  }
 }
 const stage=document.getElementById('stage');
 function sizeStage(){
@@ -960,7 +971,10 @@ V.addEventListener('click',e=>{
   const id=g.dataset.id;
   if(id==='mailbox'){ openMail(); return; }
   if(!learned(id)) { if(id==='ido') startLesson('ido','meet'); return; }
-  if(isDue(id)) openRepair(id); else openInfo(id);
+  if(isDue(id)){ openRepair(id); return; }
+  // first tap shows the label (if it is not already showing); a tap on a labelled thing opens its card
+  const sp=g.querySelector('.tagspot'); if(sp&&!sp.innerHTML){ showTag(g); return; }
+  openInfo(id);
 });
 
 /* ============ HUD ============ */
