@@ -61,3 +61,13 @@ Readings for Myriad/Amelia:
 3. Girl → candy is not built yet: candy needs a word and art. The usual word is あめ, which is the same sound as rain (あめ), already in the game. Amelia's pick: あめ anyway, キャンディ, or another sweet.
 4. If the paired thing is already in the village, there's no special letter (her mail rule: the wanted thing must not exist yet).
 5. One special letter per resident, ever. It arrives even past the five-letter cap.
+
+## Sheet 14: the full five-hearts list (Amelia, Dec 18)
+
+Amelia's pairing list, all wired: cat→こねこ, dog→こいぬ, woman→いえ, girl→あめ (candy), bird→たまご, cow→くさ, frog→あめ (rain), bee→はな, rabbit→にんじん, duck→みず, penguin→ゆき, baby→ぎゅうにゅう, tree→あめ (rain), flower→たいよう, moon→ほし. Fish stays out.
+
+New words with new art (sheet 14): たまご (egg), にんじん (carrot), ぎゅうにゅう (milk; ミルク is also accepted when typed), あかちゃん (baby, who can also send mail and visit the cafe), あめ (candy, 飴). Candy and rain are both あめ: they are two separate words with their own pictures, so the picker shows two あめ tiles.
+
+Readings for Myriad/Amelia:
+1. Milk is ぎゅうにゅう, the word on cartons in Japan, with ミルク accepted too.
+2. Hearts come from cafe serves, and the bee, tree, flower and moon don't come into the cafe, so they can't reach five hearts yet. Should they visit the cafe as customers, or earn hearts another way?
