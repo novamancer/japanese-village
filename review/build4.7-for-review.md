@@ -2,12 +2,18 @@
 
 Not live yet. It ships when these sheets are approved.
 
+## v2 (after Myriad's review, Dec 18)
+- The fish bubbles are bigger, with a blue outline and a shine, and they rise further. They're easy to see at normal size now.
+- Sheets 3 and 5 are redone with large frames, each frozen at the time shown under it. Every motion has its own row, and the tree is shown whole with its nest and egg.
+- There are four close-up clips (16 s each, large size): the pond and the farm for sheet 3, and the plot and the pond side for sheet 5. They replace the two earlier small clips.
+- A bug was fixed while making the frames: the grass, leaf, boat and star swung around the wrong centre point, so they drifted out of place. They now move in place.
+
 ## Sheets
 1. **build4.7-sheet1-labels.png**: floating word labels. A little speech-bubble tag holds the kana over each thing in the village and bobs gently. Its colour shows where the word lives: peach around the village, blue for water, green for land, yellow for sky.
 2. **build4.7-sheet2-art-fixes.png**: the tree trunk now runs up into the canopy (no white gap), and the white chef's-hat shape is off the bread.
-3. **build4.7-sheet3-motion.png** + **build4.7-sheet3-motion.webm**: the fish's bubbles rise and fade on a loop, like the rain. Fish in the pond swim back and forth and turn at each end. Farm animals on the farm side get small moves: the chicken pecks, the pig wiggles, the cow sways and the horse hops.
+3. **build4.7-sheet3-motion.png** (v2) + **build4.7-sheet3-pond.webm** + **build4.7-sheet3-farm.webm**: the fish's bubbles rise and fade on a loop, like the rain. Fish in the pond swim back and forth and turn at each end. Farm animals on the farm side get small moves: the chicken pecks, the pig wiggles, the cow sways and the horse hops.
 4. **build4.7-sheet4-typing-and-desktop.png**: auto-check, and the desktop size cap. See below.
-5. **build4.7-sheet5-ambient.png** + **build4.7-sheet5-ambient.webm**: the ambient survey Amelia approved. The bird flaps now and then. The butterfly flutters to the flower and rests there. The bee loops around the flower and pauses on it. The frog hops with a splash ring. The duck paddles slowly across the pond and leaves a small wake. The turtle walks very slowly with its head bobbing. The penguin waddles and now and then does a belly-slide. The rabbit does two quick hops, pauses, and twitches an ear. The sun's rays turn slowly, the star twinkles and the moon's glow pulses. A gust every 10 s sways the grass and the leaf and rustles the tree. The boat rocks. The chicken pecks at the ground. The cow swishes its tail and flicks its ears. **New drawing:** the cow did not have a tail, so it now has a small one.
+5. **build4.7-sheet5-ambient.png** (v2) + **build4.7-sheet5-plot.webm** + **build4.7-sheet5-pond.webm**: the ambient survey Amelia approved. The bird flaps now and then. The butterfly flutters to the flower and rests there. The bee loops around the flower and pauses on it. The frog hops with a splash ring. The duck paddles slowly across the pond and leaves a small wake. The turtle walks very slowly with its head bobbing. The penguin waddles and now and then does a belly-slide. The rabbit does two quick hops, pauses, and twitches an ear. The sun's rays turn slowly, the star twinkles and the moon's glow pulses. A gust every 10 s sways the grass and the leaf and rustles the tree. The boat rocks. The chicken pecks at the ground. The cow swishes its tail and flicks its ears. **New drawing:** the cow did not have a tail, so it now has a small one.
 
 ## New player-facing text
 - Auto-check: when the typed word is right, the note reads **✓ correct** (green), and the word moves in or is mended with no OK press. This is Amelia's own wording. OK stays for a wrong try or for help, which gets the same prompt-first correction as before.

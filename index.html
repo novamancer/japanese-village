@@ -63,8 +63,8 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .spark{animation:spark .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
 @keyframes spark{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.6) rotate(40deg)}}
 .dust{animation:dust 3s ease-in-out infinite}
-.bubl{animation:bubl 2.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
-@keyframes bubl{0%{transform:translate(4px,16px) scale(.4);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translate(-2px,-10px) scale(1.1);opacity:0}}
+.bubl{animation:bubl 2.6s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bubl{0%{transform:translate(6px,20px) scale(.5);opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translate(-3px,-24px) scale(1.1);opacity:0}}
 .thing.worn .bubl{animation-play-state:paused}
 /* ambient motion (Amelia, Dec 18): fish in the pond swim; farm animals in the farm get small moves */
 .thing .swim{animation:swim var(--wd,10s) ease-in-out infinite}
@@ -79,7 +79,7 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .idle-buta .art{animation:wiggle 2.4s ease-in-out infinite}
 @keyframes wiggle{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}76%{transform:rotate(5deg)}84%{transform:rotate(-3deg)}92%{transform:rotate(0)}}
 /* Myriad's ambient survey, approved by Amelia Dec 18: small and occasional. Village only, so the cards stay still */
-#village [class^="p-"]{transform-box:fill-box}
+#village [class^="p-"],#village .thing .art{transform-box:fill-box}
 #village .idle-ushi .p-tail{animation:swish 3.8s ease-in-out infinite;transform-origin:0% 100%}
 @keyframes swish{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-22deg)}70%{transform:rotate(14deg)}78%{transform:rotate(-12deg)}86%{transform:rotate(0)}}
 #village .idle-ushi .p-earL{animation:flickL 5.2s ease-in-out infinite;transform-origin:100% 50%}
@@ -568,7 +568,7 @@ const ART = {
     <path d="M2 -18 q4 4 0 8 M8 -19 q4 5 0 10" fill="none" stroke="#6aaed6" stroke-width="2"/>
     ${eye(-10,-16)}<ellipse cx="-14" cy="-10" rx="3" ry="1.8" fill="#f4a6a0" stroke="none"/>
     <path d="M-6 -3 l-5 4 l5 4 l5 -4 z M-6 -3 l5 -2" fill="#e9776a" stroke-width="2"/>
-    <circle class="bubl" cx="-26" cy="-30" r="3" fill="#fff" stroke-width="1.6"/><circle class="bubl" cx="-30" cy="-40" r="2" fill="#fff" stroke-width="1.4" style="animation-delay:.8s"/><circle class="bubl" cx="-24" cy="-34" r="1.6" fill="#fff" stroke-width="1.2" style="animation-delay:1.5s"/>
+    <g class="bubl" style="animation-delay:0s"><circle cx="-28" cy="-30" r="6" fill="#e3f5fc" stroke="#5b8fb0" stroke-width="2.2"/><circle cx="-30.1" cy="-32.1" r="1.8" fill="#fff" stroke="none"/></g><g class="bubl" style="animation-delay:0.8s"><circle cx="-33" cy="-46" r="4.5" fill="#e3f5fc" stroke="#5b8fb0" stroke-width="2.2"/><circle cx="-34.6" cy="-47.6" r="1.3" fill="#fff" stroke="none"/></g><g class="bubl" style="animation-delay:1.5s"><circle cx="-25" cy="-40" r="3.5" fill="#e3f5fc" stroke="#5b8fb0" stroke-width="2.2"/><circle cx="-26.2" cy="-41.2" r="1.1" fill="#fff" stroke="none"/></g>
     ${dust(14,-32)}`),
   kaeru:()=>G(`
     <ellipse cx="0" cy="-2" rx="26" ry="7" fill="#9fd39a"/>
