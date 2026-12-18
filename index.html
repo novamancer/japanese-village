@@ -63,13 +63,44 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .spark{animation:spark .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
 @keyframes spark{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.6) rotate(40deg)}}
 .dust{animation:dust 3s ease-in-out infinite}
+.bubl{animation:bubl 2.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bubl{0%{transform:translate(4px,16px) scale(.4);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translate(-2px,-10px) scale(1.1);opacity:0}}
+.thing.worn .bubl{animation-play-state:paused}
+/* ambient motion (Amelia, Dec 18): fish in the pond swim; farm animals in the farm get small moves */
+.thing .swim{animation:swim var(--wd,10s) ease-in-out infinite}
+@keyframes swim{0%{transform:translateX(var(--wx,20px))}46%,54%{transform:translateX(calc(var(--wx,20px) * -1))}100%{transform:translateX(var(--wx,20px))}}
+.thing .turn{animation:turn var(--wd,10s) step-end infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.thing .swim .art{animation:wig .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 60%}
+@keyframes wig{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.idle .art{transform-box:fill-box;transform-origin:50% 100%}
+.idle-niwatori .art{animation:peck 3.2s ease-in-out infinite}
+@keyframes peck{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-16deg)}82%{transform:rotate(-4deg)}88%{transform:rotate(-16deg)}94%{transform:rotate(0)}}
+.idle-buta .art{animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}76%{transform:rotate(5deg)}84%{transform:rotate(-3deg)}92%{transform:rotate(0)}}
+.idle-ushi .art{animation:sway 4.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.idle-uma .art{animation:nod 3.6s ease-in-out infinite}
+@keyframes nod{0%,64%,100%{transform:translateY(0)}72%{transform:translateY(-6px)}80%{transform:translateY(0)}86%{transform:translateY(-3px)}92%{transform:translateY(0)}}
+.thing.worn .swim,.thing.worn .turn,.thing.worn .art{animation-play-state:paused}
+/* floating word labels (Amelia, Dec 18): each word's kana floats over its thing */
+.tag{pointer-events:none}
+.tagf{animation:tagf 3.4s ease-in-out infinite}
+@keyframes tagf{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.tag text{font-family:inherit}
+.note.good{color:#3f8f52;font-weight:800;font-size:19px}
+.okmark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ok);border:2.5px solid var(--line);color:#fff;font-size:17px;margin-right:6px;vertical-align:middle;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.box.good{background:#e6f6e8;border-color:#3f8f52}
 @keyframes dust{0%,100%{opacity:.2}50%{opacity:.7}}
 
 /* sheet */
 #sheet{position:fixed;inset:0;display:none;flex-direction:column;background:rgba(74,56,44,.35);z-index:10}
 #sheet.open{display:flex}
-#card{margin:auto 10px 10px;margin-top:calc(env(safe-area-inset-top) + 12px);background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;overflow:auto;flex:0 1 auto;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
+#card{margin:auto auto 10px;margin-top:calc(env(safe-area-inset-top) + 12px);width:calc(100% - 20px);max-width:480px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;overflow:auto;flex:0 1 auto;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
 #sheet.kb #card{margin-bottom:6px}
+/* wide screens: the cards and keyboard keep their phone size, centred (Amelia, Dec 18) */
+#kbd{width:100%;max-width:560px;align-self:center}
+@media (min-width:600px){#kbd{border:3px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}}
 #sheet:not(.kb) #card{margin-top:auto}
 #kbd{margin-top:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -444,7 +475,7 @@ const ART = {
     ${face(0,-47,4.5)}
     ${crack(8,-60)}`),
   ki:()=>G(`
-    <path d="M-9 0 L-7 -40 L7 -40 L9 0 Z" fill="#b98a5e"/>
+    <path d="M-9 0 L-7 -56 L7 -56 L9 0 Z" fill="#b98a5e"/>
     <path d="M-3 -10 q4 -3 3 -10" fill="none" stroke-width="2"/>
     <path d="M-34 -60 Q-44 -88 -18 -94 Q-8 -114 14 -104 Q40 -104 38 -80 Q50 -60 28 -48 Q12 -38 -6 -46 Q-30 -40 -34 -60 Z" fill="#a8d58e"/>
     <path d="M-26 -64 l4 -5 l4 5 M6 -94 l4 -5 l4 5 M20 -62 l4 -5 l4 5" fill="none" stroke="#7fb86a" stroke-width="2.5"/>
@@ -471,7 +502,6 @@ const ART = {
     <path d="M-28 0 Q-34 -26 -14 -32 Q0 -38 14 -32 Q34 -26 28 0 Z" fill="#e8b06a"/>
     <path d="M-16 -26 q4 4 2 8 M-2 -30 q4 4 2 8 M12 -26 q4 4 2 8" fill="none" stroke="#b57a3c" stroke-width="2.2"/>
     ${face(0,-12,7)}
-    <path d="M-10 -36 Q-14 -50 -4 -48 Q0 -56 6 -48 Q16 -50 10 -36 Z" fill="#fff"/><path d="M-10 -36 h20" fill="none"/>
     ${crack(-20,-14)}${dust(22,-44)}`),
   // ---------- batch 1: the pond and the yard ----------
   koi:()=>G(`
@@ -490,7 +520,7 @@ const ART = {
     <path d="M2 -18 q4 4 0 8 M8 -19 q4 5 0 10" fill="none" stroke="#6aaed6" stroke-width="2"/>
     ${eye(-10,-16)}<ellipse cx="-14" cy="-10" rx="3" ry="1.8" fill="#f4a6a0" stroke="none"/>
     <path d="M-6 -3 l-5 4 l5 4 l5 -4 z M-6 -3 l5 -2" fill="#e9776a" stroke-width="2"/>
-    <circle cx="-26" cy="-30" r="3" fill="#fff" stroke-width="1.6"/><circle cx="-30" cy="-40" r="2" fill="#fff" stroke-width="1.4"/>
+    <circle class="bubl" cx="-26" cy="-30" r="3" fill="#fff" stroke-width="1.6"/><circle class="bubl" cx="-30" cy="-40" r="2" fill="#fff" stroke-width="1.4" style="animation-delay:.8s"/><circle class="bubl" cx="-24" cy="-34" r="1.6" fill="#fff" stroke-width="1.2" style="animation-delay:1.5s"/>
     ${dust(14,-32)}`),
   kaeru:()=>G(`
     <ellipse cx="0" cy="-2" rx="26" ry="7" fill="#9fd39a"/>
@@ -819,17 +849,44 @@ function drawVillage(){
   const zOf=id=>placeOf(id).z ?? placeOf(id).y;
   const items = ORDER.filter(id=>id==='ido'||learned(id)).concat(parcelIds().filter(posOf)).concat(looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
     const p=placeOf(id), worn=id==='mailbox'?looseParcels().some(isDue):isDue(id), unnamed=id==='ido'&&!learned('ido');
-    const walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
-    const cls=['thing',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
+    const mode=motionOf(id,p), walker=mode!=='still'&&p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
+    const cls=['thing',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:''].join(' ');
     const q = unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
   }).join('');
   V.innerHTML = sky + items;
   sizeStage();
+  addLabels();
   // keep walkers still if they are not animals/people
-  V.querySelectorAll('.walk:not([style])').forEach(g=>g.style.animation='none');
+  V.querySelectorAll('.walk:not([style]),.swim:not([style])').forEach(g=>g.style.animation='none');
   popId=null; mendId=null;
+}
+// Where things move (Amelia, Dec 18): a fish swims only in the pond; a farm animal gets its little moves only on the farm.
+const FISH=['koi','sakana'], FARM=['uma','ushi','buta','niwatori'];
+const inPond=(x,y)=>((x-478)/100)**2+((y-446)/44)**2<=1;
+const onFarm=(x,y)=>x<=0&&y>=320;
+function motionOf(id,p){
+  if(FISH.includes(id)) return inPond(p.x,p.y)?'swim':'still';
+  if(FARM.includes(id)) return onFarm(p.x,p.y)?'idle':'still';
+  return 'walk';
+}
+// Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
+// so the label never gives away a word she is being asked to remember
+const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8'};
+function addLabels(){
+  V.querySelectorAll('.thing').forEach(g=>{
+    const id=g.dataset.id; if(id==='mailbox'||!learned(id)||g.classList.contains('worn')) return;
+    const w=wordOf(id), spot=g.querySelector('.tagspot'), art=g.querySelector('.art'); if(!w||!spot||!art) return;
+    let top; try{ top=art.getBBox().y; }catch(e){ return; }
+    const s=placeOf(id).s||1, n=[...w.kana].length, wd=n*14+20, c=TAGC[w.starter?'starter':(w.home||'land')]||TAGC.land;
+    const y=Math.max(top-6, id==='umi'?-90:-400, (30-placeOf(id).y)/s); // never off the top of the sky
+    spot.innerHTML=`<g class="tag" transform="translate(0 ${y}) scale(${(1/s).toFixed(3)})"><g class="tagf">
+      <rect x="${-wd/2}" y="-24" width="${wd}" height="21" rx="10.5" fill="${c}" stroke="${L}" stroke-width="2.4"/>
+      <path d="M-5 -3 L0 3.5 L5 -3" fill="${c}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><rect x="-4" y="-5.2" width="8" height="3" fill="${c}"/>
+      <ellipse cx="${-wd/2+8}" cy="-19" rx="3.2" ry="1.7" fill="#fff" opacity=".85"/>
+      <text x="0" y="-8.6" text-anchor="middle" font-size="14" font-weight="800" fill="#4a382c" lang="ja">${esc(w.kana)}</text></g></g>`;
+  });
 }
 const stage=document.getElementById('stage');
 function sizeStage(){
@@ -875,8 +932,22 @@ function toast(jp,msg){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp
 /* ============ SHEET + KEYBOARD ============ */
 const sheet=$('sheet'), card=$('card');
 let typed='', kata=false, phoneKb=false, onSubmit=null, abc=false, allowAbc=false;
-function openSheet(html,kb){if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);if(kb){typed='';buildKeys();cands()}}
-function closeSheet(){sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
+// Auto-check (Amelia, Dec 18): a right answer is marked correct as soon as it is typed, no OK press.
+// OK stays for a wrong try or for help. If the word so far is also the start of a longer accepted form
+// (おんな / おんなのひと), it waits a moment in case she is still typing.
+let autoW=null, autoT=null, autoDone=false;
+function autoCheck(){
+  clearTimeout(autoT); if(!autoW||!onSubmit||autoDone) return;
+  const r=check(autoW,typed); if(!r.ok) return;
+  const h=toHira(clean(typed));
+  const longer=[autoW.kana,...(autoW.alt||[])].some(f=>{const fh=toHira(f); return fh.length>h.length&&fh.startsWith(h)});
+  const go=()=>{ if(!autoW||autoDone) return; autoDone=true; const f=onSubmit, t=typed;
+    setNoteHTML('<span class="okmark">✓</span>correct','good'); const b=$('typed'); b&&b.classList.add('good');
+    setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
+  if(longer) autoT=setTimeout(go,1400); else go();
+}
+function openSheet(html,kb){autoW=null;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);if(kb){typed='';buildKeys();cands()}}
+function closeSheet(){autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
 sheet.addEventListener('click',e=>{if(e.target===sheet&&Date.now()-lastKeyAt>700)closeSheet()});
 const hearBtn=w=>synth?`<button class="hear" data-say="${w.kana}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
@@ -914,6 +985,7 @@ function buildKeys(){
 $('keys').addEventListener('pointerdown',e=>{
   const b=e.target.closest('.k'); if(!b||b.classList.contains('blank')) return;
   e.preventDefault(); lastKeyAt=Date.now();
+  if(autoDone) return;
   b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),90);
   const a=b.dataset.a, k=b.dataset.k;
   if(k){ typed+= (!abc&&kata&&k!=='ー'&&!/[？、。]/.test(k))?toKata(k):k; }
@@ -925,6 +997,7 @@ $('keys').addEventListener('pointerdown',e=>{
   else if(a==='ok'){ onSubmit&&onSubmit(typed); return; }
   showTyped(); cands();
   if(!abc && (k||a==='daku'||a==='handaku'||a==='small')) sayLast();
+  autoCheck();
 });
 // each key press says its letter; a mark or small kana re-says the letter as it now stands (か→が, き+ゃ→きゃ)
 function sayLast(){
@@ -949,7 +1022,7 @@ function cands(){
   const uniq=[...new Set(out)].filter(x=>x!==t);
   box.innerHTML=uniq.map(c=>`<button class="cand" data-c="${c}">${c}</button>`).join('')||`<span class="candhint"> </span>`;
 }
-$('cands').addEventListener('pointerdown',e=>{const b=e.target.closest('.cand');if(!b)return;e.preventDefault();typed=b.dataset.c;showTyped();cands()});
+$('cands').addEventListener('pointerdown',e=>{const b=e.target.closest('.cand');if(!b)return;e.preventDefault();if(autoDone)return;typed=b.dataset.c;showTyped();cands();autoCheck()});
 function showTyped(){
   const b=$('typed'); if(!b) return;
   if(b.tagName==='INPUT') return;
@@ -964,7 +1037,7 @@ function fieldHTML(){
 function wireField(){
   showTyped();
   const inp=$('typed');
-  if(inp.tagName==='INPUT'){ inp.value=typed; inp.addEventListener('input',()=>{typed=inp.value}); inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onSubmit&&onSubmit(inp.value)}}); setTimeout(()=>inp.focus(),50); }
+  if(inp.tagName==='INPUT'){ inp.value=typed; inp.addEventListener('input',()=>{typed=inp.value;autoCheck()}); inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onSubmit&&onSubmit(inp.value)}}); setTimeout(()=>inp.focus(),50); }
   $('kbSwap').onclick=()=>{ phoneKb=!phoneKb; const f=card.querySelector('.fieldwrap'); f.innerHTML=fieldHTML(); sheet.className='open'+(phoneKb?'':' kb'); if(!phoneKb){buildKeys();cands()} wireField(); };
   const m=$('micBtn'); if(m) m.onclick=()=>listen();
 }
@@ -1041,6 +1114,7 @@ function startLesson(id,step){
       <div class="fieldwrap">${fieldHTML()}</div>
       <div class="note" id="note"></div>`,(kata=false,!phoneKb));
     wireField();
+    autoW=w;
     onSubmit=(text)=>{
       const r=check(w,text);
       if(r.ok){ arrive(id,r.note); return; }
@@ -1157,6 +1231,7 @@ function openRepair(id){
       setNoteHTML(!n?`It means “${w.en}”. Check for an extra letter.`: n.head?`It means “${w.en}”. After <span lang="ja">${n.head}</span> comes ${MARK(n.next)}.`:`It means “${w.en}”. It starts with ${MARK(n.next)}.`,''); }
   };
   $('showBtn').onclick=()=>{ miss=true; setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); };
+  autoW=w;
   onSubmit=(text)=>{
     const r=check(w,text);
     if(r.ok){
