@@ -8,6 +8,9 @@ Branch: keyboard-hints. Not live. It rides version 5 (Amelia: the next version i
 - **Sheet 10: v5-mailbox-sheet10-mail.png.** The mailbox is back in the middle of the plot. It's a prompted first spawn after the first resident who could send mail. It arrives with the sun letter in it. After that, letters come every 10 minutes of play and one for each day she's away. The letters are all in kana, with the sender's picture at the bottom.
 - **Sheet 11: v5-travel-sheet11-words.png.** えき, でんしゃ, バス, バスてい and きっぷ, with new art, in a station corner past the farm.
 
+## Sound
+- When a heart pops, a sparkle chime plays (Amelia's pick): four bright bell notes rise with a soft shimmer, about half a second long. It's made in the browser, so there's no sound file.
+
 ## New player-facing text
 - Status line: "Someone may want to send you mail. Tap here to put up a mailbox." / "There is a letter in your mailbox."
 - Prompt card: "Something new" / "ねこ may want to send you mail!" / "Shall we put up a mailbox in the middle of town?" / [Learn the word for mailbox] / "Maybe later"
