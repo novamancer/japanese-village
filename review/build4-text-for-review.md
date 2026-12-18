@@ -32,3 +32,7 @@
 Wrong answer while typing a new word or mending. Step 1: her try echoed with the doubtful part highlighted, plus one of:
 - "Hmm? Have a go, even a guess." (empty) / "That part does not sound right to me." / "Look at the little marks on that one." / "Something is missing there." / "One letter too many?"
 Step 2: "Listen. ね＿ Fill the gap." (the word is spoken). Step 3: "It's ねこ. Type it in."
+
+## Wrong picks speak (build 4.2, Amelia)
+- Match step, wrong word tapped: it is spoken, and the note says: "That one is ペンギン, “penguin”. Try another."
+- Kana counter, wrong cloche: its letter is spoken, then the order again. Note: "That one is ふ. Listen again."

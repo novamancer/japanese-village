@@ -1008,7 +1008,7 @@ function startLesson(id,step){
       <div class="note" id="note"></div>`,false);
     card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
       if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type'),700); }
-      else { b.classList.add('no'); b.disabled=true; setNote('Not that one. Try another.',''); }
+      else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o)||W[b.dataset.o]; speak(o.kana); setNote(`That one is ${o.kana}, “${o.en}”. Try another.`,''); }
     });
   }
   if(step==='type'){
@@ -1215,7 +1215,7 @@ function kDrill(){
     card.querySelectorAll('[data-cl]').forEach(g=>g.onclick=()=>{
       const o=opts[+g.dataset.cl];
       if(o===c){ g.classList.add('open'); $('counter').classList.add('happy'); card.querySelectorAll('[data-cl]').forEach(x=>x.onclick=null); setTimeout(()=>ring(c,who,opts,missed),800); }
-      else { missed=true; g.classList.add('no'); g.onclick=null; const sv=$('counter'); sv.classList.add('tilt'); setTimeout(()=>sv.classList.remove('tilt'),700); setNote('Not that one. Listen again.',''); say(); }
+      else { missed=true; g.classList.add('no'); g.onclick=null; const sv=$('counter'); sv.classList.add('tilt'); setTimeout(()=>sv.classList.remove('tilt'),700); speak(o); setNote(`That one is ${kshow(o)}. Listen again.`,''); setTimeout(say,1300); }
     });
   }
   function ring(c,who,opts,missed){
