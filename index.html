@@ -1336,10 +1336,11 @@ function openScene(){
   $('writeBtn').onclick=()=>openLookup();
   card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
 }
-function startLesson(id,step){
+function startLesson(id,step,practice){
   const w=wordOf(id); currentWord=w;
+  const lab=n=>practice?`Practice · ${n} of 3`:`New word · ${n} of 3`;
   if(step==='meet'){
-    openSheet(`<div class="ctop"><span class="step">New word · 1 of 3</span>${closeBtn}</div>
+    openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="word" lang="ja">${w.kana}</div>
       <div class="en">${w.en}</div>
@@ -1347,24 +1348,24 @@ function startLesson(id,step){
       <div class="row">${hearBtn(w)}</div>
       <button class="big go" id="next">Next</button>`,false);
     speak(w.kana);
-    $('next').onclick=()=>startLesson(id,'match');
+    $('next').onclick=()=>startLesson(id,'match',practice);
   }
   if(step==='match'){
     const others=WORDS.filter(x=>x.id!==id&&x.kana!==w.kana).sort(()=>Math.random()-.5).slice(0,2);
     const opts=[w,...others].sort(()=>Math.random()-.5);
-    openSheet(`<div class="ctop"><span class="step">New word · 2 of 3</span>${closeBtn}</div>
+    openSheet(`<div class="ctop"><span class="step">${lab(2)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="prompt">Which word is this?</div>
       <div class="row">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o.id}">${o.kana}</button>`).join('')}</div>
       <div class="note" id="note"></div>`,false);
     card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
-      if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type'),700); }
+      if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type',practice),700); }
       else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o)||W[b.dataset.o]; speak(o.kana); setNote(`That one is ${o.kana}, “${o.en}”. Try another.`,''); }
     });
   }
   if(step==='type'){
     let tries=0;
-    openSheet(`<div class="ctop"><span class="step">New word · 3 of 3</span>${closeBtn}</div>
+    openSheet(`<div class="ctop"><span class="step">${lab(3)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="prompt">Now type it: <span style="color:var(--soft)">${w.en}</span></div>
       <div class="fieldwrap">${fieldHTML()}</div>
@@ -1373,11 +1374,25 @@ function startLesson(id,step){
     autoW=w; hintTarget=w.kana;
     onSubmit=(text)=>{
       const r=check(w,text);
-      if(r.ok){ arrive(id,r.note); return; }
+      if(r.ok){ if(practice){ onSubmit=null; setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
       tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);
     };
   }
+  if(step==='say'){
+    // Amelia: speaking is an invitation, never a requirement.
+    openSheet(`<div class="ctop"><span class="step">Practice · say it?</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG(id)}</div>
+      <div class="word" lang="ja">${w.kana}</div>
+      <div class="prompt">Want to say it out loud?</div>
+      <div class="row">${hearBtn(w)}${SR?`<button class="hear" id="micBtn" style="background:var(--butter)">🎤 Say it</button>`:''}</div>
+      <div class="note" id="note"></div>
+      <button class="big go" id="pDone">Done</button>`,false);
+    const mb=$('micBtn'); if(mb) mb.onclick=listen;
+    onSubmit=(t,voice)=>{ if(voice){ setNote('はつおん、じょうず！','good'); speak('はつおん、じょうず'); } };
+    $('pDone').onclick=()=>{ onSubmit=null; closeSheet(); toast(w.kana,'Nice practice!'); };
+  }
 }
+function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
@@ -1607,9 +1622,11 @@ function openInfo(id){
     <div class="en">${w.en}</div>
     ${insideHTML(id)}
     <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button></div>
+    <button class="big go" id="practiceBtn">Practice</button>
     ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   speak(w.kana);
   $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
+  $('practiceBtn').onclick=()=>startPractice(id);
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
 }
 

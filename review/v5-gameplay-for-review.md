@@ -71,3 +71,11 @@ New words with new art (sheet 14): たまご (egg), にんじん (carrot), ぎ�
 Readings for Myriad/Amelia:
 1. Milk is ぎゅうにゅう, the word on cartons in Japan, with ミルク accepted too.
 2. Hearts come from cafe serves, and the bee, tree, flower and moon don't come into the cafe, so they can't reach five hearts yet. Should they visit the cafe as customers, or earn hearts another way?
+
+## Sheet 15: Practice (Amelia, Dec 18)
+
+The word card ("In your village") has a Practice button. It runs the first-learning steps again (see and hear the word, pick it from three, spell it), labelled "Practice · n of 3", then offers "Want to say it out loud?" with Hear it, a Say it mic button (when the device has speech recognition) and Done. Saying it right shows はつおん、じょうず！ Done always works, so speaking is only an invitation.
+
+New player-facing text: Practice, Practice · n of 3, Practice · say it?, Want to say it out loud?, Say it, Done, Nice practice!
+
+Reading to confirm: practice doesn't change when a word next wears (it doesn't count as a review), so practising can never make the village harder.
