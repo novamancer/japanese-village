@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Japanese Village</title>
+<meta name="claude:search" content="A cozy phone game for learning Japanese words. You build a little village word by word: each word you learn arrives as a cute chibi character or thing, and things wear down over time until you mend them by typing or saying their name on a built-in kana keyboard. Spaced repetition vocabulary game.">
+<meta name="theme-color" content="#fdf3e1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fdf3e1'/%3E%3Cellipse cx='32' cy='44' rx='18' ry='7' fill='%23b7a896' stroke='%235b4636' stroke-width='3'/%3E%3Crect x='14' y='30' width='36' height='14' fill='%23d8d1c6' stroke='%235b4636' stroke-width='3'/%3E%3Cpath d='M10 22 L32 10 L54 22 Z' fill='%23e08b6b' stroke='%235b4636' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#fdf3e1; --ink:#4a382c; --line:#5b4636; --soft:#8a7464;
+  --pink:#f4a6a0; --mint:#bfe3c4; --sky:#cfe8f3; --butter:#ffe29a; --peach:#ffcfa8;
+  --card:#fffaf0; --ok:#7cc48a; --accent:#e9776a;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--cream);color:var(--ink);font:17px/1.45 "Hiragino Maru Gothic ProN","Zen Maru Gothic","M PLUS Rounded 1c","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 14px 4px 6px;font-weight:700}
+.pill .dot{width:30px;height:30px;border-radius:50%;background:var(--butter);border:2.5px solid var(--line);display:grid;place-items:center;font-size:15px}
+.pill b{font-size:20px}
+header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);font-weight:700}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+#stage{flex:1;position:relative;overflow:hidden}
+#village{position:absolute;inset:0;width:100%;height:100%;display:block}
+footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
+#status{text-align:center;font-size:15px;color:var(--soft);min-height:22px}
+#status.due{color:var(--accent);font-weight:700}
+.big{border:3px solid var(--line);border-radius:18px;background:var(--butter);font-weight:800;font-size:18px;padding:12px 16px;min-height:52px;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.big[disabled]{background:#eee3d2;color:var(--soft);box-shadow:none}
+.big.alt{background:var(--card)}
+.big.go{background:var(--mint)}
+
+/* village items */
+.thing{cursor:pointer}
+.thing .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.thing .walk{animation:walk var(--wd,14s) ease-in-out infinite alternate}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.02,.98)}}
+@keyframes walk{0%{transform:translateX(calc(var(--wx,20px) * -1))}100%{transform:translateX(var(--wx,20px))}}
+.thing.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
+.thing.worn .bob,.thing.worn .walk{animation-play-state:paused}
+.wear{display:none}
+.worn .wear{display:inline}
+.thing.pop .pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{0%{transform:scale(.1)}100%{transform:scale(1)}}
+.thing.mend .pop{animation:mend .8s ease both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes mend{0%{transform:scale(1)}30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}100%{transform:scale(1)}}
+.unnamed .art{filter:grayscale(1) opacity(.6)}
+.qbub{animation:qb 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes qb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.drop{animation:drop 1.3s linear infinite}
+@keyframes drop{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+.spark{animation:spark .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes spark{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.6) rotate(40deg)}}
+.dust{animation:dust 3s ease-in-out infinite}
+@keyframes dust{0%,100%{opacity:.2}50%{opacity:.7}}
+
+/* sheet */
+#sheet{position:fixed;inset:0;display:none;flex-direction:column;background:rgba(74,56,44,.35);z-index:10}
+#sheet.open{display:flex}
+#card{margin:auto 10px 10px;margin-top:calc(env(safe-area-inset-top) + 12px);background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;overflow:auto;flex:0 1 auto;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
+#sheet.kb #card{margin-bottom:6px}
+#sheet:not(.kb) #card{margin-top:auto}
+#kbd{margin-top:auto}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.ctop{display:flex;align-items:center;gap:8px}
+.ctop .step{flex:1;font-size:14px;color:var(--soft);font-weight:700}
+.pic{align-self:center;width:min(48vw,190px);aspect-ratio:1;background:radial-gradient(circle at 50% 60%,#fff 0,#fff3d6 70%);border:3px solid var(--line);border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none}
+#sheet.kb .pic{width:min(30vw,120px)}
+.pic svg{width:100%;height:100%}
+.word{font-size:44px;font-weight:800;text-align:center;line-height:1.1;letter-spacing:.04em}
+.en{text-align:center;color:var(--soft);font-size:17px}
+.prompt{text-align:center;font-size:18px;font-weight:700}
+.note{text-align:center;font-size:15px;color:var(--soft)}
+.note.warm{color:var(--accent);font-weight:700}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.choice{border:3px solid var(--line);background:#fff;border-radius:16px;font-size:26px;font-weight:800;padding:10px 16px;min-width:44px;min-height:56px;box-shadow:0 3px 0 var(--line)}
+.choice.no{opacity:.35;animation:shake .35s}
+.choice.yes{background:var(--mint)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hear{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--line);background:var(--sky);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;min-height:44px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px;min-height:44px}
+.field{display:flex;align-items:center;gap:8px}
+.box{flex:1;min-height:56px;border:3px solid var(--line);border-radius:16px;background:#fff;font-size:30px;font-weight:800;padding:6px 14px;display:flex;align-items:center;letter-spacing:.04em;overflow:hidden;white-space:nowrap}
+.box .ph{color:#c9b9a6;font-size:17px;font-weight:600;letter-spacing:0}
+.box .caret{display:inline-block;width:3px;height:1em;background:var(--accent);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:text;user-select:text}
+.mic{width:56px;height:56px;border-radius:50%;border:3px solid var(--line);background:var(--peach);display:grid;place-items:center;flex:none;padding:0}
+.mic.on{background:var(--accent);animation:qb 1s infinite}
+
+/* keyboard */
+#kbd{display:none;background:#efe3cf;border-top:3px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));animation:kup .22s ease-out}
+#sheet.kb #kbd{display:block}
+@keyframes kup{from{transform:translateY(100%)}}
+#cands{display:flex;gap:6px;min-height:40px;padding:0 2px 6px;overflow-x:auto}
+.cand{flex:none;border:2.5px solid var(--line);background:var(--butter);border-radius:12px;font-size:20px;font-weight:700;padding:2px 12px;min-height:38px}
+.candhint{color:var(--soft);font-size:13px;align-self:center;padding-left:6px}
+#keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr)) minmax(0,1.25fr);gap:4px}
+.k{border:0;border-radius:9px;background:#fffaf0;box-shadow:0 2px 0 #b9a78f;font-size:19px;font-weight:700;height:42px;padding:0;display:grid;place-items:center}
+.k:active,.k.hit{background:var(--butter);transform:translateY(2px);box-shadow:none}
+.k.ctl{background:#e2d2b8;font-size:15px}
+.k.blank{visibility:hidden}
+.k.wide{grid-column:span 2}
+.k.ok{grid-column:span 4;background:var(--mint);font-size:17px}
+@media (max-height:640px){.k{height:36px;font-size:17px}.word{font-size:36px}}
+
+/* toast */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 18px;font-weight:700;text-align:center;z-index:20;display:none;max-width:90vw;box-shadow:0 4px 0 var(--line)}
+#toast.show{display:block;animation:up .3s ease-out}
+#toast .jp{font-size:26px;display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="pill" aria-live="polite"><span class="dot">あ</span><span><b id="count">0</b> <span id="countlbl">words</span></span></div>
+    <h1>Japanese Village</h1>
+    <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <div id="stage"><svg id="village" viewBox="0 0 360 560" preserveAspectRatio="xMidYMax meet" aria-label="Your village"></svg></div>
+  <footer>
+    <div id="status"></div>
+    <button class="big" id="learnBtn">Learn a new word</button>
+  </footer>
+</div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div id="card"></div>
+  <div id="kbd"><div id="cands"></div><div id="keys"></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+/* ============ DATA: the starter words (from the brief) ============ */
+// id, kana (the answer), extra accepted readings, kanji forms (keyboard conversion only), English, where it lives
+const WORDS = [
+  {id:'ido',   kana:'いど',         alt:[],       kanji:['井戸'], en:'well'},
+  {id:'mizu',  kana:'みず',         alt:[],       kanji:['水'],   en:'water'},
+  {id:'ie',    kana:'いえ',         alt:[],       kanji:['家'],   en:'house'},
+  {id:'neko',  kana:'ねこ',         alt:[],       kanji:['猫'],   en:'cat'},
+  {id:'onna',  kana:'おんなのひと', alt:['おんな'], kanji:['女の人','女'], en:'woman'},
+  {id:'onnako',kana:'おんなのこ',   alt:[],       kanji:['女の子'], en:'girl'},
+  {id:'inu',   kana:'いぬ',         alt:[],       kanji:['犬'],   en:'dog'},
+  {id:'hana',  kana:'はな',         alt:[],       kanji:['花'],   en:'flower'},
+  {id:'ki',    kana:'き',           alt:[],       kanji:['木'],   en:'tree'},
+  {id:'taiyou',kana:'たいよう',     alt:[],       kanji:['太陽'], en:'sun'},
+  {id:'ame',   kana:'あめ',         alt:[],       kanji:['雨'],   en:'rain'},
+  {id:'pan',   kana:'パン',         alt:[],       kanji:[],       en:'bread'},
+];
+const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+// What the village says when each one arrives (English, for review)
+const ARRIVE = {
+  ido:'The well is yours now.', mizu:'Fresh water fills the bucket.', ie:'A little house went up.',
+  neko:'A cat moved in!', onna:'A woman moved in!', onnako:'A girl moved in!', inu:'A dog moved in!',
+  hana:'A flower bloomed by the well.', ki:'A tree grew tall.', taiyou:'The sun came out.',
+  ame:'A rain cloud drifted over.', pan:'Fresh bread! Someone has been baking.'
+};
+// Where each one stands in the village (viewBox 360 x 560), drawing scale, wander distance
+const PLACE = {
+  taiyou:{x:292,y:112,s:1},  ame:{x:84,y:118,s:1},
+  ki:{x:62,y:330,s:1.25},    ie:{x:268,y:318,s:1.15},
+  ido:{x:180,y:390,s:1.1},   mizu:{x:228,y:402,s:.75},  hana:{x:128,y:400,s:.8},
+  pan:{x:322,y:396,s:.7},
+  onna:{x:112,y:478,s:1,wx:26,wd:'17s'}, onnako:{x:168,y:500,s:.85,wx:30,wd:'13s'},
+  neko:{x:236,y:486,s:.85,wx:36,wd:'11s'}, inu:{x:300,y:510,s:.9,wx:30,wd:'15s'},
+};
+const ORDER = ['taiyou','ame','ki','ie','ido','mizu','hana','pan','onna','onnako','neko','inu'];
+const DAY = 86400000;
+const INTERVALS = [1,2,4,7,14,30]; // days; up one step on a clean mend, down one on a miss
+
+/* ============ SAVE ============ */
+const KEY = 'japaneseVillage.save.v1';
+let S;
+function fresh(){return {v:1,offset:0,words:{},welcomed:false}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()} if(!S.words)S.words={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const now=()=>Date.now()+(S.offset||0);
+const learned=id=>!!S.words[id];
+const isDue=id=>learned(id)&&now()>=S.words[id].due;
+function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY,learnedAt:now(),reviews:0,misses:0};save()}
+function review(id,clean){
+  const r=S.words[id]; r.reviews++;
+  if(clean) r.step=Math.min(r.step+1,INTERVALS.length-1); else {r.step=Math.max(r.step-1,0); r.misses++}
+  r.due=now()+INTERVALS[r.step]*DAY; save();
+}
+
+/* ============ KANA HELPERS ============ */
+const toKata=s=>s.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const toHira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const isKata=c=>/[\u30a1-\u30f6]/.test(c);
+const pairs=s=>{const m={};for(let i=0;i<s.length;i+=2){m[s[i]]=s[i+1]}return m};
+const DAKU=pairs('かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼうゔ');
+const HANDAKU=pairs('はぱひぴふぷへぺほぽ');
+const SMALL=pairs('あぁいぃうぅえぇおぉつっやゃゆゅよょわゎ');
+const inv=m=>Object.fromEntries(Object.entries(m).map(([a,b])=>[b,a]));
+const UNDAKU=inv(DAKU),UNHANDAKU=inv(HANDAKU),UNSMALL=inv(SMALL);
+function modLast(kind){
+  if(!typed) return;
+  const last=typed.slice(-1), kat=isKata(last), h=toHira(last);
+  const base=UNDAKU[h]||UNHANDAKU[h]||UNSMALL[h]||h;
+  let out=h;
+  if(kind==='daku') out = DAKU[base] ? (h===DAKU[base]?base:DAKU[base]) : h;
+  if(kind==='handaku') out = HANDAKU[base] ? (h===HANDAKU[base]?base:HANDAKU[base]) : h;
+  if(kind==='small') out = SMALL[base] ? (h===SMALL[base]?base:SMALL[base]) : h;
+  typed = typed.slice(0,-1) + (kat?toKata(out):out);
+}
+const clean=s=>s.replace(/[\s？?、。,.!！]/g,'');
+// returns {ok, note}
+function check(w,text){
+  const t=clean(text); if(!t) return {ok:false};
+  if(w.kanji.includes(t)) return {ok:true};
+  const forms=[w.kana,...w.alt];
+  if(forms.includes(t)) return {ok:true};
+  if(forms.map(toHira).includes(toHira(t))){
+    const kataWord=isKata(w.kana[0]);
+    return {ok:true,note: kataWord ? `${w.kana} is usually written in katakana.` : `${w.kana} is usually written in hiragana.`};
+  }
+  return {ok:false};
+}
+
+/* ============ SPEECH ============ */
+const synth=window.speechSynthesis;
+let jaVoice=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();jaVoice=v.find(x=>/^ja(-|_|$)/i.test(x.lang))||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+function speak(text){
+  if(!synth) return;
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;synth.speak(u)}catch(e){}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+/* ============ DRAWING (original chibi pieces, vector only) ============ */
+const L='#5b4636';
+const G=(inner)=>`<g stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</g>`;
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="2.7" ry="3.5" fill="#3b2b22" stroke="none"/><circle cx="${x+1}" cy="${y-1.3}" r="1.1" fill="#fff" stroke="none"/>`;
+const face=(cx,cy,sp=7,m='smile')=>eye(cx-sp,cy)+eye(cx+sp,cy)+
+  `<ellipse cx="${cx-sp-5}" cy="${cy+5}" rx="3.6" ry="2.1" fill="#f4a6a0" opacity=".75" stroke="none"/><ellipse cx="${cx+sp+5}" cy="${cy+5}" rx="3.6" ry="2.1" fill="#f4a6a0" opacity=".75" stroke="none"/>`+
+  (m==='o'?`<ellipse cx="${cx}" cy="${cy+6}" rx="2" ry="2.4" fill="#a8544a" stroke-width="1.6"/>`:`<path d="M${cx-3} ${cy+5} q3 3 6 0" fill="none" stroke-width="2"/>`);
+const feet=(x1,x2,y,c)=>`<ellipse cx="${x1}" cy="${y}" rx="5" ry="3.5" fill="${c}"/><ellipse cx="${x2}" cy="${y}" rx="5" ry="3.5" fill="${c}"/>`;
+const crack=(x,y)=>`<path class="wear" d="M${x} ${y} l5 6 l-4 5 l6 7 M${x+5} ${y+6} l7 -2" fill="none" stroke="#6d5a4a" stroke-width="2"/>`;
+const dust=(x,y)=>`<g class="wear dust" stroke="none" fill="#b9a78f"><circle cx="${x}" cy="${y}" r="2"/><circle cx="${x+9}" cy="${y-6}" r="1.5"/><circle cx="${x-8}" cy="${y-10}" r="1.6"/></g>`;
+const cobweb=(x,y)=>`<path class="wear" d="M${x} ${y} l12 0 M${x} ${y} l0 12 M${x} ${y} l9 9 M${x+6} ${y} q2 4 -0 6 q-4 0 -6 0 M${x+11} ${y} q1 7 -6 8 q-5 0 -5 -6" fill="none" stroke="#8e8073" stroke-width="1.2"/>`;
+
+// Each returns markup centered on x=0 with its base at y=0
+const ART = {
+  ido:()=>G(`
+    <path d="M-30 -58 L-30 -14 M30 -58 L30 -14" stroke-width="5" stroke="${L}"/>
+    <path d="M-30 -58 L-30 -14 M30 -58 L30 -14" stroke-width="2.5" stroke="#b07a52"/>
+    <path d="M-40 -56 Q0 -80 40 -56 L36 -50 Q0 -70 -36 -50 Z" fill="#e08b6b"/>
+    <path d="M0 -62 L0 -36" fill="none" stroke-width="2"/>
+    <path d="M-6 -36 h12 l-2 9 h-8 z" fill="#c99a6b"/>
+    <path d="M-34 -14 Q-34 0 0 2 Q34 0 34 -14 L34 -22 L-34 -22 Z" fill="#d8d1c6"/>
+    <ellipse cx="0" cy="-22" rx="34" ry="9" fill="#ece6dc"/>
+    <ellipse cx="0" cy="-22" rx="25" ry="5.5" fill="#5e7f97"/>
+    <path d="M-28 -10 h12 M-6 -4 h14 M16 -11 h12 M-20 -2 h0" fill="none" stroke-width="2"/>
+    ${crack(-22,-18)}${crack(12,-16)}${cobweb(-30,-56)}`),
+  mizu:()=>G(`
+    <path d="M-20 -22 L-16 0 L16 0 L20 -22 Z" fill="#c99a6b"/>
+    <path d="M-18 -12 h36" fill="none" stroke-width="2"/>
+    <ellipse cx="0" cy="-22" rx="20" ry="5" fill="#bfe6f6"/>
+    <path d="M0 -58 Q15 -38 13 -30 A13 13 0 0 1 -13 -30 Q-15 -38 0 -58 Z" fill="#a8daf2"/>
+    <path d="M-6 -44 q-3 4 -2 8" fill="none" stroke="#fff" stroke-width="2.5"/>
+    ${face(0,-34,5.5)}${crack(-14,-18)}${dust(10,-60)}`),
+  ie:()=>G(`
+    <rect x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
+    <path d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
+    <path d="M-30 -64 Q0 -80 30 -64 M-40 -56 Q0 -74 40 -56" fill="none" stroke-width="2"/>
+    <rect x="-14" y="-34" width="28" height="34" fill="#e7c9a0"/>
+    <path d="M0 -34 v34" fill="none" stroke-width="2"/>
+    <path d="M-16 -34 h32 v10 h-32 z" fill="#e9776a"/>
+    <path d="M-5 -34 v10 M5 -34 v10" fill="none" stroke-width="2"/>
+    <rect x="-36" y="-36" width="16" height="14" rx="2" fill="#cfe8f3"/><path d="M-28 -36 v14 M-36 -29 h16" fill="none" stroke-width="1.6"/>
+    <path d="M24 -10 h12 l-2 10 h-8 z" fill="#e08b6b"/><path d="M30 -10 q-6 -10 0 -14 q6 4 0 14" fill="#9fd39a"/>
+    ${crack(-38,-48)}${crack(30,-44)}${cobweb(-42,-50)}`),
+  neko:()=>G(`
+    <path d="M12 -6 Q30 -10 26 -30" fill="none" stroke-width="5"/><path d="M12 -6 Q30 -10 26 -30" fill="none" stroke="#f6c48e" stroke-width="2.5"/>
+    <ellipse cx="0" cy="-10" rx="13" ry="11" fill="#f6c48e"/>
+    ${feet(-6,6,-1,'#fff1e0')}
+    <path d="M-18 -46 L-16 -64 L-4 -52 Z M18 -46 L16 -64 L4 -52 Z" fill="#f6c48e"/>
+    <path d="M-15 -51 l1 -7 l4 4 z M15 -51 l-1 -7 l-4 4 z" fill="#f4a6a0" stroke-width="1.5"/>
+    <circle cx="0" cy="-38" r="20" fill="#f6c48e"/>
+    <path d="M-6 -57 l2 6 M0 -58 v6 M6 -57 l-2 6" fill="none" stroke="#d99a5e" stroke-width="2.5"/>
+    ${face(0,-37,8)}
+    <path d="M-26 -34 h8 M-26 -29 l8 -1 M26 -34 h-8 M26 -29 l-8 -1" fill="none" stroke-width="1.5"/>
+    <path d="M-11 -19 Q0 -14 11 -19" fill="none" stroke="#e9776a" stroke-width="4"/>
+    <circle cx="0" cy="-15" r="3.6" fill="#ffd54d" stroke-width="2"/>
+    ${dust(16,-60)}`),
+  inu:()=>G(`
+    <path d="M12 -12 q12 -4 12 -14" fill="none" stroke-width="5"/><path d="M12 -12 q12 -4 12 -14" fill="none" stroke="#f1dcc0" stroke-width="2.5"/>
+    <ellipse cx="0" cy="-10" rx="13" ry="11" fill="#f1dcc0"/>
+    ${feet(-6,6,-1,'#f1dcc0')}
+    <circle cx="0" cy="-38" r="20" fill="#f1dcc0"/>
+    <ellipse cx="-19" cy="-40" rx="7" ry="13" fill="#b98a5e" transform="rotate(18 -19 -40)"/>
+    <ellipse cx="19" cy="-40" rx="7" ry="13" fill="#b98a5e" transform="rotate(-18 19 -40)"/>
+    <ellipse cx="8" cy="-44" rx="6" ry="5" fill="#b98a5e" stroke="none" opacity=".6"/>
+    ${face(0,-38,8)}
+    <ellipse cx="0" cy="-31" rx="3.5" ry="2.5" fill="#3b2b22" stroke-width="1"/>
+    <path d="M-12 -20 L12 -20 L0 -9 Z" fill="#7fb2e0"/><circle cx="-3" cy="-17" r="1.2" fill="#fff" stroke="none"/><circle cx="3" cy="-16" r="1.2" fill="#fff" stroke="none"/>
+    ${dust(16,-62)}`),
+  onna:()=>G(`
+    <path d="M-12 -24 L-17 -4 L17 -4 L12 -24 Z" fill="#a9c7e8"/>
+    <path d="M-8 -18 h16 v12 h-16 z" fill="#fff" stroke-width="2"/>
+    ${feet(-6,6,-1,'#8a6a55')}
+    <circle cx="0" cy="-66" r="8" fill="#6b4a3a"/>
+    <circle cx="0" cy="-44" r="20" fill="#ffe0c7"/>
+    <path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q12 -56 0 -54 Q-12 -56 -20 -44 Z" fill="#6b4a3a"/>
+    ${face(0,-40,7.5)}
+    <path d="M14 -22 q10 -2 10 8 h-12 z" fill="#e2b77c"/><path d="M15 -20 q4 -8 8 0" fill="none" stroke-width="2"/>
+    ${dust(18,-66)}`),
+  onnako:()=>G(`
+    <path d="M-10 -20 L-14 -4 L14 -4 L10 -20 Z" fill="#f7b7c8"/>
+    ${feet(-5,5,-1,'#e9776a')}
+    <circle cx="-21" cy="-40" r="7" fill="#7a5442"/><circle cx="21" cy="-40" r="7" fill="#7a5442"/>
+    <circle cx="0" cy="-40" r="19" fill="#ffe0c7"/>
+    <path d="M-19 -40 Q-20 -60 0 -59 Q20 -60 19 -40 Q14 -50 6 -48 Q0 -54 -8 -48 Q-14 -50 -19 -40 Z" fill="#7a5442"/>
+    <path d="M2 -62 l-12 -6 v12 z M2 -62 l12 -6 v12 z" fill="#e9776a"/><circle cx="2" cy="-62" r="3" fill="#e9776a"/>
+    ${face(0,-36,7)}
+    ${dust(16,-62)}`),
+  hana:()=>G(`
+    <path d="M0 0 Q-2 -18 0 -34" fill="none" stroke-width="5"/><path d="M0 0 Q-2 -18 0 -34" fill="none" stroke="#8ccf8a" stroke-width="2.5"/>
+    <path d="M-1 -14 q-14 -8 -16 2 q10 4 16 -2" fill="#9fd39a"/>
+    ${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-60" rx="10" ry="13" fill="#f7a8c0" transform="rotate(${a} 0 -46)"/>`).join('')}
+    <circle cx="0" cy="-46" r="12" fill="#ffe29a"/>
+    ${face(0,-47,4.5)}
+    ${crack(8,-60)}`),
+  ki:()=>G(`
+    <path d="M-9 0 L-7 -40 L7 -40 L9 0 Z" fill="#b98a5e"/>
+    <path d="M-3 -10 q4 -3 3 -10" fill="none" stroke-width="2"/>
+    <path d="M-34 -60 Q-44 -88 -18 -94 Q-8 -114 14 -104 Q40 -104 38 -80 Q50 -60 28 -48 Q12 -38 -6 -46 Q-30 -40 -34 -60 Z" fill="#a8d58e"/>
+    <path d="M-18 -74 q6 -6 12 -2 M14 -84 q6 -4 10 2" fill="none" stroke="#7fb86a" stroke-width="2.5"/>
+    ${face(0,-28,5)}
+    <path d="M22 -98 q8 6 16 0 q-2 8 -8 8 q-6 0 -8 -8 Z" fill="#c99a6b"/><circle cx="30" cy="-100" r="3.5" fill="#bfe3f6"/>
+    ${crack(-6,-20)}${dust(-20,-96)}`),
+  taiyou:()=>G(`
+    ${[0,45,90,135,180,225,270,315].map(a=>`<path d="M-6 -62 L0 -76 L6 -62 Z" fill="#ffc861" transform="rotate(${a} 0 -36)"/>`).join('')}
+    <circle cx="0" cy="-36" r="24" fill="#ffd56b"/>
+    ${face(0,-34,8)}
+    <path d="M-17 -52 h12 a2 2 0 0 1 0 6 h-10 z M17 -52 h-12 a2 2 0 0 0 0 6 h10 z" fill="#5e7f97" stroke-width="2"/><path d="M-5 -50 h10" stroke-width="2"/>
+    ${dust(18,-62)}`),
+  ame:()=>G(`
+    <path d="M-34 -30 Q-46 -32 -42 -46 Q-44 -62 -24 -60 Q-20 -76 0 -74 Q20 -78 24 -60 Q44 -62 42 -44 Q46 -30 32 -30 Z" fill="#e4ebf4"/>
+    ${face(0,-48,9)}
+    <path d="M34 -38 v22" fill="none" stroke-width="2.5"/><path d="M22 -38 Q34 -54 46 -38 Z" fill="#f4a6a0"/>
+    <g class="art-drops" stroke="none" fill="#8cc6ea">
+      <path class="drop" d="M-24 -26 q3 5 0 7 q-3 -2 0 -7z" style="animation-delay:0s"/>
+      <path class="drop" d="M-8 -26 q3 5 0 7 q-3 -2 0 -7z" style="animation-delay:.5s"/>
+      <path class="drop" d="M8 -26 q3 5 0 7 q-3 -2 0 -7z" style="animation-delay:.9s"/>
+      <path class="drop" d="M20 -26 q3 5 0 7 q-3 -2 0 -7z" style="animation-delay:.3s"/>
+    </g>${dust(-30,-70)}`),
+  pan:()=>G(`
+    <path d="M-28 0 Q-34 -26 -14 -32 Q0 -38 14 -32 Q34 -26 28 0 Z" fill="#e8b06a"/>
+    <path d="M-16 -26 q4 4 2 8 M-2 -30 q4 4 2 8 M12 -26 q4 4 2 8" fill="none" stroke="#b57a3c" stroke-width="2.2"/>
+    ${face(0,-12,7)}
+    <path d="M-10 -36 Q-14 -50 -4 -48 Q0 -56 6 -48 Q16 -50 10 -36 Z" fill="#fff"/><path d="M-10 -36 h20" fill="none"/>
+    ${crack(-20,-14)}${dust(22,-44)}`),
+};
+// The same pieces drawn without the wear layers, for cards
+const pictureSVG=(id,worn)=>{
+  const box = id==='ki'?'-60 -125 120 135':id==='ie'?'-62 -100 124 112':id==='taiyou'?'-50 -88 100 100':id==='ame'?'-52 -85 104 100':'-50 -84 100 96';
+  return `<svg viewBox="${box}" class="${worn?'worn thing':''}"><g class="art">${ART[id]()}</g></svg>`;
+};
+
+/* ============ VILLAGE ============ */
+const V=document.getElementById('village');
+let popId=null, mendId=null;
+function drawVillage(){
+  const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
+  <rect x="-400" y="-400" width="1160" height="1400" fill="#fdf3e1"/>
+  <rect x="-400" y="-400" width="1160" height="660" fill="url(#sky)"/>
+  <path d="M-400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 760 250 L760 1000 L-400 1000 Z" fill="#cfe6bf"/>
+  <path d="M-400 300 Q80 262 180 280 Q300 260 760 290 L760 1000 L-400 1000 Z" fill="#e3efcf"/>
+  <path d="M20 352 Q20 330 60 330 L300 330 Q340 330 340 352 L346 520 Q346 548 310 548 L50 548 Q14 548 14 520 Z" fill="#efdcbc" stroke="${L}" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+  ${[[40,310],[330,300],[200,300],[110,540],[250,552]].map(([x,y])=>`<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#8ccf8a" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('')}`;
+  const items = ORDER.filter(id=>id==='ido'||learned(id)).map(id=>{
+    const p=PLACE[id], worn=isDue(id), unnamed=id==='ido'&&!learned('ido');
+    const walker=p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
+    const cls=['thing',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':''].join(' ');
+    const q = unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
+    const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
+    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="walk" ${walker}><g class="pop"><g class="bob"><rect x="-44" y="-100" width="88" height="104" fill="transparent"/><g class="art">${ART[id]()}</g></g></g></g>${q}${sparks}</g>`;
+  }).join('');
+  V.innerHTML = sky + items;
+  // keep walkers still if they are not animals/people
+  V.querySelectorAll('.walk:not([style])').forEach(g=>g.style.animation='none');
+  popId=null; mendId=null;
+}
+V.addEventListener('click',e=>{
+  const g=e.target.closest('.thing'); if(!g) return;
+  const id=g.dataset.id;
+  if(!learned(id)) { if(id==='ido') startLesson('ido','meet'); return; }
+  if(isDue(id)) openRepair(id); else openInfo(id);
+});
+
+/* ============ HUD ============ */
+const $=id=>document.getElementById(id);
+function hud(){
+  const n=Object.keys(S.words).length;
+  $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
+  const due=ORDER.filter(isDue);
+  const st=$('status');
+  if(!learned('ido')){st.textContent='Tap the old well to begin.';st.className=''}
+  else if(due.length){st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`;st.className='due'}
+  else {st.textContent= n===WORDS.length?'Your village is all in good shape.':'Everything is in good shape.';st.className=''}
+  const left=WORDS.filter(w=>!learned(w.id)).length;
+  const b=$('learnBtn');
+  b.disabled=!learned('ido')||left===0;
+  b.textContent= left===0 ? 'All words learned for now' : 'Learn a new word';
+}
+function render(){drawVillage();hud()}
+let toastT;
+function toast(jp,msg){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',3200)}
+
+/* ============ SHEET + KEYBOARD ============ */
+const sheet=$('sheet'), card=$('card');
+let typed='', kata=false, phoneKb=false, onSubmit=null;
+function openSheet(html,kb){card.innerHTML=html;sheet.className='open'+(kb?' kb':'');if(kb){typed='';buildKeys();cands()}}
+function closeSheet(){sheet.className='';onSubmit=null;stopListen()}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+const hearBtn=w=>synth?`<button class="hear" data-say="${w.kana}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
+const closeBtn=`<button class="iconbtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
+card.addEventListener('click',e=>{
+  const s=e.target.closest('[data-say]'); if(s){speak(s.dataset.say);return}
+  if(e.target.closest('[data-close]')){closeSheet();return}
+});
+
+const ROWS=[
+  ['あ','か','さ','た','な','は','ま','や','ら','わ',{c:'⌫',a:'del'}],
+  ['い','き','し','ち','に','ひ','み','','り','を',{c:'゛',a:'daku'}],
+  ['う','く','す','つ','ぬ','ふ','む','ゆ','る','ん',{c:'゜',a:'handaku'}],
+  ['え','け','せ','て','ね','へ','め','','れ','ー',{c:'小',a:'small'}],
+  ['お','こ','そ','と','の','ほ','も','よ','ろ','',{c:'カナ',a:'kata'}],
+];
+function buildKeys(){
+  let h='';
+  for(const r of ROWS) for(const k of r){
+    if(k==='') h+=`<button class="k blank" tabindex="-1"></button>`;
+    else if(typeof k==='object') h+=`<button class="k ctl" data-a="${k.a}" aria-label="${k.a}">${k.a==='kata'?(kata?'かな':'カナ'):k.c}</button>`;
+    else h+=`<button class="k" data-k="${k}">${kata&&k!=='ー'?toKata(k):k}</button>`;
+  }
+  h+=`<button class="k ctl" data-k="？">？</button><button class="k ctl" data-k="、">、</button><button class="k ctl" data-k="。">。</button><button class="k ctl wide" data-a="clear">clear</button><button class="k ok" data-a="ok">OK</button>`;
+  $('keys').innerHTML=h;
+}
+$('keys').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.k'); if(!b||b.classList.contains('blank')) return;
+  e.preventDefault();
+  b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),90);
+  const a=b.dataset.a, k=b.dataset.k;
+  if(k){ typed+= (kata&&k!=='ー'&&!/[？、。]/.test(k))?toKata(k):k; }
+  else if(a==='del') typed=[...typed].slice(0,-1).join('');
+  else if(a==='clear') typed='';
+  else if(a==='daku'||a==='handaku'||a==='small') modLast(a);
+  else if(a==='kata'){ kata=!kata; buildKeys(); }
+  else if(a==='ok'){ onSubmit&&onSubmit(typed); return; }
+  showTyped(); cands();
+});
+// conversion candidates come only from the game's own dictionary
+function cands(){
+  const box=$('cands'); const t=clean(typed);
+  if(!t){box.innerHTML=`<span class="candhint">Tap kana to type. Word choices appear here.</span>`;return}
+  const h=toHira(t), out=[];
+  for(const w of WORDS){
+    const forms=[w.kana,...w.alt];
+    forms.forEach((f,i)=>{ if(toHira(f)===h){ if(f!==t) out.push(f); const kj = i===0?w.kanji[0]:w.kanji[i]; if(kj) out.push(kj);} });
+  }
+  if(/[\u3041-\u3096]/.test(t)) out.push(toKata(t));
+  if(/[\u30a1-\u30f6]/.test(t)) out.push(toHira(t));
+  const uniq=[...new Set(out)].filter(x=>x!==t);
+  box.innerHTML=uniq.map(c=>`<button class="cand" data-c="${c}">${c}</button>`).join('')||`<span class="candhint"> </span>`;
+}
+$('cands').addEventListener('pointerdown',e=>{const b=e.target.closest('.cand');if(!b)return;e.preventDefault();typed=b.dataset.c;showTyped();cands()});
+function showTyped(){
+  const b=$('typed'); if(!b) return;
+  if(b.tagName==='INPUT') return;
+  b.innerHTML= typed ? `${typed}<span class="caret"></span>` : `<span class="ph">type here</span><span class="caret"></span>`;
+}
+function fieldHTML(){
+  const mic = SR ? `<button class="mic" id="micBtn" aria-label="Say it"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : '';
+  const box = phoneKb ? `<input class="box" id="typed" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="type here">` : `<div class="box" id="typed" role="textbox" aria-label="Your answer" lang="ja"></div>`;
+  return `<div class="field">${box}${mic}</div>
+  <button class="link" id="kbSwap">${phoneKb?'Use the village keyboard':'Use my phone keyboard instead'}</button>`;
+}
+function wireField(){
+  showTyped();
+  const inp=$('typed');
+  if(inp.tagName==='INPUT'){ inp.value=typed; inp.addEventListener('input',()=>{typed=inp.value}); inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onSubmit&&onSubmit(inp.value)}}); setTimeout(()=>inp.focus(),50); }
+  $('kbSwap').onclick=()=>{ phoneKb=!phoneKb; const f=card.querySelector('.fieldwrap'); f.innerHTML=fieldHTML(); sheet.className='open'+(phoneKb?'':' kb'); if(!phoneKb){buildKeys();cands()} wireField(); };
+  const m=$('micBtn'); if(m) m.onclick=()=>listen();
+}
+
+/* ============ SPEECH RECOGNITION (when the phone offers it) ============ */
+let rec=null;
+function stopListen(){try{rec&&rec.abort()}catch(e){} rec=null; const m=$('micBtn'); m&&m.classList.remove('on')}
+function listen(){
+  if(!SR) return;
+  if(rec){stopListen();return}
+  const m=$('micBtn');
+  try{
+    rec=new SR(); rec.lang='ja-JP'; rec.maxAlternatives=5; rec.interimResults=false;
+    rec.onresult=e=>{
+      const alts=[...e.results[0]].map(a=>a.transcript.trim());
+      stopListen();
+      const hit=alts.find(a=>currentWord&&check(currentWord,a).ok);
+      typed = hit || alts[0] || '';
+      if(phoneKb){$('typed').value=typed}else{showTyped();cands()}
+      if(hit) onSubmit&&onSubmit(hit,true); else setNote('I heard “'+(alts[0]||'…')+'”. Try again, or type it.','');
+    };
+    rec.onerror=ev=>{stopListen(); setNote(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is not available here. Typing works just as well.':'I did not catch that. Try again, or type it.','')};
+    rec.onend=()=>{rec=null;m&&m.classList.remove('on')};
+    rec.start(); m&&m.classList.add('on'); setNote('Listening…','');
+  }catch(e){stopListen(); setNote('The microphone is not available here. Typing works just as well.','')}
+}
+function setNote(t,cls){const n=$('note'); if(n){n.textContent=t;n.className='note '+(cls||'')}}
+
+/* ============ LESSON: scene tap > meet > match > type ============ */
+let currentWord=null;
+function openScene(){
+  const left=WORDS.filter(w=>!learned(w.id));
+  if(!left.length) return;
+  const tiles=left.map(w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`).join('');
+  openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
+    <div class="prompt">Tap something to learn its name.</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${tiles}</div>`,false);
+  card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
+}
+function startLesson(id,step){
+  const w=W[id]; currentWord=w;
+  if(step==='meet'){
+    openSheet(`<div class="ctop"><span class="step">New word · 1 of 3</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG(id)}</div>
+      <div class="word" lang="ja">${w.kana}</div>
+      <div class="en">${w.en}</div>
+      <div class="row">${hearBtn(w)}</div>
+      <button class="big go" id="next">Next</button>`,false);
+    speak(w.kana);
+    $('next').onclick=()=>startLesson(id,'match');
+  }
+  if(step==='match'){
+    const others=WORDS.filter(x=>x.id!==id).sort(()=>Math.random()-.5).slice(0,2);
+    const opts=[w,...others].sort(()=>Math.random()-.5);
+    openSheet(`<div class="ctop"><span class="step">New word · 2 of 3</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG(id)}</div>
+      <div class="prompt">Which word is this?</div>
+      <div class="row">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o.id}">${o.kana}</button>`).join('')}</div>
+      <div class="note" id="note"></div>`,false);
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type'),700); }
+      else { b.classList.add('no'); b.disabled=true; setNote('Not that one. Try another.',''); }
+    });
+  }
+  if(step==='type'){
+    let tries=0;
+    openSheet(`<div class="ctop"><span class="step">New word · 3 of 3</span>${closeBtn}</div>
+      <div class="pic">${pictureSVG(id)}</div>
+      <div class="prompt">Now type it: <span style="color:var(--soft)">${w.en}</span></div>
+      <div class="fieldwrap">${fieldHTML()}</div>
+      <div class="note" id="note"></div>`,!phoneKb);
+    wireField();
+    onSubmit=(text)=>{
+      const r=check(w,text);
+      if(r.ok){ arrive(id,r.note); return; }
+      tries++;
+      if(tries===1){ setNote(`Close! It starts with ${[...w.kana][0]}.`,'warm'); speak(w.kana); }
+      else { setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); }
+    };
+  }
+}
+function arrive(id,note){
+  closeSheet(); learn(id); popId=id; render();
+  toast(W[id].kana, ARRIVE[id] + (note?`<br><small>${note}</small>`:''));
+  speak(W[id].kana);
+}
+
+/* ============ REPAIR ============ */
+function openRepair(id){
+  const w=W[id]; currentWord=w;
+  let miss=false, hint=0;
+  openSheet(`<div class="ctop"><span class="step">Mend it</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG(id,true)}</div>
+    <div class="prompt">${SR?'Say or type':'Type'} its name to mend it.</div>
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="note" id="note"></div>
+    <div class="row"><button class="link" id="hintBtn">Hint</button><button class="link" id="showBtn">Show me</button></div>`,!phoneKb);
+  wireField();
+  $('hintBtn').onclick=()=>{
+    hint++;
+    if(hint===1) setNote(`It means “${w.en}”.`,'');
+    else { miss=true; setNote(`It means “${w.en}”. It starts with ${[...w.kana][0]}.`,''); }
+  };
+  $('showBtn').onclick=()=>{ miss=true; setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); };
+  onSubmit=(text)=>{
+    const r=check(w,text);
+    if(r.ok){
+      review(id,!miss); closeSheet(); mendId=id; render();
+      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:'')); speak(w.kana); return;
+    }
+    miss=true; setNote('Not quite. Try again, or tap Hint.','warm');
+  };
+}
+function openInfo(id){
+  const w=W[id]; currentWord=w;
+  openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG(id)}</div>
+    <div class="word" lang="ja">${w.kana}</div>
+    <div class="en">${w.en}</div>
+    <div class="row">${hearBtn(w)}</div>`,false);
+  speak(w.kana);
+}
+
+/* ============ MENU ============ */
+function openMenu(){
+  openSheet(`<div class="ctop"><span class="step">Village settings</span>${closeBtn}</div>
+    <div class="note">Your village saves itself on this phone.</div>
+    <button class="big alt" id="backupBtn">Back up my village</button>
+    <div class="note">Saves a small file you can keep, in case this phone's browser data is ever cleared.</div>
+    <button class="big alt" id="restoreBtn">Bring back a village from a backup</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <button class="big alt" id="dayBtn">Let a day pass (for testing)</button>
+    <div class="note">Skips the clock forward one day, so you can see things wear down.</div>
+    <button class="big alt" id="resetBtn">Start the village over</button>
+    <div class="note" id="note"></div>`,false);
+  let framed=false; try{framed=window.top!==window.self}catch(e){framed=true}
+  if(framed){ $('backupBtn').style.display='none'; $('backupBtn').nextElementSibling.textContent='Backups work once the village has its own web home.'; }
+  $('backupBtn').onclick=()=>{
+    try{
+      const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      const d=new Date(); a.download=`japanese-village-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      setNote('Backup saved to your downloads.','');
+    }catch(e){setNote('Backups cannot be saved from this page.','warm')}
+  };
+  $('restoreBtn').onclick=()=>$('restoreFile').click();
+  $('restoreFile').onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(!d||typeof d.words!=='object') throw 0;
+      for(const id of Object.keys(d.words)) if(!W[id]) delete d.words[id];
+      S=Object.assign(fresh(),d); save(); closeSheet(); render(); toast('','Your village is back.');
+    }catch(err){setNote('That file does not look like a village backup.','warm')}
+  };
+  $('dayBtn').onclick=()=>{S.offset=(S.offset||0)+DAY;save();closeSheet();render();toast('','A day has passed.')};
+  let sure=false;
+  $('resetBtn').onclick=()=>{
+    if(!sure){sure=true;$('resetBtn').textContent='Tap again to clear everything';setNote('This removes every word you have learned.','warm');return}
+    S=fresh();save();closeSheet();render();welcome();
+  };
+}
+$('menuBtn').onclick=openMenu;
+$('learnBtn').onclick=openScene;
+
+function welcome(){
+  if(S.welcomed) return;
+  openSheet(`<div class="prompt" style="font-size:22px">Welcome to your village</div>
+    <div class="note" style="font-size:17px;color:var(--ink)">Right now it is an empty plot with an old well. Every word you learn will come to live here.</div>
+    <div class="note" style="font-size:17px;color:var(--ink)">Tap the well to learn its name.</div>
+    <button class="big go" id="okBtn">Let's go</button>`,false);
+  $('okBtn').onclick=()=>{S.welcomed=true;save();closeSheet()};
+}
+
+load(); render(); welcome();
+if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+setInterval(()=>{ if(!sheet.classList.contains('open')) render(); else hud(); },60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !sheet.classList.contains('open')) render(); });
+}
+</script>
+</body>
+</html>
