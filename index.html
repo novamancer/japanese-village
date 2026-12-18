@@ -1022,9 +1022,7 @@ function startLesson(id,step){
     onSubmit=(text)=>{
       const r=check(w,text);
       if(r.ok){ arrive(id,r.note); return; }
-      tries++;
-      if(tries===1){ setNote(`Close! It starts with ${[...w.kana][0]}.`,'warm'); speak(w.kana); }
-      else { setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); }
+      tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm');
     };
   }
 }
@@ -1034,10 +1032,40 @@ function arrive(id,note){
   speak(wordOf(id).kana);
 }
 
+/* ============ PROMPT-FIRST CORRECTION (Lyster & Ranta: prompt before modelling) ============ */
+// step 1: echo her try back, puzzled, with the doubtful part marked; step 2: pause at the gap and let her hear it; step 3: model it
+const MARK=t=>`<span style="background:#ffd9a8;border-radius:6px;padding:0 3px">${t}</span>`;
+function promptFor(w,text,tries){
+  const want=[...toHira(w.kana)], got=[...toHira(clean(text))];
+  const shown=c=>isKata(w.kana[0])?toKata(c):c;
+  let p=0; while(p<want.length&&p<got.length&&want[p]===got[p]) p++;
+  let q=0; while(q<want.length-p&&q<got.length-p&&want[want.length-1-q]===got[got.length-1-q]) q++;
+  const head=want.slice(0,p).map(shown).join(''), tail=want.slice(want.length-q).map(shown).join('');
+  const bad=got.slice(p,got.length-q).map(shown).join(''), gap=want.length-p-q;
+  if(tries===1){
+    if(!got.length) return {html:'Hmm? Have a go, even a guess.'};
+    let why='That part does not sound right to me.';
+    const wb=want.slice(p,want.length-q).map(c=>c.normalize('NFD').replace(/[\u3099\u309a]/g,'')).join('');
+    const gb=got.slice(p,got.length-q).map(c=>c.normalize('NFD').replace(/[\u3099\u309a]/g,'')).join('');
+    if(bad && wb===gb) why='Look at the little marks on that one.';
+    else if(!bad) why='Something is missing there.';
+    else if(gap===0) why='One letter too many?';
+    speak(got.map(shown).join(''));
+    return {html:`<span lang="ja" style="font-size:22px">${head}${bad?MARK(bad):MARK('＿')}${tail}</span>…? ${why}`};
+  }
+  if(tries===2){
+    speak(w.kana);
+    return {html:`Listen. <span lang="ja" style="font-size:22px">${head}${MARK('＿'.repeat(Math.max(1,gap)))}${tail}</span> Fill the gap.`};
+  }
+  speak(w.kana);
+  return {html:`It's <span lang="ja" style="font-size:22px">${w.kana}</span>. Type it in.`};
+}
+function setNoteHTML(h,cls){const n=$('note'); if(n){n.innerHTML=h;n.className='note '+(cls||'')}}
+
 /* ============ REPAIR ============ */
 function openRepair(id){
   const w=wordOf(id); currentWord=w; kata=false;
-  let miss=false, hint=0;
+  let miss=false, hint=0, tries=0;
   openSheet(`<div class="ctop"><span class="step">Mend it</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id,true)}</div>
     <div class="prompt">${SR?'Say or type':'Type'} its name to mend it.</div>
@@ -1057,7 +1085,7 @@ function openRepair(id){
       review(id,!miss); closeSheet(); mendId=id; render();
       toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:'')); speak(w.kana); return;
     }
-    miss=true; setNote('Not quite. Try again, or tap Hint.','warm');
+    miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm');
   };
 }
 function openInfo(id){

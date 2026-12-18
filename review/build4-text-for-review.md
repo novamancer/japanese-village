@@ -27,3 +27,8 @@
 - Presets: All of ひらがな (カタカナ) / Plain / Dots and circles / Combinations. Section heads: Plain / With dots ゛ / With a circle ゜ / Combinations
 - N letters chosen / Keep at least one row. / Done
 - Chart note: The full chart, to study any letter, chosen or not. Tap a letter to hear it. The dots show how well you know it.
+
+## Prompt-first correction (build 4.1, research feature #1)
+Wrong answer while typing a new word or mending. Step 1: her try echoed with the doubtful part highlighted, plus one of:
+- "Hmm? Have a go, even a guess." (empty) / "That part does not sound right to me." / "Look at the little marks on that one." / "Something is missing there." / "One letter too many?"
+Step 2: "Listen. ね＿ Fill the gap." (the word is spoken). Step 3: "It's ねこ. Type it in."
