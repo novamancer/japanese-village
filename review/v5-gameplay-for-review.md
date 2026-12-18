@@ -97,3 +97,11 @@ Readings for Myriad/Amelia:
 1. Pitch uses the device's Japanese voice reading 雨 and 飴, so how clear the melody is depends on the voice. It's the only pitch pair her words have today; more can come as she learns pairs like はし (bridge/chopsticks).
 2. The game doesn't change any schedules or hearts; it's pure practice.
 3. New player-facing text: Beat game, Tap the drum once for each beat, tap, Your turn: tap along, Which one did you hear?, Same kana, different melody, Hear it again, It starts high, then drops / It starts low, then rises, Play again, Back to the cafe, Every kana is one beat. So are ー, small っ and ん. And the melody can change the word.
+
+## Sheet 18: rhyming game (Amelia, Dec 18)
+
+A polar bear face button, our own drawing, sits beside the ♪ in the cafe's corner. The bear shows one of her words with its picture and the rhyming ending in pink. She picks, from three pictures, the one whose word ends the same way; a pick reveals that word's kana. Two modes she can switch between: **Last kana** (the game opens here) and **Last two kana**. Only words she has learned are used; a pair with identical kana (あめ rain / あめ candy) doesn't count as a rhyme. Up to 6 per round. If her village has no rhymes yet, the bear says so kindly.
+
+New player-facing text: Rhyming game, Last kana, Last two kana, Which one ends the same way?, ＿ ends with ＿. Look for ＿., N of M rhymes on the first try, No rhymes in your village yet., Learn a few more words and the bear will find some., Play again, Back to the cafe.
+
+Open for Amelia: the button's Japanese label. おなじ おと ("same sound") is in place until she picks.

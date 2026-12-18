@@ -155,6 +155,7 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .ctop{display:flex;align-items:center;gap:8px}
 .gamebtn{width:44px;height:44px;border-radius:14px;border:3px solid var(--line);background:linear-gradient(#fff6d8,#ffe29a);box-shadow:0 3px 0 var(--line);font-size:24px;line-height:1;display:grid;place-items:center;color:var(--line);font-weight:800}
+.gamebtn.bear{width:auto;height:auto;padding:2px 6px;gap:0;background:linear-gradient(#f2f8ff,#d9ecfb)}.gamebtn.bear small{font-size:10px;line-height:1.1;white-space:nowrap}
 .drum{width:150px;height:150px;border-radius:50%;border:4px solid var(--line);background:radial-gradient(circle at 40% 35%,#fff,#ffd3dd 60%,#f7a8c0);box-shadow:0 6px 0 var(--line);margin:6px auto;display:block;font-size:20px;font-weight:800;color:var(--line);touch-action:manipulation}
 .drum:active,.drum.hit{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .beats{display:flex;justify-content:center;gap:6px;min-height:46px;flex-wrap:wrap}
@@ -1690,7 +1691,7 @@ function openKana(){
   const m=kMastery(), cols=KS.set==='combo'?3:5;
   const cells=KROWS[KS.set].map(r=>krow(KS.set,r)).map(row=>row.map(c=>c?`<button class="kc ${KS.sel===c?'sel':''}" data-kc="${c}" lang="ja">${kshow(c)}<i>${[0,1,2].map(n=>`<b class="${(m[c]||0)>n?'f':''}"></b>`).join('')}</i></button>`:`<span class="kc empty"></span>`).join('')).join('');
   const sel = KS.sel ? `<div class="row" style="align-items:center"><span class="word" style="font-size:36px" lang="ja">${kshow(KS.sel)}</span>${synth?`<button class="hear" data-say="${KS.sel}">Hear it</button>`:''}<button class="hear" id="kRestart" style="background:var(--peach)">Start this letter over</button></div>` : `<div class="note">The full chart, to study any letter, chosen or not. Tap a letter to hear it. The dots show how well you know it.</div>`;
-  openSheet(`<div class="ctop"><span class="step">Kana refresher</span><button class="gamebtn" id="beatBtn" aria-label="Beat game">♪</button>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">Kana refresher</span><button class="gamebtn bear" id="rhymeBtn" aria-label="Rhyming game"><span>${BEAR(30)}</span><small lang="ja">おなじ おと</small></button><button class="gamebtn" id="beatBtn" aria-label="Beat game">♪</button>${closeBtn}</div>
     <div class="ktabs">${KSETS.map(([k,t,a])=>`<button class="ktab ${KS.set===k?'on':''}" data-set="${k}" lang="ja" aria-label="${a}">${t}</button>`).join('')}</div>
     <div class="ktabs"><button class="ktab ${KS.kata?'':'on'}" data-kata="0" lang="ja">ひらがな</button><button class="ktab ${KS.kata?'on':''}" data-kata="1" lang="ja">カタカナ</button></div>
     <div class="note" style="margin:-4px 0 0">${KSETS.find(x=>x[0]===KS.set)[2]}</div>
@@ -1708,9 +1709,18 @@ function openKana(){
   $('kGo').onclick=()=>kDrill();
   if(!synth) $('kGo').disabled=true;
   $('beatBtn').onclick=()=>beatGame();
+  $('rhymeBtn').onclick=()=>rhymeGame();
 }
 /* ============ BEAT GAME (cafe): one tap per beat (mora), then hear-the-difference pairs ============ */
 // Evidence (research report, rule 8): mora tapping and long/short + small-っ pairs with instant feedback.
+const BEAR=(sz=34)=>`<svg width="${sz}" height="${sz}" viewBox="-30 -30 60 60" aria-hidden="true" stroke="${L}" stroke-width="3" stroke-linejoin="round">
+  <circle cx="-17" cy="-17" r="8" fill="#fff"/><circle cx="17" cy="-17" r="8" fill="#fff"/>
+  <circle cx="-17" cy="-17" r="3.5" fill="#f3d6dc" stroke="none"/><circle cx="17" cy="-17" r="3.5" fill="#f3d6dc" stroke="none"/>
+  <circle cx="0" cy="2" r="22" fill="#fff"/>
+  <ellipse cx="0" cy="10" rx="10" ry="7.5" fill="#f4f1ea" stroke-width="2"/>
+  <circle cx="-8" cy="-1" r="2.6" fill="${L}" stroke="none"/><circle cx="8" cy="-1" r="2.6" fill="${L}" stroke="none"/>
+  <ellipse cx="0" cy="7" rx="3.6" ry="2.6" fill="${L}" stroke="none"/><path d="M-3 12 q3 3 6 0" fill="none" stroke-width="2"/>
+  <ellipse cx="-14" cy="7" rx="3.4" ry="2" fill="#f4a6a0" opacity=".8" stroke="none"/><ellipse cx="14" cy="7" rx="3.4" ry="2" fill="#f4a6a0" opacity=".8" stroke="none"/></svg>`;
 const SMALLY=new Set([...'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ']);
 const morae=k=>{ const out=[]; for(const ch of k){ if(SMALLY.has(ch)&&out.length) out[out.length-1]+=ch; else if(ch!==' '&&ch!=='　') out.push(ch); } return out; };
 // Pitch: two words with the same kana and a different melody. hl = high/low per beat.
@@ -1718,6 +1728,60 @@ const PITCH_PAIRS=[[{id:'ame',k:'雨',hl:'HL'},{id:'candy',k:'飴',hl:'LH'}]];
 const pitchLine=(kana,hl)=>{ const m=morae(kana), w=m.length*34; const pts=[...hl].map((c,j)=>`${17+j*34},${c==='H'?8:30}`).join(' ');
   return `<svg width="${w}" height="38" viewBox="0 0 ${w} 38" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#e86a8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${[...hl].map((c,j)=>`<circle cx="${17+j*34}" cy="${c==='H'?8:30}" r="6" fill="#fff" stroke="${L}" stroke-width="2.5"/>`).join('')}</svg>`; };
 const BEAT_PAIRS=[['きて','きって'],['おばさん','おばあさん'],['おじさん','おじいさん'],['ビル','ビール'],['かた','かった'],['ゆき','ゆうき'],['さか','さっか'],['へや','へいや'],['いえ','いいえ'],['とり','とおり']];
+/* ============ RHYMING GAME (cafe, Amelia's): pick the picture whose word ends the same way ============ */
+// Two modes: last kana (opens here, the easy one) and last two kana. Only words she has learned.
+let rhymeMode=1;
+const tail=(k,n)=>{ const m=morae(toHira(k)); return m.length>=n?m.slice(-n).join(''):null; };
+function rhymeGame(){
+  const known=WORDS.filter(w=>learned(w.id)&&!w.prompted);
+  const groups={}; known.forEach(w=>{ const t=tail(w.kana,rhymeMode); if(t) (groups[t]=groups[t]||[]).push(w); });
+  const targets=[]; Object.values(groups).filter(g=>new Set(g.map(x=>x.kana)).size>=2).forEach(g=>g.forEach(w=>targets.push(w)));
+  targets.sort(()=>Math.random()-.5);
+  const modeRow=`<div class="ktabs"><button class="ktab ${rhymeMode===1?'on':''}" data-rm="1">Last kana</button><button class="ktab ${rhymeMode===2?'on':''}" data-rm="2">Last two kana</button></div>`;
+  const wire=()=>card.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ rhymeMode=+b.dataset.rm; rhymeGame(); });
+  const head=t=>`<div class="ctop"><span class="step">${t}</span>${closeBtn}</div>`;
+  const others=t=>known.filter(w=>tail(w.kana,rhymeMode)!==t);
+  if(!targets.length||known.length<3){
+    openSheet(`${head('Rhyming game')}<div class="pic" style="width:96px;margin:0 auto">${BEAR(96)}</div>${modeRow}
+      <div class="prompt">No rhymes in your village yet.</div>
+      <div class="note">${rhymeMode===2?'Two-kana rhymes are rare. Try “Last kana”, or l':'L'}earn a few more words and the bear will find some.</div>
+      <button class="big alt" id="rBack">Back to the cafe</button>`,false);
+    wire(); $('rBack').onclick=()=>openKana(); return;
+  }
+  const round=[]; const used=new Set();
+  for(const w of targets){ if(round.length>=6) break; if(used.has(w.id)) continue;
+    const t=tail(w.kana,rhymeMode), mates=groups[t].filter(x=>x.id!==w.id&&x.kana!==w.kana&&!used.has(x.id)), odd=others(t);
+    if(!mates.length||odd.length<2) continue;
+    const mate=mates[Math.floor(Math.random()*mates.length)]; used.add(w.id); used.add(mate.id);
+    round.push({w,mate,odd:odd.sort(()=>Math.random()-.5).slice(0,2)}); }
+  if(!round.length){ targets.length=0; return rhymeGame(); }
+  let i=0, got=0;
+  const mark=(k)=>{ const m=morae(k), n=Math.min(rhymeMode,m.length); return m.slice(0,-n).join('')+`<b style="color:#e86a8a">${m.slice(-n).join('')}</b>`; };
+  const step=()=>{
+    if(i>=round.length) return done();
+    const r=round[i], opts=[r.mate,...r.odd].sort(()=>Math.random()-.5);
+    openSheet(`${head(`Rhyming game · ${i+1} of ${round.length}`)}
+      <div class="row" style="align-items:center;gap:10px;margin:0">${BEAR(54)}<div class="choice" style="pointer-events:none;padding:6px 10px"><div class="pic" style="width:80px;margin:0 auto">${pictureSVG(r.w.id)}</div><div lang="ja" style="font-size:24px">${mark(r.w.kana)}</div></div></div>
+      <div class="prompt">Which one ends the same way?</div>
+      <div class="row">${opts.map(o=>`<button class="choice" data-o="${o.id}" style="padding:6px"><div class="pic" style="width:76px;margin:0 auto">${pictureSVG(o.id)}</div></button>`).join('')}</div>
+      <div class="note" id="note"></div>`,false);
+    speak(r.w.kana); let first=true;
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      const o=wordOf(b.dataset.o);
+      b.insertAdjacentHTML('beforeend',`<div lang="ja" style="font-size:20px">${mark(o.kana)}</div>`);
+      if(o.id===r.mate.id){ b.classList.add('yes'); speak(r.w.kana+'、'+o.kana); setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${r.w.kana} · ${o.kana}</span>`,'good'); if(first) got++; card.querySelectorAll('[data-o]').forEach(x=>x.onclick=null); i++; setTimeout(step,1700); }
+      else { first=false; b.classList.add('no'); b.disabled=true; speak(o.kana); setNote(`${o.kana} ends with ${tail(o.kana,rhymeMode)}. Look for ${tail(r.w.kana,rhymeMode)}.`,''); }
+    });
+  };
+  function done(){
+    openSheet(`${head('Rhyming game')}<div class="pic" style="width:96px;margin:0 auto">${BEAR(96)}</div>
+      <div class="prompt" style="font-size:22px">${got} of ${round.length} rhymes on the first try</div>${modeRow}
+      <button class="big go" id="rAgain">Play again</button><button class="big alt" id="rBack">Back to the cafe</button>`,false);
+    wire(); $('rAgain').onclick=()=>rhymeGame(); $('rBack').onclick=()=>openKana();
+  }
+  // the mode row lives on the first screen too
+  step(); const c=card.querySelector('.ctop'); if(c&&i===0){ c.insertAdjacentHTML('afterend',modeRow); wire(); }
+}
 function beatGame(){
   const known=WORDS.filter(w=>learned(w.id)&&!w.prompted&&morae(w.kana).length<=6);
   const pool=(known.length>=4?known:WORDS.filter(w=>w.starter)).slice();
