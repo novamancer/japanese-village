@@ -1,0 +1,30 @@
+# Amelia's Dec 18 afternoon asks: for review (Myriad reviews, Amelia decides)
+
+Branch: keyboard-hints. Not live. It rides version 5 (Amelia: the next version is called 5). The version-5 thread owns the sw.js version bump.
+
+## Sheets
+- **Sheet 8: v5-keyboard-sheet8-keyboard.png.** Candy keycaps. After one wrong try, the next key glows. When she's really stuck (a second wrong try, or "Show me" when mending), the whole path lights in her rainbow order: red, orange, yellow, green, blue, purple, indigo. Each lit key shows its step number. This works for new words, mending and the cafe register.
+- **Sheet 9: v5-cafe-sheet9-customers-hearts.png.** Twenty people and critters can come into the cafe, and each walks in with a hop. Hearts: one for every 20 orders served to a customer she knows, and five hearts at 100.
+- **Sheet 10: v5-mailbox-sheet10-mail.png.** The mailbox is back in the middle of the plot. It's a prompted first spawn after the first resident who could send mail. It arrives with the sun letter in it. After that, letters come every 10 minutes of play and one for each day she's away. The letters are all in kana, with the sender's picture at the bottom.
+- **Sheet 11: v5-travel-sheet11-words.png.** えき, でんしゃ, バス, バスてい and きっぷ, with new art, in a station corner past the farm.
+
+## New player-facing text
+- Status line: "Someone may want to send you mail. Tap here to put up a mailbox." / "There is a letter in your mailbox."
+- Prompt card: "Something new" / "ねこ may want to send you mail!" / "Shall we put up a mailbox in the middle of town?" / [Learn the word for mailbox] / "Maybe later"
+- Arrival lines: "A mailbox went up in the middle of town. There is a letter in it already!" / "A little station opened past the farm!" / "A train pulled into the station!" / "A bus rolled into town!" / "A bus stop went up by the station." / "A ticket! Where will you go?"
+- Mailbox sheet: "Your mailbox · ポスト" / "You have a letter! Tap it to open it." / "Letters"
+- Letter (all in kana): こんにちは！ / とても さむいです。 / たいようが ほしいです。 / ねこより. A later request reads: こんにちは！ / ＿が ほしいです。 / (sender)より. Under the letter: [Hear it] / [Learn ＿] or "It is already here. Show them!"
+- Thanks (toast, from the sender): あったかい！ ありがとう！ (the sun) / ありがとう！ (anything else)
+- New mail toast: "A letter came to your mailbox!" / "N letters came to your mailbox!"
+- Cafe: "Ka-ching! ねこ likes you a little more ♥" / "Ka-ching! ねこ adores your cafe! ♥♥♥♥♥"
+- New picker group: "Getting around"
+
+## Readings taken, for Myriad and Amelia to confirm
+1. **Mailbox word:** ポスト, pending Amelia's choice. ゆうびんうけ is the other option.
+2. **Who counts as a possible mail sender:** the people and animals (ねこ, いぬ, おんなのひと, とり, and so on), not things.
+3. **"Really stuck":** the second wrong try, or pressing "Show me" when mending.
+4. **Cafe customers:** anyone may come in, not only residents. Residents come half the time. Hearts only count for residents.
+5. **Hearts:** a heart for every 20 serves, so five hearts at 100. What a customer asks for at full hearts is still open.
+6. **Mail pile:** at most 5 unanswered letters wait at once. Days away count in whole days.
+7. **Request wording:** ＿が ほしいです (I'd like a ＿), with a picture of the thing, because she doesn't know the word yet.
+8. **Placement:** the station corner is a new strip on the far left. The mailbox sits at the front middle of the plot.
