@@ -81,7 +81,7 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 /* Myriad's ambient survey, approved by Amelia Dec 18: small and occasional. Village only, so the cards stay still */
 #village [class^="p-"],#village .thing .art{transform-box:fill-box}
 #village .idle-ushi .p-tail{animation:swish 3.8s ease-in-out infinite;transform-origin:0% 100%}
-@keyframes swish{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-22deg)}70%{transform:rotate(14deg)}78%{transform:rotate(-12deg)}86%{transform:rotate(0)}}
+@keyframes swish{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(22deg)}70%{transform:rotate(-7deg)}78%{transform:rotate(16deg)}86%{transform:rotate(0)}}
 #village .idle-ushi .p-earL{animation:flickL 5.2s ease-in-out infinite;transform-origin:100% 50%}
 #village .idle-ushi .p-earR{animation:flickR 5.2s ease-in-out infinite 2.4s;transform-origin:0% 50%}
 @keyframes flickL{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(18deg)}92%{transform:rotate(0)}}
@@ -741,7 +741,9 @@ const ART = {
     ${[0,72,144,216,288].map(a=>`<ellipse cx="18" cy="-66" rx="2.6" ry="3.4" fill="#f7a8c0" stroke-width="1.4" transform="rotate(${a} 18 -62)"/>`).join('')}<circle cx="18" cy="-62" r="2" fill="#ffe29a" stroke-width="1.2"/>
     ${dust(-20,-66)}`),
   ushi:()=>G(`
-    <g class="p-tail"><path d="M10 -12 Q22 -10 22 -22" fill="none" stroke-width="2.6"/><path d="M22 -22 q-3 -5 0 -8 q3 3 0 8z" fill="#3b2b22" stroke-width="1.6"/></g>
+    <g class="p-tail"><path d="M10 -12 Q23 -10 22.5 -22" fill="none" stroke-width="5.2"/><path d="M10 -12 Q23 -10 22.5 -22" fill="none" stroke="#fff" stroke-width="2.4"/>
+      <g transform="translate(22.5 -21) scale(.78) translate(-22.5 21)"><path d="M22.5 -20 C17 -23 16.5 -30 18.5 -35 C19.6 -32 20.6 -32 21.2 -34.5 C22.2 -38 23.2 -38 24 -34.5 C24.7 -32 25.6 -32 26.6 -35 C28.6 -30 28 -23 22.5 -20 Z" fill="#6b4a3a" stroke-width="1.8"/>
+      <path d="M21 -24 l-1.2 -6 M23.4 -24 l.4 -7 M25.2 -24 l1 -5" fill="none" stroke="#a5805f" stroke-width="1.1"/></g></g>
     <ellipse cx="0" cy="-12" rx="15" ry="12" fill="#fff"/><path d="M4 -20 q8 -2 9 6 q-6 4 -9 -6z" fill="#3b2b22" stroke="none"/>
     ${feet(-7,7,-1,'#6b4a3a')}
     <path d="M-14 -56 q-8 -4 -6 -12 q6 2 10 6 z M14 -56 q8 -4 6 -12 q-6 2 -10 6 z" fill="#fff3dc"/>
@@ -934,9 +936,23 @@ const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY
 const tagShown={};  // id -> time a tap showed its label
 function addLabels(){
   V.querySelectorAll('.thing').forEach(g=>{ const id=g.dataset.id; if(isRecent(id)||Date.now()-(tagShown[id]||0)<TAG_SHOW_MS) putTag(g); });
+  unstackTags();
+}
+// Myriad, Dec 18: a label must never hide behind another (き behind とり). Each later label steps up until it is clear.
+function unstackTags(){
+  const k=V.getScreenCTM()?.a||1, placed=[];  // k: screen px per village unit (a label's lift is in village units)
+  V.querySelectorAll('.tag').forEach(t=>{
+    const lift=t.querySelector('.taglift'); if(!lift) return; lift.removeAttribute('transform');
+    let up=0;
+    for(let i=0;i<8;i++){
+      const r=t.getBoundingClientRect(), hit=placed.find(q=>r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom+2&&r.bottom>q.top-2);
+      if(!hit) break; up+=(r.bottom-hit.top+4)/k; lift.setAttribute('transform',`translate(0 ${-up.toFixed(1)})`);
+    }
+    placed.push(t.getBoundingClientRect());
+  });
 }
 function showTag(g){
-  const id=g.dataset.id; tagShown[id]=Date.now(); putTag(g);
+  const id=g.dataset.id; tagShown[id]=Date.now(); putTag(g); unstackTags();
   setTimeout(()=>{ if(isRecent(id)||Date.now()-(tagShown[id]||0)<TAG_SHOW_MS) return; const sp=V.querySelector(`.thing[data-id="${id}"] .tagspot`); if(sp) sp.innerHTML=''; }, TAG_SHOW_MS+50);
 }
 function putTag(g){
@@ -946,11 +962,11 @@ function putTag(g){
     let top; try{ top=art.getBBox().y; }catch(e){ return; }
     const s=placeOf(id).s||1, n=[...w.kana].length, wd=n*14+20, c=TAGC[w.starter?'starter':(w.home||'land')]||TAGC.land;
     const y=Math.max(top-6, id==='umi'?-90:-400, (30-placeOf(id).y)/s); // never off the top of the sky
-    spot.innerHTML=`<g class="tag" transform="translate(0 ${y}) scale(${(1/s).toFixed(3)})"><g class="tagf">
+    spot.innerHTML=`<g class="tag" transform="translate(0 ${y}) scale(${(1/s).toFixed(3)})"><g class="taglift"><g class="tagf">
       <rect x="${-wd/2}" y="-24" width="${wd}" height="21" rx="10.5" fill="${c}" stroke="${L}" stroke-width="2.4"/>
       <path d="M-5 -3 L0 3.5 L5 -3" fill="${c}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><rect x="-4" y="-5.2" width="8" height="3" fill="${c}"/>
       <ellipse cx="${-wd/2+8}" cy="-19" rx="3.2" ry="1.7" fill="#fff" opacity=".85"/>
-      <text x="0" y="-8.6" text-anchor="middle" font-size="14" font-weight="800" fill="#4a382c" lang="ja">${esc(w.kana)}</text></g></g>`;
+      <text x="0" y="-8.6" text-anchor="middle" font-size="14" font-weight="800" fill="#4a382c" lang="ja">${esc(w.kana)}</text></g></g></g>`;
   }
 }
 const stage=document.getElementById('stage');
