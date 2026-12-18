@@ -1594,7 +1594,21 @@ const serves=()=>S.serves||(S.serves={});
 const heartsOf=id=>Math.min(HEARTS,Math.floor((serves()[id]||0)/HEART_EVERY));
 function heartRow(id){ if(!learned(id)) return ''; const h=heartsOf(id), part=((serves()[id]||0)%HEART_EVERY)/HEART_EVERY;
   return `<g transform="translate(56 283) scale(1.5) translate(-26 0)" stroke="${L}" stroke-width="1.6" stroke-linejoin="round">${[0,1,2,3,4].map(i=>`<g transform="translate(${i*13} 0)"><path d="M0 4 C-7 -1 -6 -7 -2.5 -7 C-1 -7 0 -6 0 -5 C0 -6 1 -7 2.5 -7 C6 -7 7 -1 0 4 Z" fill="${i<h?'#f47c95':i===h&&part>0?'#fcd3dc':'#fff'}"/></g>`).join('')}</g>`; }
+// Amelia's pick for the heart pop: a sparkle chime, made on the spot (no sound files): four bright bell notes rising, with a soft shimmer
+let actx=null;
+function sparkleChime(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+    const t0=actx.currentTime, out=actx.createGain(); out.gain.value=.22; out.connect(actx.destination);
+    [1318.5,1661.2,1975.5,2637].forEach((f,i)=>{ const t=t0+i*.075;
+      for(const [mul,vol,type] of [[1,1,'sine'],[2.01,.25,'sine'],[1,.35,'triangle']]){
+        const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f*mul;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+.55+i*.08);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t+.8+i*.08); } });
+  }catch(e){}
+}
 function addServe(id){ if(!learned(id)) return ''; const before=heartsOf(id); serves()[id]=(serves()[id]||0)+1; save(); const after=heartsOf(id);
+  if(after>before) setTimeout(sparkleChime,250);
   if(after>before) return after>=HEARTS?` ${wordOf(id).kana} adores your cafe! ♥♥♥♥♥`:` ${wordOf(id).kana} likes you a little more ♥`; return ''; }
 function nextCustomer(){
   const pool=CUSTOMERS.filter(id=>id!==lastCustomer), known=pool.filter(learned);
