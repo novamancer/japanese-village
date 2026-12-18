@@ -133,6 +133,7 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .thing.worn .swim,.thing.worn .turn,.thing.worn .art{animation-play-state:paused}
 /* floating word labels (Amelia, Dec 18): each word's kana floats over its thing */
 .tag{pointer-events:none}
+.say{pointer-events:none}.sayin{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 .tagf{animation:tagf 3.4s ease-in-out infinite}
 @keyframes tagf{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .tag text{font-family:inherit}
@@ -1257,7 +1258,7 @@ function listen(){
       const hit=alts.find(a=>currentWord&&check(currentWord,a).ok);
       typed = hit || alts[0] || '';
       if(phoneKb){$('typed').value=typed}else{showTyped();cands()}
-      if(hit) onSubmit&&onSubmit(hit,true); else setNote('I heard “'+(alts[0]||'…')+'”. Try again, or type it.','');
+      if(hit){ lastVoiceOk=Date.now(); onSubmit&&onSubmit(hit,true); } else setNote('I heard “'+(alts[0]||'…')+'”. Try again, or type it.','');
     };
     rec.onerror=ev=>{stopListen(); setNote(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is not available here. Typing works just as well.':'I did not catch that. Try again, or type it.','')};
     rec.onend=()=>{rec=null;m&&m.classList.remove('on')};
@@ -1328,8 +1329,45 @@ function arrive(id,note){
   toast(wordOf(id).kana, (ARRIVE[id]||'A parcel came from the town!') + (note?`<br><small>${note}</small>`:''));
   speak(wordOf(id).kana);
   if(id==='mailbox') firstLetter();
+  { const n=Object.keys(S.words).length; praiseFor(Date.now()-lastVoiceOk<4000?'voice':MILESTONES.includes(n)?'count':'new', id); }
   answerLetters(id);
   if(SENDERS.includes(id)&&mailboxDue()&&!S.mailOffered){ S.mailOffered=true; save(); setTimeout(()=>{ if(!sheet.classList.contains('open')) offerMailbox(); },3800); }
+}
+/* ============ ENCOURAGEMENT (Amelia, Dec 18) ============ */
+// Villagers notice what she really just did. Every line is checked against the village as it is now:
+// the word really just arrived or was really just mended, the speaker really lives here, is placed, and is not worn,
+// and the count is the real number of words. Occasional: new-word praise comes about half the time, and never
+// within 3 minutes of the last; a milestone or a word said right into the microphone always gets noticed.
+const MILESTONES=[5,10,15,20,30,40,50,75,100];
+const PRAISE_GAP=3*60000;
+let lastPraise=0, lastVoiceOk=0;
+function praiseFor(kind,id){
+  if(!kind||!learned(id)) return;
+  const t=Date.now(), always=kind==='voice'||kind==='count';
+  if(t-lastPraise<20000) return;
+  if(!always&&(t-lastPraise<PRAISE_GAP||Math.random()<.5)) return;
+  const here=placeOf(id)||PLACE.ido;
+  const who=SENDERS.filter(x=>x!==id&&learned(x)&&!isDue(x)&&placeOf(x)).sort((a,b)=>Math.abs(placeOf(a).x-here.x)-Math.abs(placeOf(b).x-here.x))[0];
+  if(!who) return;
+  const w=wordOf(id), n=Object.keys(S.words).length;
+  const line= kind==='voice'?'はつおん、じょうず！'
+            : kind==='count'?`もう ${n}こ！ すごい！`
+            : kind==='mend'?'よく おぼえてたね！'
+            : (Math.random()<.5?`わあ！ ${w.kana}だ！`:`${w.kana}、いいね！`);
+  lastPraise=t;
+  setTimeout(()=>{ if(learned(who)&&learned(id)) sayBubble(who,line); },2600);
+}
+function sayBubble(who,line){
+  const g=V.querySelector(`.thing[data-id="${who}"]`); if(!g) return;
+  const art=g.querySelector('.art'), host=g.querySelector('.walk,.swim')||g; let top=-80; try{ top=art.getBBox().y; }catch(e){}
+  const s=placeOf(who).s||1, wd=[...line].length*15+26;
+  g.querySelectorAll('.say').forEach(x=>x.remove());
+  host.insertAdjacentHTML('beforeend',`<g class="say" transform="translate(0 ${Math.max(top-34,(40-placeOf(who).y)/s)}) scale(${(1/s).toFixed(3)})"><g class="sayin">
+    <rect x="${-wd/2}" y="-30" width="${wd}" height="27" rx="13.5" fill="#fff" stroke="${L}" stroke-width="2.6"/>
+    <path d="M-6 -3.5 L-1 6 L5 -3.5" fill="#fff" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-5" y="-6" width="9" height="3.5" fill="#fff"/>
+    <text x="0" y="-11" text-anchor="middle" font-size="15" font-weight="800" fill="#4a382c" lang="ja">${esc(line)}</text></g></g>`);
+  speak(line);
+  setTimeout(()=>g.querySelectorAll('.say').forEach(x=>x.remove()),5200);
 }
 /* ============ THE MAILBOX AS THE TUTORIAL'S NEXT STEP (Amelia, Dec 18) ============ */
 // the well teaches how to play; then the first one who could send mail moves in, and the game suggests a mailbox,
@@ -1491,6 +1529,7 @@ function openRepair(id){
     const r=check(w,text);
     if(r.ok){
       review(id,!miss); closeSheet(); mendId=id; render();
+      praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
       toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:'')); speak(w.kana); return;
     }
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);

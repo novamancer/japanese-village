@@ -31,3 +31,18 @@ Branch: keyboard-hints. Not live. It rides version 5 (Amelia: the next version i
 6. **Mail pile:** at most 5 unanswered letters wait at once. Days away count in whole days.
 7. **Request wording:** ＿が ほしいです (I'd like a ＿), with a picture of the thing, because she doesn't know the word yet.
 8. **Placement:** the station corner is a new strip on the far left. The mailbox sits at the front middle of the plot.
+
+## Sheet 12: encouragement (Amelia, Dec 18)
+
+A villager who really lives in the village says something about what she really just did. Nothing runs on a timer: every line comes from one of these events, and the word in it must be in her village at that moment.
+
+| Event | Check | Line (kana, spoken aloud too) |
+|---|---|---|
+| A new word moves in | the word is learned and placed; 3 min since the last such praise; 1 in 2 chance | わあ！ ＿だ！ or ＿、いいね！ |
+| Her word count reaches 5, 10, 15, 20, 30, 40, 50, 75, 100 | the count is real (learned words) | もう ＿こ！ すごい！ |
+| She says a word into the mic and it's heard right | speech recognition matched the word just now | はつおん、じょうず！ |
+| She mends a worn word with no miss, after it had lasted 3+ reviews | the mend just succeeded with no wrong try | よく おぼえてたね！ (same 3 min gap and 1 in 2 chance) |
+
+Who speaks: the nearest villager who can talk (a person or animal sender), is learned and placed, isn't worn, and isn't the word being praised. If nobody qualifies, nothing is said. There is always at least 20 s between any two lines. The bubble is a white speech pill over the speaker, shows 2.6 s after the event and stays 5 s.
+
+Readings for Myriad/Amelia to confirm: the 3 min gap, the 1 in 2 chance, the milestone list, and the 3-review threshold for mend praise.
