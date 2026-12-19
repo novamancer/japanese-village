@@ -3081,12 +3081,43 @@ function openLetter(i){
   const l=letters()[i], w=wordOf(l.want), t=letterText(l); if(!l.read){ enc(l.want,'letter'); enc(l.from,'letter'); } l.read=true; save(); render();
   openSheet(`<div class="ctop"><span class="step">${l.kind==='heart'?'A special letter':'A letter'} from <span lang="ja">${wordOf(l.from).kana}</span></span>${closeBtn}</div>
     <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
-      ${l.kind==='sun'?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
+      ${l.kind==='sun'||(learned(l.want)&&!l.done)?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
       <div class="sign"><span>${t.sign}</span><span class="pic" style="width:64px">${pictureSVG(l.from)}</span></div></div>
     <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}<button class="hear" id="backMail" style="background:var(--butter)">Back to the mailbox</button></div>
-    ${l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">It is already here. Show them!</button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
+    ${l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">I know this one. Show them!</button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
   $('backMail').onclick=()=>openMail();
-  const b=$('lGo'); if(b) b.onclick=()=>{ if(learned(l.want)){ closeSheet(); scrollToThing(l.want); answerLetters(l.want); } else startLesson(l.want,'meet'); };
+  const b=$('lGo'); if(b) b.onclick=()=>{ if(learned(l.want)) letterAnswer(l,i); else startLesson(l.want,'meet'); };
+}
+// playtest P3: a letter could be answered without reading it (the picture and the button gave the word away).
+// For a word she has learned, she now reads the letter and answers it: pick the picture, or write the word.
+function letterAnswer(l,i,mode){
+  const w=wordOf(l.want); currentWord=w;
+  const give=()=>{ onSubmit=null; enc(l.want,'letter'); closeSheet(); scrollToThing(l.want); answerLetters(l.want); };
+  const t=letterText(l);
+  const head=`<div class="ctop"><span class="step">A letter from <span lang="ja">${wordOf(l.from).kana}</span></span>${closeBtn}</div>
+    <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja" style="padding:8px 14px">${t.html}</div>`;
+  if(mode==='write'){
+    openSheet(`${head}<div class="prompt">Write what they want.</div><div class="fieldwrap">${fieldHTML()}</div><div class="note" id="note">${kbTip(w)}</div>
+      <div class="row"><button class="link" id="lPick">Pick the picture instead</button><button class="link" id="lShow">Show me</button></div>`,!phoneKb);
+    wireField(); autoW=w; hintTarget=w.kana; let tries=0;
+    onSubmit=text=>{ const r=check(w,text); if(r.ok){ setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(give,800); return; }
+      tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries); };
+    $('lPick').onclick=()=>letterAnswer(l,i,'pick'); $('lShow').onclick=()=>{ setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); hintLevel=2; paintHints(); };
+    return;
+  }
+  const pool=WORDS.filter(x=>x.id!==l.want&&x.kana!==w.kana&&learned(x.id)), rest=WORDS.filter(x=>x.id!==l.want&&x.kana!==w.kana&&!learned(x.id));
+  const pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
+  const others=pick(pool,2); if(others.length<2) others.push(...pick(rest,2-others.length));
+  const opts=[w,...others].sort(()=>Math.random()-.5);
+  openSheet(`${head}<div class="prompt">Which one do they want?</div>
+    <div class="row">${opts.map(o=>`<button class="choice" data-o="${o.id}" style="padding:4px;width:30%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="a picture">${pictureSVG(o.id)}</button>`).join('')}</div>
+    <div class="note" id="note"></div>
+    <div class="row"><button class="link" id="lWrite">Write it instead</button></div>`,false);
+  card.querySelectorAll('[data-o]').forEach(bt=>bt.onclick=()=>{
+    if(bt.dataset.o===l.want){ bt.classList.add('yes'); speak(w.kana); setNoteHTML('<span class="okmark">✓</span>That is it!','good'); setTimeout(give,800); }
+    else { bt.classList.add('no'); bt.disabled=true; setNote('Not that one. Read the letter again, then try another.','warm'); wobble(); }
+  });
+  $('lWrite').onclick=()=>letterAnswer(l,i,'write');
 }
 function openMail(){
   const ids=looseParcels(), ls=letters();

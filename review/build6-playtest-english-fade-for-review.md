@@ -32,3 +32,9 @@ Branch `playtest-fixes`, built on build 6 round 2 (bf5a3ac). Sheet: [P1](build6-
 - **Sun on the pond:** the sun, moon, stars, clouds, wind, snow and rain can only be placed in the sky now (no lower than the hills). The bird, butterfly and bee can still go anywhere.
 - **"Good as new!" with the crack still showing:** not reproduced; after mending, the thing is whole in the village (P2, last frame). Parcel tags now show the kana once the word is learned (English fade).
 - Everything else in the remainder (shop bubbles, pan on reload, Close warnings, shopping chips, scoring, Wanted list) is the build 6 thread's.
+
+## P3: answering a letter means reading it (sheet [P3](build6-sheetP3-letter-answer.png))
+Playtest: a letter could be answered without reading it, because the wanted thing's picture sat under the text and the button named the word.
+- For a word she has **learned**, the picture under the letter is gone and the button says "I know this one. Show them!". It opens "Which one do they want?" with three pictures (the right one and two others), or "Write it instead" (the usual typing step). A wrong pick says "Not that one. Read the letter again, then try another." and greys that picture. No failure state, no limit on tries.
+- For a word she has **not learned**, nothing changes: the picture stays as the clue and the button says "Learn X".
+- Player-facing text for Myriad: "I know this one. Show them!", "Which one do they want?", "Write what they want.", "Not that one. Read the letter again, then try another.", "Pick the picture instead", "Write it instead", "That is it!".
