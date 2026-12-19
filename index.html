@@ -486,7 +486,7 @@ const PLACE = {
   eki:{x:-470,y:350,s:1.1}, kippu:{x:-392,y:356,s:.6}, densha:{x:-470,y:412,s:.95,wx:34,wd:'14s'},
   basutei:{x:-400,y:536,s:.85}, basu:{x:-504,y:540,s:.85,wx:26,wd:'16s'}, // back in the middle (Amelia, Dec 18)
   naya:{x:-236,y:336,s:.95,z:300},
-  hachinosu:{x:36,y:468,s:.85}, toosuto:{x:114,y:494,s:.6}, koori:{x:628,y:548,s:.55}, reitouko:{x:600,y:520,s:.75}, hoshikusa:{x:-150,y:420,s:.7}, hachimitsu:{x:78,y:484,s:.62}, nouka:{x:-170,y:478,s:.95,wx:14,wd:'16s'},
+  hachinosu:{x:36,y:468,s:.85}, toosuto:{x:8,y:548,s:.6}, koori:{x:628,y:548,s:.55}, reitouko:{x:622,y:450,s:.72}, hoshikusa:{x:-140,y:542,s:.7}, hachimitsu:{x:-28,y:540,s:.62}, nouka:{x:-170,y:478,s:.95,wx:14,wd:'16s'},
   // batch 2: the meadow and farm, to the left of the plot (x -360 to 0); a few join the plot, sky and sea
   zou:{x:-292,y:350,s:1.25}, saru:{x:-196,y:338,s:.85}, kuma:{x:-120,y:350,s:1},
   kitsune:{x:-320,y:440,s:.85,wx:18,wd:'13s'}, usagi:{x:-232,y:452,s:.8,wx:14,wd:'9s'}, nezumi:{x:-176,y:530,s:.6,wx:20,wd:'8s'},
@@ -1553,15 +1553,30 @@ function setZoom(H,fx){ // fx: the screen x (inside the stage) that should stay 
 }
 
 function scrollHome(){ stage.scrollTo({left:Math.max(0,(180-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
+// build 6 playtest: a reload comes back to where she was looking, in this town
+let panT=null;
+stage.addEventListener('scroll',()=>{ clearTimeout(panT); panT=setTimeout(()=>{ if(!V.clientWidth) return; S.panX=Math.round((stage.scrollLeft+stage.clientWidth/2)/V.clientWidth*VW+VX0); save(); },500); },{passive:true});
+function scrollBack(){ if(typeof S.panX!=='number') return scrollHome(); stage.scrollTo({left:Math.max(0,(S.panX-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 function scrollToThing(id){
   if(!placeOf(id)) id='mailbox';
   const px=(placeOf(id).x-VX0)/VW*V.clientWidth - stage.clientWidth/2;
   stage.scrollTo({left:Math.max(0,px),behavior:'smooth'});
 }
 new ResizeObserver(sizeStage).observe(stage);
+// build 6 playtest: small things that sit on or beside bigger ones (the bee on the flower, the cat by the mailbox, the puppy by the dog)
+// could not be tapped. When a tap lands on more than one drawing, the clearly smaller one wins. A label always names its own thing.
+function pickThing(e){
+  const top=e.target.closest('.thing'); if(!top) return null;
+  if(e.target.closest('.tagspot')) return top;
+  const hits=[]; for(const el of document.elementsFromPoint(e.clientX,e.clientY)){ const t=el.closest&&el.closest('#village .thing'); if(t&&!hits.includes(t)) hits.push(t); if(hits.length>=4) break; }
+  if(hits.length<2) return top;
+  const mb=hits.find(t=>t.dataset.id==='mailbox'); if(mb) return mb;   // the mailbox stays easy to open even when someone walks past it
+  const area=t=>{ const r=(t.querySelector('.art')||t).getBoundingClientRect(); return r.width*r.height; };
+  return hits.reduce((a,b)=>area(b)<area(a)*.6?b:a, top);
+}
 V.addEventListener('click',e=>{
   if(placing){ const t=e.target.closest('.thing'); if(t&&t.dataset.id==='mailbox'&&!posOf(placing)){ endPlacing(); openMail(); return; } placeAt(e); return; }
-  const g=e.target.closest('.thing'); if(!g) return;
+  const g=pickThing(e); if(!g) return;
   const id=g.dataset.id;
   if(id==='mailbox'){ if(isDue('mailbox')) openRepair('mailbox'); else openMail(); return; }
   if(!learned(id)) { if(id==='ido') startLesson(id,'meet'); return; }
@@ -1799,15 +1814,20 @@ function openScene(){
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
   const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city']];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
+  // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
+  const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
-    <button class="big go" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
+    ${back?`<button class="big go" id="backLesson" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${pictureSVG(back)}</span>Finish learning <span lang="ja">${wordOf(back).kana}</span></button>`:''}
+    <button class="big ${back?'alt':'go'}" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
     <div class="note">Look up any word you want to say, and learn that one.</div>
     <div class="prompt">${left.length?'Or tap something to learn its name.':'You have met everything here. Write a word to find more.'}</div>${body}`,false);
   $('writeBtn').onclick=()=>openLookup();
+  if(back) $('backLesson').onclick=()=>startLesson(back,'meet');
   card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
 }
 function startLesson(id,step,practice){
   const w=wordOf(id); currentWord=w;
+  if(!practice&&step==='meet'&&!learned(id)){ S.lessonOpen={id,at:Date.now()}; save(); }
   const lab=n=>practice?`Practice · ${n} of 3`:`New word · ${n} of 3`;
   if(step==='meet'){
     openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
@@ -1864,6 +1884,7 @@ function startLesson(id,step,practice){
 }
 function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
+  if(S.lessonOpen&&S.lessonOpen.id===id){ delete S.lessonOpen; }
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   let line=ARRIVE[id]||'A parcel came from the town!';
@@ -2278,8 +2299,14 @@ function sayablePrices(){
 }
 const shopReady=()=>learned('kudasai')&&COUNTERS.some(learned);
 // build 6 playtest: customers and shopping lists use things she has learned; when one is still new, its meaning is shown once, right there.
-const newThing=it=>learned(it.id)?'':`<div class="note">New word: <b lang="ja">${it.kana}</b> · ${esc(W[it.id].en)}</div>`;
-const pickSell=()=>{ const known=SELL.filter(learned), pool=known.length>=2?known:[...known,...SELL.filter(x=>!learned(x)).slice(0,1)]; return W[pool[Math.floor(Math.random()*pool.length)]]; };
+const newThing=it=>gloss(it.id)?`<div class="note">New word: <b lang="ja">${it.kana}</b> · ${esc(gloss(it.id))}</div>`:'';
+let lastSell=null;
+const pickSell=()=>{ const known=SELL.filter(learned); let pool=known.length>=2?known:[...known,...SELL.filter(x=>!learned(x)).slice(0,1)];
+  if(pool.length>1) pool=pool.filter(x=>x!==lastSell); lastSell=pool[Math.floor(Math.random()*pool.length)]; return W[lastSell]; };
+// things she met in a round but has not learned yet: offered as lessons on the summary
+const learnNewHTML=log=>{ const ids=[...new Set(log.map(r=>r.item))].filter(id=>!learned(id)); return ids.length?`<div class="row" style="justify-content:center;flex-wrap:wrap">${ids.map(id=>`<button class="big alt" data-learnnew="${id}">Learn <span lang="ja">${W[id].kana}</span></button>`).join('')}</div>`:''; };
+const wireLearnNew=()=>card.querySelectorAll('[data-learnnew]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learnnew,'meet'));
+const SCORE_NOTE='<div class="note" style="margin-top:-4px">Perfect means right the first time. Every customer still gets what they wanted.</div>';
 // a round left halfway is kept for a few hours, so closing the sheet by accident never loses served customers
 const RUN_KEEP=6*3600e3;
 const takeRun=k=>{ const r=S.runs&&S.runs[k]; if(r&&Date.now()-r.at<RUN_KEEP) return r; if(S.runs) delete S.runs[k]; return null; };
@@ -2393,11 +2420,11 @@ function shopGame(buying){
     dropRun('shop');
     openSheet(`<div class="ctop"><span class="step">The shop</span>${closeBtn}</div>
       <div class="pic" style="max-height:20vh">${pictureSVG('okane')}</div>
-      <div class="prompt" style="font-size:22px">${perfect} of ${ROUND} customers served perfectly</div>
-      ${logHTML(log)}
+      <div class="prompt" style="font-size:22px">${perfect} of ${ROUND} customers served perfectly</div>${SCORE_NOTE}
+      ${logHTML(log)}${learnNewHTML(log)}
       <div class="note" style="font-size:17px;color:var(--ink)">${earned?`You earned <b>¥${earned.toLocaleString('en-US')}</b>. `:'Learn えん and a number like ひゃく, and customers will pay you. '}Your wallet: <b>¥${wallet().toLocaleString('en-US')}</b></div>
       <button class="big go" id="sAgain">Open again</button>${learned('kudasai')&&wallet()>0?'<button class="big alt" id="sShop">Go shopping</button>':''}`,false);
-    const gs=$('sShop'); if(gs) gs.onclick=()=>shopGame(true);
+    const gs=$('sShop'); if(gs) gs.onclick=()=>shopGame(true); wireLearnNew();
     $('sAgain').onclick=()=>shopGame();
   }
   next();
@@ -2489,12 +2516,12 @@ function buyGame(){
     dropRun('buy');
     openSheet(`<div class="ctop"><span class="step">Go shopping</span>${closeBtn}</div>
       <div class="pic" style="max-height:20vh">${pictureSVG('okane')}</div>
-      <div class="prompt" style="font-size:22px">${perfect} of ${ROUND} trips went perfectly</div>
-      ${logHTML(log)}
+      <div class="prompt" style="font-size:22px">${perfect} of ${ROUND} trips went perfectly</div>${SCORE_NOTE.replace('Every customer still gets what they wanted.','You still bring everything home.')}
+      ${logHTML(log)}${learnNewHTML(log)}
       ${bought.length?`<div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${bought.map(([id,n])=>`<span style="display:grid;justify-items:center;font-weight:700"><span class="pic" style="width:56px">${pictureSVG(id)}</span>× ${n}</span>`).join('')}</div>`:''}
       <div class="note" style="font-size:17px;color:var(--ink)">${spent?`You spent <b>¥${spent.toLocaleString('en-US')}</b>. `:''}Your wallet: <b>¥${wallet().toLocaleString('en-US')}</b></div>
       <button class="big go" id="bAgain2">Shop again</button><button class="big alt" id="bWork2">Work the shop</button>`,false);
-    $('bAgain2').onclick=()=>buyGame(); $('bWork2').onclick=()=>shopGame();
+    $('bAgain2').onclick=()=>buyGame(); $('bWork2').onclick=()=>shopGame(); wireLearnNew();
   }
   next();
 }
@@ -2984,13 +3011,18 @@ function openWanted(){
   const text='Japanese Village wanted list:\n'+list.map(w=>'- '+w.q).join('\n');
   openSheet(`<div class="ctop"><span class="step">Wanted list</span>${closeBtn}</div>
     <div class="prompt">${list.length?'Words the village does not know yet':'The wanted list is empty.'}</div>
-    ${list.length?`<div class="note" style="font-size:17px;color:var(--ink)">${list.map(w=>esc(w.q)).join(' · ')}</div>
+    ${list.length?`<div class="row" style="flex-wrap:wrap;justify-content:center;gap:6px">${list.map((w,i)=>`<span class="choice" style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;font-size:16px">${esc(w.q)}<button class="iconbtn" data-wdel="${i}" aria-label="Take ${esc(w.q)} off the list" style="width:30px;height:30px;border-width:2px"><svg width="12" height="12" viewBox="0 0 24 24" stroke="${L}" stroke-width="3.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>`).join('')}</div>
     <button class="big go" id="shareBtn" style="width:100%">Share my wanted list</button>
-    <div class="note" id="note">Send it to Myriad, and these words can come in a later update.</div>`:'<div class="note">When you write a word the village does not know, it goes here.</div>'}`,false);
+    <div class="note" id="note">Send it to Myriad, and these words can come in a later update.</div>
+    <textarea id="wantedTxt" readonly hidden style="width:100%;min-height:90px;font:inherit;font-size:15px;border:3px solid var(--line);border-radius:12px;padding:8px">${esc(text)}</textarea>`:'<div class="note">When you write a word the village does not know, it goes here.</div>'}`,false);
+  card.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{ ALL.wanted.splice(+b.dataset.wdel,1); save(); openWanted(); });
+  // playtest (T7, T10): sharing did nothing on a computer. Phones get the share sheet; everywhere the list is also shown, ready to copy.
   const sb=$('shareBtn'); if(sb) sb.onclick=async()=>{
-    try{ if(navigator.share){ await navigator.share({title:'Wanted list',text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
-    try{ await navigator.clipboard.writeText(text); setNote('Copied. Paste it into a message.',''); }
-    catch(e){ setNote('Copy this list: '+list.map(w=>w.q).join(', '),''); }
+    const ta=$('wantedTxt'); ta.hidden=false; ta.focus(); ta.select();
+    const touch=matchMedia('(pointer:coarse)').matches;
+    try{ if(touch&&navigator.share){ await navigator.share({title:'Wanted list',text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    try{ await navigator.clipboard.writeText(text); setNote('Copied. Paste it into a message.','good'); }
+    catch(e){ setNote('Copy the list below and paste it into a message.',''); }
   };
 }
 function openMenu(){
@@ -3200,7 +3232,7 @@ stage.addEventListener('touchstart',e=>{ if(e.touches.length===2) pinch={d:tdist
 stage.addEventListener('touchmove',e=>{ if(!pinch||e.touches.length!==2) return; e.preventDefault();
   const mx=(e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left; setZoom(pinch.h*pinch.d/tdist(e.touches),mx); },{passive:false});
 stage.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch=null; });
-load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollHome(); welcome();
+load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollBack(); welcome();
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
