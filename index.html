@@ -1657,7 +1657,9 @@ function arrive(id,note){
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   toast(wordOf(id).kana, (ARRIVE[id]||'A parcel came from the town!') + (note?`<br><small>${note}</small>`:''));
-  if(id==='watashi') setTimeout(()=>{ endPlacing(); openMe(true); },1400);
+  // わたし: let her see herself move in (the arrival line fades at 3.2 s), then open the look creator,
+  // unless she is busy placing herself, in which case it waits for that.
+  if(id==='watashi'){ const me=()=>{ if(placing) return setTimeout(me,600); if(sheet.classList.contains('open')) return; endPlacing(); $('toast').className=''; openMe(true); }; setTimeout(me,3400); }
   if(POND_LIFE.includes(id)&&!learned('ike')) setTimeout(()=>toast('いけ','Your new friend lives in the pond. Tap the pond to learn its name.'),3600);
   speak(wordOf(id).kana);
   if(id==='mailbox') firstLetter();
@@ -1769,7 +1771,7 @@ function startPlacing(id,arrival){
   const w=wordOf(id), bar=$('placebar'); placing=null; clearTimeout(placeT);
   const home=!!PLACE[id];
   if(arrival&&home){
-    bar.innerHTML=`<span><b lang="ja">${w.kana}</b> is in its spot.</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Looks good</button>`;
+    bar.innerHTML=`<span>${id==='watashi'?`That's you, <b lang="ja">${w.kana}</b>!`:`<b lang="ja">${w.kana}</b> is in its spot.`}</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Looks good</button>`;
     placeT=setTimeout(endPlacing,9000);
   } else {
     placing=id; document.body.classList.add('placing');
