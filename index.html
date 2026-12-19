@@ -2051,9 +2051,9 @@ function rhymeGame(){
       <div class="prompt">Which one ends the same way?</div>
       <div class="row">${opts.map(o=>`<button class="choice" data-o="${o.id}" style="padding:6px"><div class="pic" style="width:76px;margin:0 auto">${pictureSVG(o.id)}</div></button>`).join('')}</div>
       <div class="note" id="note"></div>`,false);
-    speak(r.w.kana); let first=true;
+    speak(r.w.kana); enc(r.w.id,'rhyme'); let first=true;
     card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
-      const o=wordOf(b.dataset.o);
+      const o=wordOf(b.dataset.o); enc(o.id,'rhyme');
       b.insertAdjacentHTML('beforeend',`<div lang="ja" style="font-size:20px">${mark(o.kana)}</div>`);
       if(o.id===r.mate.id){ b.classList.add('yes'); speak(r.w.kana+'、'+o.kana); setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${r.w.kana} · ${o.kana}</span>`,'good'); if(first) got++; card.querySelectorAll('[data-o]').forEach(x=>x.onclick=null); i++; setTimeout(step,1700); }
       else { first=false; b.classList.add('no'); b.disabled=true; speak(o.kana); setNote(`${o.kana} ends with ${tail(o.kana,rhymeMode)}. Look for ${tail(r.w.kana,rhymeMode)}.`,''); }

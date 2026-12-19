@@ -42,4 +42,4 @@ Numbers (gloss is the digits): ひゃく 100, いち 1, に 2, さん 3, ご 5, 
 - **Known limit:** conjugated verbs (かいました) can split oddly, because the dictionary has plain forms. Spaces between words fix it.
 
 ## Encounter counting (new in the game, no visible change)
-Each meeting with a learned word is counted per town, along with where it happened: lesson, practice, mend, letter (the wanted word and the sender), shop, shopping, and the beat game's tap step. Words Amelia learned before version 5 start with no encounters. They are "met" right away and become "known" as she meets them again. Nothing is shown to her; only the budget checker reads it. Save field: `S.enc`.
+Each meeting with a learned word is counted per town, along with where it happened: lesson, practice, mend, letter (the wanted word and the sender), shop, shopping, the beat game's tap step, and the rhyme game. Words Amelia learned before version 5 start with no encounters. They are "met" right away and become "known" as she meets them again. Nothing is shown to her; only the budget checker reads it. Save field: `S.enc`.
