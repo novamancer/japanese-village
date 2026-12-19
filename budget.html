@@ -91,7 +91,21 @@ for(const [unit,list] of Object.entries(TAB)) list.forEach((k,i)=>{ const m=i+1,
   const ids=(m===1&&u!==10000?[]:[NUMID[m]]).concat(NUMID[u]); add(k,{kind:'game',ids,kana:k,en:String(m*u)});
   add(k+'えん',{kind:'game',ids:ids.concat('en'),kana:k+'えん',en:'¥'+(m*u).toLocaleString('en-US')}); });
 Object.entries(GRAMMAR).forEach(([k,en])=>add(k,{kind:'grammar',ids:[],kana:k,en}));
-let dictReady=fetch('dict.json').then(r=>r.json()).then(d=>{ d.w.forEach(e=>{ const h=toHira(e[1]); if(!LEX.has(h)) LEX.set(h,{kind:'dict',ids:[],kana:e[1],en:(e[3][0]||'').split('; ')[0]}); }); }).catch(()=>{});
+// Dictionary words: when one kana spelling has several meanings, the most common word wins (きょう = 今日, today).
+// Verbs also get their polite stem (かい from かう), used when ます, ました… follow (かいました = bought).
+const DICTF=new Map(), STEM=new Map(), rank=e=>e[6]||99999;
+const STEMEND={う:'い',く:'き',す:'し',つ:'ち',ぬ:'に',ぶ:'び',む:'み',ぐ:'ぎ',る:'り'};
+const POLITE=new Set(['ます','ました','ません','ませんでした','たい']);
+let dictReady=fetch('dict.json').then(r=>r.json()).then(d=>{ d.w.forEach(e=>{
+    const h=toHira(e[1]), v={kind:'dict',ids:[],kana:e[1],kanji:e[2][0]||'',en:(e[3][0]||'').split('; ')[0],r:rank(e)};
+    const old=DICTF.get(h); if(!old||v.r<old.r) DICTF.set(h,v);
+    if(e[4]==='v'&&/[うくすつぬぶむぐる]$/.test(h)){
+      const stems=[h.slice(0,-1)+STEMEND[h.slice(-1)]].concat(h.endsWith('る')?[h.slice(0,-1)]:[]);
+      stems.forEach(st=>{ if(!st) return; const o=STEM.get(st), sv={kind:'dict',ids:[],kana:st,kanji:e[2][0]||'',en:'stem of: '+v.en,r:v.r};
+        if(!o||sv.r<o.r) STEM.set(st,sv); if(!DICTF.has(st)) DICTF.set(st,Object.assign({},sv,{r:sv.r+5000})); }); }
+  });
+  DICTF.forEach((v,h)=>{ if(!LEX.has(h)) LEX.set(h,v); });
+}).catch(()=>{});
 
 // Whose words
 let ALL=null, S=null;
@@ -136,7 +150,8 @@ function run(){
   const text=$('text').value.trim();
   if(!text){ $('out').innerHTML='<div class="small">Results appear here as you type.</div>'; return; }
   const lines=text.split(/\n+/).filter(Boolean);
-  const toks=[]; lines.forEach((ln,li)=>{ ln.split(/[\s　、。,.!！?？「」]+/).filter(Boolean).forEach(ch=>segment(ch).forEach(t=>toks.push(Object.assign(t,{line:li,st:statusOf(t)})))); });
+  const toks=[]; lines.forEach((ln,li)=>{ ln.split(/[\s　、。,.!！?？「」]+/).filter(Boolean).forEach(ch=>segment(ch).forEach(t=>toks.push(Object.assign(t,{line:li})))); });
+  toks.forEach((t,i)=>{ const nx=toks[i+1]; if(t.v&&t.v.kind==='dict'&&nx&&nx.v&&POLITE.has(toHira(nx.s))){ const st=STEM.get(toHira(t.s)); if(st) t.v=st; } t.st=statusOf(t); });
   const total=toks.length, known=toks.filter(t=>t.st==='known').length, newc=total-known;
   const pct=total?Math.floor(known/total*1000)/10:100;
   const sentences=text.split(/[。！？!?\n]+/).filter(x=>x.trim()).length;
@@ -145,7 +160,7 @@ function run(){
   const rule=mode==='line'?'Short line: at most 1 word she does not know yet':'Story or letter: at least 98% known words';
   const why=mode==='line'?`${newc} word${newc===1?'':'s'} she does not know yet`:`${pct}% known (${known} of ${total})`;
   const label={known:'known',met:'met, not known yet',new:'new to her',unk:'not recognised'};
-  const rows=toks.filter(t=>t.st!=='known').map(t=>`<tr><td class="jp" lang="ja">${esc(t.s)}</td><td>${label[t.st]}</td><td>${t.v?esc(t.v.en):''}</td><td class="small">${!t.v?'Check the spelling, or split it with spaces.':t.v.kind==='game'?'In the game':t.v.kind==='grammar'?'Grammar bit: not taught in the game yet':'Not in the game yet'}</td></tr>`).join('');
+  const rows=toks.filter(t=>t.st!=='known').map(t=>`<tr><td class="jp" lang="ja">${esc(t.s)}</td><td>${label[t.st]}</td><td>${t.v?(t.v.kanji?`<span lang="ja">${esc(t.v.kanji)}</span> · `:'')+esc(t.v.en):''}</td><td class="small">${!t.v?'Check the spelling, or split it with spaces.':t.v.kind==='game'?'In the game':t.v.kind==='grammar'?'Grammar bit: not taught in the game yet':'Not in the game yet'}</td></tr>`).join('');
   $('out').innerHTML=`<div class="verdict ${pass?'pass':'fail'}">${pass?'Within budget':'Over budget'}: ${why}</div>
     <div class="small">${rule}. ${total} words, ${known} known.</div>
     <div class="tokens" lang="ja">${lines.map((_,li)=>toks.filter(t=>t.line===li).map(t=>`<span class="tok ${t.st}" title="${t.v?esc(t.v.en):''}">${esc(t.s)}</span>`).join('')).join('<br>')}</div>

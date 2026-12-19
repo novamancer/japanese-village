@@ -43,3 +43,9 @@ Numbers (gloss is the digits): ひゃく 100, いち 1, に 2, さん 3, ご 5, 
 
 ## Encounter counting (new in the game, no visible change)
 Each meeting with a learned word is counted per town, along with where it happened: lesson, practice, mend, letter (the wanted word and the sender), shop, shopping, the beat game's tap step, and the rhyme game. Words Amelia learned before version 5 start with no encounters. They are "met" right away and become "known" as she meets them again. Nothing is shown to her; only the budget checker reads it. Save field: `S.enc`.
+
+## Follow-up after launch: budget checker glosses (Myriad's M5 nits)
+- A kana spelling with several dictionary meanings now takes the most common word: きょう is 今日 (today), not 京.
+- When ます, ました, ません, ませんでした or たい follows, a verb's polite stem is recognised: かいました is かい (stem of 買う, to buy) + ました, and たべます is たべ (食べる) + ます.
+- The meaning column shows the dictionary word's kanji next to the English, so the sense is clear to authors (for example 今日 · today). It's an authoring page, so it isn't kana-only.
+- budget.html isn't cached for offline play, so this needs no sw.js bump.
