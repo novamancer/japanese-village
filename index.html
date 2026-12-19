@@ -442,6 +442,16 @@ const WORDS = [
   // Build 6 (Amelia, Dec 18): typing わたし brings in her own character, with a small look creator
   {id:'watashi', kana:'わたし', alt:[], kanji:['私'], en:'I, me', home:'land'},
   // Amelia, Dec 18: the mailbox is a prompted spawn, the first one the game suggests (word pending her choice: ポスト)
+  // build 7: colours are words (Lia, Dec 19). いろ opens Recolor; each colour joins Recolor once she learns it.
+  {id:'iro',      kana:'いろ',     alt:[],         kanji:['色'],   en:'color',      home:'color'},
+  {id:'shiro',    kana:'しろ',     alt:[],         kanji:['白'],   en:'white',      home:'color', hex:'#ffffff'},
+  {id:'pinku',    kana:'ピンク',   alt:['ぴんく'], kanji:[],       en:'pink',       home:'color', hex:'#f7a8c0'},
+  {id:'aka',      kana:'あか',     alt:[],         kanji:['赤'],   en:'red',        home:'color', hex:'#e9776a'},
+  {id:'orenji',   kana:'オレンジ', alt:['おれんじ'],kanji:[],      en:'orange (the color)', home:'color', hex:'#f6a96b'},
+  {id:'kiiro',    kana:'きいろ',   alt:[],         kanji:['黄色'], en:'yellow',     home:'color', hex:'#ffd96b'},
+  {id:'midori',   kana:'みどり',   alt:[],         kanji:['緑'],   en:'green',      home:'color', hex:'#a8e0c0'},
+  {id:'mizuiro',  kana:'みずいろ', alt:[],         kanji:['水色'], en:'light blue (water color)', home:'color', hex:'#9fc6ec'},
+  {id:'murasaki', kana:'むらさき', alt:[],         kanji:['紫'],   en:'purple',     home:'color', hex:'#c9b6ec'},
   {id:'mailbox', kana:'ポスト', alt:[], kanji:[], en:'mailbox', home:'land', prompted:true},
 ];
 // every word has a home; the starters live in the village plot
@@ -455,7 +465,8 @@ const COUNTERS=['hitotsu','futatsu','mittsu'];
 const CITY=['panya','ginkou','hoteru','kapuseru','kafe'];
 const BUILDINGS=['ie','naya','eki','mise',...CITY];
 const RESIZABLE=[...BUILDINGS,'ido','ike'];
-const PALETTE=[['cream','#fff3dc'],['white','#ffffff'],['pink','#f7a8c0'],['red','#e9776a'],['orange','#f6a96b'],['yellow','#ffd96b'],['mint','#a8e0c0'],['sky blue','#9fc6ec'],['lavender','#c9b6ec']];
+const PALETTE=[['cream','#fff3dc',null],['white','#ffffff','shiro'],['pink','#f7a8c0','pinku'],['red','#e9776a','aka'],['orange','#f6a96b','orenji'],['yellow','#ffd96b','kiiro'],['mint','#a8e0c0','midori'],['sky blue','#9fc6ec','mizuiro'],['lavender','#c9b6ec','murasaki']];
+const COLOR_IDS=['iro','shiro','pinku','aka','orenji','kiiro','midori','mizuiro','murasaki'];
 const SIZES=[.7,.85,1,1.2,1.4];
 const colorsOf=id=>(typeof S!=='undefined'&&S&&S.colors&&S.colors[id])||{};
 const sizeOf=id=>(typeof S!=='undefined'&&S&&S.size&&S.size[id])||1;
@@ -470,6 +481,8 @@ const ARRIVE = {
   eki:'A little station opened past the farm!', densha:'A train pulled into the station!', basu:'A bus rolled into town!',
   basutei:'A bus stop went up by the station.', kippu:'A ticket! Where will you go?',
   mailbox:'A mailbox went up in the middle of town. There is a letter in it already!',
+  iro:'A painter’s palette appeared! Tap a building to recolor it.',
+  shiro:'A pot of white paint!', pinku:'A pot of pink paint!', aka:'A pot of red paint!', orenji:'A pot of orange paint!', kiiro:'A pot of yellow paint!', midori:'A pot of green paint!', mizuiro:'A pot of light blue paint, the color of water!', murasaki:'A pot of purple paint!',
   naya:'A little red barn went up by the farm!', fuusha:'A windmill went up by the farm! Its sails turn in the breeze.',
   hachinosu:'A beehive went up! The bee buzzed right in.', toosuto:'Warm toast, ready for honey!', koori:'Clink! Ice for an icy drink.', reitouko:'A freezer arrived: a cold home for the penguin!', hoshikusa:'A bale of hay for the horse!', kafe:'A cafe opened on the town street!', nouka:'A farmer came to look after the farm!', hachimitsu:'A jar of honey from the beehive!',
   ido:'The well is yours now.', mizu:'Fresh water fills the bucket.', ie:'A little house went up.',
@@ -518,6 +531,7 @@ const PLACE = {
   mailbox:{x:180,y:476,s:.85},
   watashi:{x:290,y:456,s:.95,wx:22,wd:'16s'},
   // build 6: the town street, left of the market (x -1500 to -800)
+  iro:{x:-1160,y:468,s:.9}, shiro:{x:-1320,y:540,s:.62}, pinku:{x:-1275,y:540,s:.62}, aka:{x:-1230,y:540,s:.62}, orenji:{x:-1185,y:540,s:.62}, kiiro:{x:-1140,y:540,s:.62}, midori:{x:-1095,y:540,s:.62}, mizuiro:{x:-1050,y:540,s:.62}, murasaki:{x:-1005,y:540,s:.62},
   kafe:{x:-1404,y:360,s:1.05}, panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
   // version 5: the market corner, left of the station (x -800 to -600)
   mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
@@ -1326,6 +1340,23 @@ function openMe(first){
 }
 /* ---------- playtest (v5): カフェ and きっさてん used the parcel picture (a gift box). Their own picture: a little cafe
    with a striped awning and a smiling cup of coffee for a sign. Keyed by dictionary entry, since they are written-in words. ---------- */
+ART.iro=()=>G(`
+  <path d="M-36 -12 Q-44 -46 -8 -54 Q30 -60 40 -34 Q44 -20 28 -20 Q16 -20 18 -10 Q20 4 0 4 Q-32 6 -36 -12 Z" fill="#e7c9a0"/>
+  <ellipse cx="24" cy="-34" rx="5.5" ry="4.5" fill="#fdf3e1" stroke-width="2.4"/>
+  <circle cx="-22" cy="-36" r="6" fill="#e9776a" stroke-width="2.2"/><circle cx="-6" cy="-45" r="6" fill="#ffd96b" stroke-width="2.2"/>
+  <circle cx="11" cy="-47" r="5.5" fill="#9fc6ec" stroke-width="2.2"/><circle cx="-26" cy="-19" r="5.5" fill="#a8e0c0" stroke-width="2.2"/>
+  ${face(-2,-22,5)}
+  <path d="M30 -58 L46 -78" stroke-width="4"/><path d="M26 -54 l5 -6 l5 4 l-5 7 z" fill="#c9b6ec" stroke-width="2.2"/>
+  ${crack(8,-12)}${dust(-30,-44)}`);
+const paintPot=hex=>()=>G(`
+  <path d="M-16 -38 Q0 -62 16 -38" fill="none" stroke-width="2.6"/>
+  <path d="M-20 -32 L-17 0 Q0 6 17 0 L20 -32 Z" fill="#e4e9ef"/>
+  <path d="M-19.2 -22 Q0 -16 19.2 -22" fill="none" stroke-width="2"/>
+  <ellipse cx="0" cy="-32" rx="20" ry="6" fill="${hex}"/>
+  <path d="M-11 -28 q-2 9 1 12 q3 3 4 -2 q0 -5 -1 -10" fill="${hex}" stroke-width="2.2"/>
+  ${face(3,-11,5)}
+  ${crack(10,-24)}${dust(-16,-44)}`);
+for(const [,hex,id] of PALETTE) if(id) ART[id]=paintPot(hex);
 ART.kafe=ART.j1038050=ART.j1226440=()=>G(`
   <rect class="wall" x="-38" y="-48" width="76" height="48" rx="3" fill="#fff3dc"/>
   <path d="M-46 -48 L-40 -64 L40 -64 L46 -48 Z" fill="#fff"/>
@@ -1905,7 +1936,7 @@ const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city']];
+  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color']];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
   const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
@@ -1990,6 +2021,7 @@ function arrive(id,note){
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   let line=ARRIVE[id]||'A parcel came from the town!';
+  if(COLOR_IDS.includes(id)&&id!=='iro') line+=learned('iro')?' Now you can recolor with it.':' Learn いろ (color) and you can paint with it.';
   if(POND_LIFE.includes(id)&&!learned('ike')) line=learned('kawa')?'It is waiting in the river until there is a pond.':'It is waiting in a little tub until there is a pond.';
   if(id==='ike'&&POND_LIFE.some(learned)) line+=' Your water friends jumped in!';
   if(S.rumor&&S.rumor.id===id){ line+=' The rumor was true!'; delete S.rumor; save(); }
@@ -2136,7 +2168,7 @@ function newRequest(){
   const froms=SENDERS.filter(learned), asked=new Set(letters().filter(l=>!l.done).map(l=>l.want));
   // playtest (81ced44): random letters asked for wish-web words before their strand (the frog wanting のうか) and for numbers
   // out of their order (よん). Those wait for their own moment; random letters ask for everything else.
-  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,'watashi']);
+  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,...COLOR_IDS,'watashi']);
   const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id)&&!held.has(w.id)&&!w.num);
   if(!froms.length||!wants.length) return false;
   const from=froms[Math.floor(Math.random()*froms.length)], want=wants[Math.floor(Math.random()*wants.length)].id;
@@ -2289,7 +2321,8 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     <div class="word" lang="ja">${w.kana}</div>
     ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
     ${insideHTML(id)}
-    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>${BUILDINGS.includes(id)?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>${BUILDINGS.includes(id)&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    ${BUILDINGS.includes(id)&&!learned('iro')?'<div class="note" style="margin:-4px 0 0">Learn <b lang="ja">いろ</b> (color) to recolor it.</div>':''}
     ${RESIZABLE.includes(id)?sizeRow(id):''}
     ${id==='watashi'?'<button class="big go" id="meBtn" style="background:#f7d6e4">Change my look</button>':''}
     ${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}
@@ -2314,14 +2347,15 @@ function wireSize(id,again){ card.querySelectorAll('[data-size]').forEach(b=>b.o
 // Build 6: recolour a building, walls and roof separately, from the 9 base colours
 function openRecolor(id){
   const w=wordOf(id), c=colorsOf(id);
-  const sw=(part,cur)=>`<div style="display:grid;grid-template-columns:repeat(9,1fr);gap:5px">${PALETTE.map(([n,hex])=>`<button data-part="${part}" data-hex="${hex}" aria-label="${n}" title="${n}" style="aspect-ratio:1;border-radius:50%;border:3px solid ${L};background:${hex};padding:0;${cur===hex?'box-shadow:0 0 0 3px #fff,0 0 0 6px '+L+';':''}"></button>`).join('')}</div>`;
+  const pal=PALETTE.filter(([,,cid])=>!cid||learned(cid)), cols=5;
+  const sw=(part,cur)=>`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:5px">${pal.map(([n,hex,cid])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0"><button data-part="${part}" data-hex="${hex}" data-cid="${cid||''}" aria-label="${cid?wordOf(cid).kana:n}" title="${cid?wordOf(cid).kana:n}" style="width:100%;aspect-ratio:1;border-radius:50%;border:3px solid ${L};background:${hex};padding:0;${cur===hex?'box-shadow:0 0 0 3px #fff,0 0 0 6px '+L+';':''}"></button>${cid?`<small lang="ja" style="font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.5px">${wordOf(cid).kana}</small>`:'<small style="font-size:11px">&nbsp;</small>'}</div>`).join('')}</div>`;
   openSheet(`<div class="ctop"><span class="step">Recolor · <span lang="ja">${w.kana}</span></span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
     <div class="prompt" style="margin:4px 0 2px">Walls</div>${sw('w',c.w)}
     <div class="prompt" style="margin:10px 0 2px">Roof</div>${sw('r',c.r)}
     <button class="link" id="ownColors">Back to its own colors</button>
     <button class="big go" id="colorDone">Done</button>`,false);
-  card.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ if(!S.colors) S.colors={}; const o=S.colors[id]||(S.colors[id]={}); o[b.dataset.part]=b.dataset.hex; save(); render(); openRecolor(id); });
+  card.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ if(b.dataset.cid) enc(b.dataset.cid,'recolor'); if(!S.colors) S.colors={}; const o=S.colors[id]||(S.colors[id]={}); o[b.dataset.part]=b.dataset.hex; save(); render(); openRecolor(id); });
   $('ownColors').onclick=()=>{ if(S.colors) delete S.colors[id]; save(); render(); openRecolor(id); };
   $('colorDone').onclick=()=>openInfo(id,true);
 }
@@ -3481,7 +3515,7 @@ setInterval(guideTick,600);
 // (both doors), the resident cheers, and it counts as an encounter. Stuck? "Tell me" and the resident just says it.
 // Never a test: nothing wears, nothing is lost, and closing the card is fine. Each word is asked about once.
 let pendingAsk=null;
-const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!!ART[id]; };
+const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!COLOR_IDS.includes(id)&&!!ART[id]; };
 function askTick(){
   if(!S||pendingAsk||document.hidden||sheet.classList.contains('open')||placing) return;
   const t=now(), asked=S.asked||(S.asked={});
