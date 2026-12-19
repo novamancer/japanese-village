@@ -264,6 +264,8 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 #placebar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;z-index:19;display:none;width:min(92vw,420px);box-shadow:0 4px 0 var(--line);gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
 #placebar.show{display:flex;animation:up .3s ease-out}
 body:has(#sheet.open) #placebar{display:none!important}
+[lang="ja"],.letter,.sayline,.jp,.ja2{word-break:keep-all;overflow-wrap:break-word}
+button[lang="ja"]{overflow-wrap:normal}
 .ctoast{background:#fff8e6;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700;text-align:center;flex:none;overflow:hidden;max-height:260px;animation:up .3s ease-out;transition:max-height .35s,opacity .3s,padding .35s,margin .35s,border-width .35s}
 .ctoast .jp{font-size:24px;display:block}
 .ctoast.out{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-12px}
@@ -278,8 +280,9 @@ body:has(#sheet.open) #placebar{display:none!important}
 @keyframes gbobs{0%,100%{transform:rotate(-90deg) translateY(-7px)}50%{transform:rotate(-90deg) translateY(2px)}}
 @keyframes gbob{0%,100%{transform:translateY(-7px)}50%{transform:translateY(2px)}}
 @keyframes gbobu{0%,100%{transform:rotate(180deg) translateY(-7px)}50%{transform:rotate(180deg) translateY(2px)}}
-#guide .gb{position:fixed;left:0;top:0;pointer-events:auto;max-width:min(330px,calc(100vw - 16px));background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 38px 8px 14px;font-size:16px;font-weight:700;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 rgba(91,70,54,.15);animation:gfade .35s ease-out}
+#guide .gb{position:fixed;left:0;top:0;pointer-events:none;max-width:min(330px,calc(100vw - 16px));background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 38px 8px 14px;font-size:16px;font-weight:700;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 rgba(91,70,54,.15);animation:gfade .35s ease-out}
 @keyframes gfade{from{opacity:0}}
+#guide .gb button{pointer-events:auto}
 #guide:not(.line) .gb{display:none}
 #guide .gb button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#f3e8d6;font-size:15px;font-weight:800;color:var(--soft);padding:0}
 .guideline{display:flex;gap:8px;align-items:center;background:#fff4c7;border:2.5px solid var(--line);border-radius:14px;padding:7px 12px;font-weight:800;font-size:16px;line-height:1.35;margin:2px 0 4px;text-align:left}
@@ -376,7 +379,7 @@ const WORDS = [
   {id:'mizu',  kana:'みず',         alt:[],       kanji:['水'],   en:'water'},
   {id:'ie',    kana:'いえ',         alt:[],       kanji:['家'],   en:'house'},
   {id:'neko',  kana:'ねこ',         alt:[],       kanji:['猫'],   en:'cat'},
-  {id:'onna',  kana:'おんなのひと', alt:['おんな'], kanji:['女の人','女'], en:'woman'},
+  {id:'onna',  kana:'おんなのひと', alt:['おんな','おんなのかた'], kanji:['女の人','女'], en:'woman'},
   {id:'onnako',kana:'おんなのこ',   alt:[],       kanji:['女の子'], en:'girl'},
   {id:'inu',   kana:'いぬ',         alt:[],       kanji:['犬'],   en:'dog'},
   {id:'hana',  kana:'はな',         alt:[],       kanji:['花'],   en:'flower'},
@@ -458,7 +461,7 @@ const WORDS = [
   {id:'go',      kana:'ご',     alt:[], kanji:['五'],   en:'5',   home:'shop', num:5},
   {id:'juu',     kana:'じゅう', alt:[], kanji:['十'],   en:'10',  home:'shop', num:10},
   {id:'sen',     kana:'せん',   alt:[], kanji:['千'],   en:'1,000', home:'shop', num:1000},
-  {id:'man',     kana:'まん',   alt:[], kanji:['万'],   en:'ten thousand (10,000 is いちまん)', home:'shop', num:10000},   // Amelia, Dec 18: include the ¥10,000 bill
+  {id:'man',     kana:'まん',   alt:[], kanji:['万'],   en:'ten thousand (said with a number: いちまん is 10,000)', home:'shop', num:10000},   // Amelia, Dec 18: include the ¥10,000 bill
   {id:'yon',     kana:'よん',   alt:['し'], kanji:['四'], en:'4', home:'shop', num:4},
   {id:'roku',    kana:'ろく',   alt:[], kanji:['六'],   en:'6',   home:'shop', num:6},
   {id:'nana',    kana:'なな',   alt:['しち'], kanji:['七'], en:'7', home:'shop', num:7},
@@ -638,8 +641,8 @@ const ARRIVE_JA={
   mizu:"バケツに きれいな みずが いっぱい。",
   ie:"ちいさな いえが たちました。",
   neko:"ねこが ひっこして きました！",
-  onna:"おんなの ひとが ひっこして きました！",
-  onnako:"おんなの こが ひっこして きました！",
+  onna:"おんなのひとが ひっこして きました！",
+  onnako:"おんなのこが ひっこして きました！",
   inu:"いぬが ひっこして きました！",
   hana:"いどの そばに はなが さきました。",
   ki:"きが おおきく そだちました。",
@@ -657,8 +660,8 @@ const ARRIVE_JA={
   fune:"ちいさな ふねが しゅっぱつしました。",
   kusa:"くさが はえました。",
   happa:"にわに はっぱが おちました。",
-  yama:"むらの うしろに やまが あらわれました。",
-  ishi:"にわに いしが おちつきました。",
+  yama:"まちの うしろに やまが あらわれました。",
+  ishi:"にわに いしが あります。",
   yuki:"そらから ゆきが ふって きました。",
   tsuki:"つきが のぼりました。",
   hoshi:"ほしが きらきら ひかりはじめました。",
@@ -679,14 +682,14 @@ const ARRIVE_JA={
   ninjin:"のうじょうに にんじんが にょきっと でました！",
   gyuunyuu:"パンやの そばに しぼりたての ぎゅうにゅう！",
   akachan:"あかちゃんが おうちに きました！",
-  candy:"おんなの こに あまい あめ！",
+  candy:"おんなのこに あまい あめ！",
   chouchou:"はなの うえを ちょうちょうが ひらひら！",
   hachi:"はなの うえを はちが ぶんぶん！",
   saru:"さるが ぶらんと やって きました！",
   zou:"ぞうが ひっこして きました！",
   pengin:"ペンギンが うみから よちよち きました！",
-  watashi:"わたしも この むらに ひっこして きました！",
-  kauntaa:"マスターの ほしかった ところに カウンターが できました！",
+  watashi:"わたしも この まちに ひっこして きました！",
+  kauntaa:"マスターが ほしかった カウンターが できました！",
   sandoicchi:"メニューに サンドイッチ！ たまごと ハムです。", tsunasando:"ツナサンド。にくは はいっていません。",
   naporitan:"ケチャップで あかい ナポリタン。", kareeraisu:"カレーライス！ ぶたにくが はいっています。", omuraisu:"ハートの オムライス。ごはんに とりにくが はいっています。",
   ebipirafu:"えびピラフ。にくは はいっていません。", pizatoosuto:"チーズと ベーコンの ピザトースト。", hanbaagu:"ハンバーグ。ぎゅうにくと ぶたにくです。",
@@ -870,10 +873,13 @@ function modLast(kind){
 }
 const clean=s=>s.replace(/[\s？?、。,.!！]/g,'');
 // returns {ok, note}
+// Professor (7.5 playtest): some accepted answers deserve a word about how they sound
+const ALT_NOTE={onna:{'おんな':'おんな on its own sounds blunt. おんなのひと is the kind way to say it.','おんなのかた':'おんなのかた is the polite way to say it.'}};
 function check(w,text){
   const t=clean(text); if(!t) return {ok:false};
   if((w.kanji||[]).includes(t)) return {ok:true};
   const forms=[w.kana,...(w.alt||[])];
+  { const n=(ALT_NOTE[w.id]||{})[toHira(t)]; if(n&&forms.map(toHira).includes(toHira(t))) return {ok:true,note:n}; }
   if(forms.includes(t)) return {ok:true};
   if(forms.map(toHira).includes(toHira(t))){
     const kataWord=isKata(w.kana[0]);
@@ -1883,6 +1889,8 @@ function unstackTags(){
       const r=t.getBoundingClientRect(), hit=placed.find(q=>r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom+2&&r.bottom>q.top-2);
       if(!hit) break; up+=(r.bottom-hit.top+4)/k; lift.setAttribute('transform',`translate(0 ${-up.toFixed(1)})`);
     }
+    // playtest (7.5): a lifted label (さかな over the river) seemed to belong to nothing. A dotted stem leads back down.
+    if(up>2){ const st=document.createElementNS('http://www.w3.org/2000/svg','path'); st.setAttribute('class','tagstem'); st.setAttribute('d',`M0 3 V${(up+1).toFixed(1)}`); st.setAttribute('stroke',L); st.setAttribute('stroke-width','2'); st.setAttribute('stroke-dasharray','2 3'); st.setAttribute('stroke-linecap','round'); st.setAttribute('fill','none'); lift.prepend(st); }
     placed.push(t.getBoundingClientRect());
   });
 }
@@ -1897,7 +1905,8 @@ function putTag(g){
     let top; try{ top=art.getBBox().y; }catch(e){ return; }
     const s=placeOf(id).s||1, n=[...w.kana].length, wd=n*14+20, c=TAGC[w.starter?'starter':(w.home||'land')]||TAGC.land;
     const y=Math.max(top-6, id==='umi'?-90:-400, (30-placeOf(id).y)/s); // never off the top of the sky
-    spot.innerHTML=`<g class="tag" transform="translate(0 ${y}) scale(${(1/s).toFixed(3)})"><g class="taglift"><g class="tagf">
+    const px=placeOf(id).x, half=wd/2+4, dx=Math.round(Math.max(0,VX0+half-px)-Math.max(0,px+half-(VX0+VW))); // keep the label inside the village
+    spot.innerHTML=`<g class="tag" transform="translate(${(dx/s).toFixed(1)} ${y}) scale(${(1/s).toFixed(3)})"><g class="taglift"><g class="tagf">
       <rect x="${-wd/2}" y="-24" width="${wd}" height="21" rx="10.5" fill="${c}" stroke="${L}" stroke-width="2.4"/>
       <path d="M-5 -3 L0 3.5 L5 -3" fill="${c}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><rect x="-4" y="-5.2" width="8" height="3" fill="${c}"/>
       <ellipse cx="${-wd/2+8}" cy="-19" rx="3.2" ry="1.7" fill="#fff" opacity=".85"/>
@@ -1979,7 +1988,8 @@ V.addEventListener('click',e=>{
 const $=id=>document.getElementById(id);
 function hud(){
   const n=Object.keys(S.words).length;
-  document.querySelector('header h1').textContent = (Object.keys(ALL.towns).length>1 || !isDefaultName(S.name)) ? S.name : 'Japanese Village';
+  { const h=document.querySelector('header h1'); h.textContent = (Object.keys(ALL.towns).length>1 || !isDefaultName(S.name)) ? S.name : 'Japanese Village';
+    h.style.visibility=''; if(h.scrollWidth>h.clientWidth+1) h.style.visibility='hidden'; } // playtest (7.5): it squeezed to “Ja…” beside the wallet
   $('count').textContent=n; $('countlbl').textContent=n===1?'word':'words';
   { const wp=$('walletPill'); wp.hidden=!(learned('mise')||wallet()>0); $('wallet').textContent=wallet().toLocaleString('en-US'); }
   const due=Object.keys(S.words).filter(isDue);
@@ -1992,6 +2002,7 @@ function hud(){
   // playtest (7.5): a waiting parcel hid worn things for days. Mending comes first; the parcel is mentioned beside it.
   else if(due.length){st.textContent=(due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`)+(mysteryNow()?' A mystery parcel waits by the mailbox too.':'');st.className='due'}
   else if(mysteryNow()){st.textContent='A mystery parcel is by the mailbox. Can you read its label?';st.className='due'}
+  else if(S.purse==='lost'&&learned('okane')){st.textContent='Someone dropped a coin purse. Tap it, then move it beside the well to give it back.';st.className='due'}
   else {st.textContent='Everything is in good shape.';st.className=''}
   const b=$('learnBtn');
   b.disabled=!learned('ido');
@@ -2287,8 +2298,8 @@ function startLesson(id,step,practice){
     keepIn=inCafe; openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="word" lang="ja">${w.kana}</div>
-      ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
-      ${insideHTML(id)}
+      ${gloss(id)?`<div class="en">${gloss(id)}</div>`:practice?'<div class="note" style="margin:0">You know this one, so its English stays hidden.</div>':''}
+      ${insideHTML(id)}${sameHTML(id)}
       <div class="row">${hearBtn(w)}</div>
       <button class="big go" id="next">Next</button>`,false);
     speak(w.kana);
@@ -2425,9 +2436,15 @@ function sayBubble(who,line){
 /* ============ THE MAILBOX AS THE TUTORIAL'S NEXT STEP (Amelia, Dec 18) ============ */
 // the well teaches how to play; then the first one who could send mail moves in, and the game suggests a mailbox,
 // which arrives with a letter in it already: a request for the sun, because it is awfully chilly
+const ALIVE=()=>new Set([...SENDERS,'koi','sakana','tori','chouchou','hachi','watashi','ki','hana','kusa']);
 const SENDERS=['neko','inu','onna','onnako','nouka','tori','koneko','koinu','akachan','usagi','kitsune','kuma','nezumi','uma','ushi','buta','niwatori','saru','zou','pengin','kaeru','ahiru','kame'];
 const mailboxDue=()=>learned('ido')&&!learned('mailbox')&&SENDERS.some(learned);
 const letters=()=>S.letters||(S.letters=[]);
+// Professor (7.5 playtest): a digit before a counter gets read wrong (4にち is よっか, not よんにち). Small counts are written in kana.
+const TSUU=['','いっつう','につう','さんつう','よんつう','ごつう','ろくつう','ななつう','はっつう','きゅうつう','じゅっつう'];
+const TSU=['','ひとつ','ふたつ','みっつ','よっつ','いつつ','むっつ','ななつ','やっつ','ここのつ','とお'];
+const KA=['','いちにち','ふつか','みっか','よっか','いつか','むいか','なのか','ようか','ここのか','とおか'];
+const nTsuu=n=>TSUU[n]||'たくさん', nTsu=n=>TSU[n]||'たくさん';
 const unreadLetters=()=>letters().filter(l=>!l.read);
 function offerPond(){
   const from=wordOf(POND_LIFE.find(learned));
@@ -2464,7 +2481,7 @@ const WANTS=[
   {from:['nouka'], want:'hachimitsu', needs:['hachinosu']},                 // the farmer sees the hive: honey
   {from:['nouka'], want:'toosuto', needs:['hachimitsu']},                   // then toast to put it on (bread is an early word)
   {from:['pengin'], want:'koori', needs:['yuki','kafe'], moment:'icedDrink'}, // snow first; then, seeing an iced drink at the cafe, ice
-  {from:['pengin'], want:'reitouko', needs:['koori']},                      // then a freezer for his home
+  {from:['pengin'], want:'reitouko', needs:['koori','yuki']},                      // then a freezer for his home
   {from:['uma'], want:'hoshikusa', needs:['kusa']},                         // the horse: hay, dried grass
 ];
 const moments=()=>S.moments||(S.moments={});
@@ -2489,7 +2506,7 @@ const heartRequest=id=>askWish(id);
 // after something new arrives, any wish it makes possible is sent soon after
 function wishesAfter(){
   let got=0; while(got<3&&askWish()) got++;
-  if(got){ if(!sheet.classList.contains('open')) render(); toast('',got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`,got===1?'ポストに てがみが きました！':`ポストに てがみが ${got}つう きました！`); }
+  if(got){ if(!sheet.classList.contains('open')) render(); toast('',got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`,got===1?'ポストに てがみが きました！':`ポストに てがみが ${nTsuu(got)} きました！`); }
 }
 function firstLetter(){
   if(letters().some(l=>l.kind==='sun')) return;
@@ -2530,7 +2547,7 @@ function mailTick(activeMs){
   c.active+=activeMs; while(c.active>=MAIL_ACTIVE_MS){ c.active-=MAIL_ACTIVE_MS; if(newRequest()) got++; }
   c.seen=t; save();
   const mp=got&&maybeMystery();
-  if(got){ if(!sheet.classList.contains('open')) render(); toast('',(got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`)+(mp?' And a mystery parcel!':''),(got===1?'ポストに てがみが きました！':`ポストに てがみが ${got}つう きました！`)+(mp?' なぞの こづつみも！':'')); }
+  if(got){ if(!sheet.classList.contains('open')) render(); toast('',(got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`)+(mp?' And a mystery parcel!':''),(got===1?'ポストに てがみが きました！':`ポストに てがみが ${nTsuu(got)} きました！`)+(mp?' なぞの こづつみも！':'')); }
 }
 
 /* ============ PLACING THINGS (Amelia: she puts new things where she wants them) ============ */
@@ -2575,7 +2592,7 @@ function placeAt(e){
   const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=HIGH_SKY.includes(id)?Math.round(skyStore(q.y+20)):Math.round(Math.min(bottom,Math.max(top,q.y+20)));
   // Lia (Dec 18 10:47 PM): whatever she just placed is drawn in front of everything, and stays in front (not the ground itself: pond, river, sea, mountain)
   if(!S.pos) S.pos={}; S.pos[id]=['ike','kawa','umi','yama'].includes(id)?{x,y}:{x,y,f:(S.frontN=(S.frontN||0)+1)}; save(); endPlacing(); popId=id; render();
-  toast(wordOf(id).kana,'Settled in.','ここに おちつきました。');
+  toast(wordOf(id).kana,ALIVE().has(id)?'Settled in.':'In its new spot.',ALIVE().has(id)?'ここに おちつきました。':'ここに おきました。');
   if(id==='okane'&&S.purse==='lost'&&inTownMiddle(x)) setTimeout(purseReturned,900);
   else setTimeout(()=>lovesNear(id),700);
 }
@@ -2632,6 +2649,17 @@ const INSIDE={
   kaferate:{parts:[['カフェ','cafe','kafe'],['ラテ','latte: coffee with lots of milk']], gist:'A cafe latte.'},
   mirukutii:{parts:[['ミルク','milk (another word for ぎゅうにゅう)','gyuunyuu'],['ティー','tea']], gist:'Tea with milk.'},
 };
+// Newbie and Professor (7.5 playtest): the girl asked for あめ (candy) after he had learned あめ (rain), and it made no sense.
+// Words that sound the same get a note on their cards.
+const SAME={
+  ame:{o:'candy', t:'Same sound as あめ, candy. In Tokyo speech, rain is あ↘め (high, then low) and candy is あめ↗ (low, then high).'},
+  candy:{o:'ame', t:'Same sound as あめ, rain. In Tokyo speech, candy is あめ↗ (low, then high) and rain is あ↘め (high, then low).'},
+  hachi:{o:'hachi8', t:'Same sound as はち, the number 8. The picture tells you which one.'},
+  hachi8:{o:'hachi', t:'Same sound as はち, a bee. The picture tells you which one.'},
+  koi:{t:'こい also means “deep”, as in こい いろ, a deep color.'},
+};
+function sameHTML(id){ const x=SAME[id]; if(!x) return ''; if(x.o&&!wordOf(x.o)) return '';
+  return `<div class="note" style="font-size:15px;color:var(--ink);background:#eef6ff;border:2.5px dashed var(--line);border-radius:14px;padding:7px 10px;margin:2px 0"><b>Same sound:</b> ${x.t}</div>`; }
 function insideHTML(id){
   const w=wordOf(id); let parts=null, gist='';
   if(INSIDE[id]){ parts=INSIDE[id].parts; gist=INSIDE[id].gist; }
@@ -2720,7 +2748,7 @@ function openRepair(id){
     if(r.ok){
       review(id,!miss); closeSheet(); mendId=id; render();
       praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
-      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(indoor(w.id)&&learned('kafe')) setTimeout(()=>w.home==='cafe'?openCafe():openFoodMenu(),700); return;
+      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),ALIVE().has(w.id)?'げんきに なりました！':'なおりました！'); speak(w.kana); if(indoor(w.id)&&learned('kafe')) setTimeout(()=>w.home==='cafe'?openCafe():openFoodMenu(),700); return;
     }
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
@@ -2731,7 +2759,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     <div class="pic">${pictureSVG(id)}</div>
     <div class="word" lang="ja">${w.kana}</div>
     ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
-    ${insideHTML(id)}
+    ${insideHTML(id)}${sameHTML(id)}
     ${w.home==='dish'?`<div class="note" style="margin:0">What's in it</div>${ingsHTML(id)}`:''}${w.home==='food'?inDishesHTML(id):''}
     <div class="row">${hearBtn(w)}${indoor(id)?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}${indoor(id)?'':labelBtn(id)}</div>
     ${id==='okane'&&S.purse==='lost'?'<div class="note" style="margin:-4px 0 0">Someone dropped it. Move it to the middle of town, by the <b lang="ja">いど</b>, to give it back.<span class="ja2" lang="ja" style="display:block">まちの まんなか、いどの そばに とどけて ください。</span></div>':''}
@@ -3132,9 +3160,9 @@ function openFoodMenu(pop){
 const DIET_Q='これは にくが はいっていますか。', DIET_Q_EN='Does this have meat in it?';
 const DIET_YES='はい、はいっています。', DIET_NO='いいえ、はいっていません。';
 // who asks: people and animals that eat, never a tree, and never the pig, cow or birds whose meat is on the menu
-const DIET_FOLK=['onna','onnako','neko','inu','usagi','kuma','pengin','saru','kitsune','kaeru','zou','koneko','koinu','nezumi'];
-function dietWho(){ const k=DIET_FOLK.filter(learned).filter(id=>!isDue(id)); const ppl=k.filter(id=>['onna','onnako'].includes(id));
-  const pool=ppl.length&&Math.random()<.6?ppl:k; return pool.length?pool[Math.floor(Math.random()*pool.length)]:null; }
+// Professor (7.5 playtest): a cat saying にくは たべません is funny, but cats eat meat. People ask (or an unnamed customer).
+const DIET_FOLK=['onna','onnako','nouka'];
+function dietWho(){ const k=DIET_FOLK.filter(learned).filter(id=>!isDue(id)); return k.length?k[Math.floor(Math.random()*k.length)]:null; }
 function newDietQ(prev){
   const ds=dishesKnown().filter(d=>d!==(prev&&prev.dish)); const meatOnes=ds.filter(hasMeat), noMeat=ds.filter(d=>!hasMeat(d));
   // alternate, so both answers come up; after a miss the next dish has no meat, so the visit ends well
@@ -3149,10 +3177,10 @@ function openDiet(fresh){
   const q=S.dietQ, d=q.dish, meat=hasMeat(d), showEn=(S.dietOk||0)<3;
   currentWord=null; kata=false; let answered=false;
   keepIn=true; openSheet(`<div class="ctop"><span class="step">A customer has a question</span>${closeBtn}</div>
-    <div class="wbrow"><span class="wbpic">${dietFace(q.who)}</span><div class="wbtxt"><b lang="ja">${q.who?wordOf(q.who).kana:'おきゃくさん'}</b><span lang="ja" class="sayline" id="dietLine" style="font-weight:700">${DIET_Q}</span>${showEn?`<span class="ja2" style="font-family:inherit" lang="en" id="dietEn">${DIET_Q_EN}</span>`:'<span id="dietEn"></span>'}</div><button class="hear" id="dietHear">Hear</button></div>
+    <div class="wbrow"><span class="wbpic" id="dietPic">${dietFace(q.who)}</span><div class="wbtxt"><b lang="ja" id="dietName">${q.who?wordOf(q.who).kana:'おきゃくさん'}</b><span lang="ja" class="sayline" id="dietLine" style="font-weight:700">${DIET_Q}</span>${showEn?`<span class="ja2" style="font-family:inherit" lang="en" id="dietEn">${DIET_Q_EN}</span>`:'<span id="dietEn"></span>'}</div><button class="hear" id="dietHear">Hear</button></div>
     <div class="row" style="align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;margin:4px 0"><span class="pic" style="width:96px;flex:none">${pictureSVG(d)}</span><div style="text-align:left"><div class="word" lang="ja" style="font-size:26px;margin:0">${wordOf(d).kana}</div><div class="note" style="margin:0">¥${DISHES[d].yen.toLocaleString('en-US')}</div></div></div>
     <div id="dietIngs">${ingsHTML(d,q.missed)}</div>
-    <div class="row" style="gap:6px;flex-wrap:nowrap" id="dietBtns"><button class="choice" lang="ja" data-a="yes" style="flex:1;padding:6px 8px;font-size:16px">${DIET_YES}</button><button class="choice" lang="ja" data-a="no" style="flex:1;padding:6px 8px;font-size:16px">${DIET_NO}</button></div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap" id="dietBtns"><button class="choice" lang="ja" data-a="yes" style="flex:1;padding:6px 8px;font-size:15px">${DIET_YES}</button><button class="choice" lang="ja" data-a="no" style="flex:1;padding:6px 8px;font-size:15px">${DIET_NO}</button></div>
     <button class="link" id="dietWrite">Write it instead</button>
     <div class="fieldwrap" id="dietField" style="display:none"></div>
     <div class="note" id="note">Look at what is in it, then answer.</div>
@@ -3160,10 +3188,11 @@ function openDiet(fresh){
   wireIngs();
   // the write door, one tap away so the answers and the dish stay on screen: はい or いいえ is enough
   $('dietWrite').onclick=()=>{ const f=$('dietField'); f.style.display=''; f.innerHTML=fieldHTML(); $('dietWrite').remove(); if(!phoneKb){ sheet.className='open kb'; buildKeys(); cands(); } wireField(); }; if(!q.seen){ q.seen=1; enc(d,'diet'); save(); }
+  const speaker=owner=>{ $('dietPic').innerHTML=owner?`<svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg>`:dietFace(q.who); $('dietName').textContent=owner?'マスター':(q.who?wordOf(q.who).kana:'おきゃくさん'); };
   const say=(jp,en)=>{ $('dietLine').textContent=jp; $('dietEn').textContent=showEn?en:''; makeSayable($('dietLine')); speak(jp); };
   const serve=(dish,line,en)=>{ const go=$('dietNext');
     go.innerHTML=`<div class="row" style="align-items:center;justify-content:center;gap:8px"><span class="pic" style="width:56px">${pictureSVG(dish)}</span><button class="big go" id="dServe" style="width:auto;padding:0 18px">Serve <span lang="ja">${wordOf(dish).kana}</span></button></div>`;
-    $('dServe').onclick=()=>{ enc(dish,'diet'); DISHES[dish].ing.forEach(i=>learned(i)&&enc(i,'diet')); if(q.who) enc(q.who,'diet');
+    $('dServe').onclick=()=>{ speaker(false); enc(dish,'diet'); DISHES[dish].ing.forEach(i=>learned(i)&&enc(i,'diet')); if(q.who) enc(q.who,'diet');
       S.dietOk=(S.dietOk||0)+1; delete S.dietQ; const y=earn(DISHES[dish].yen); save();
       say('いただきます！ … おいしい！ ありがとう！',"Let's eat! … Delicious! Thank you!");
       setNoteHTML(`<span class="okmark">✓</span>Served.${y}`,'good');
@@ -3184,7 +3213,8 @@ function openDiet(fresh){
       setNote(`${wordOf(m).kana} is meat, so this one is ${DIET_YES}`,'');
       $('dietNext').innerHTML='<button class="big go" id="dMore">Ask about another dish</button>'; $('dMore').onclick=()=>openDiet(true); }
     else { setNote(`Nothing in ${wordOf(d).kana} is meat, so this one is ${DIET_NO}`,'');
-      serve(d,'え？ にくは はいっていませんよ。だいじょうぶです！ これを ください。',"Oh? There's no meat in it. It's fine! I'll have this, please."); }
+      // Professor: the customer shouldn't know the dish better than the server. The owner steps in.
+      serve(d,'あ、にくは はいっていません。だいじょうぶですよ。',"Ah, there's no meat in it. It's fine."); speaker(true); }
   };
   card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b.dataset.a==='yes'));
   onSubmit=text=>{ const t=toHira(clean(text||'')); if(t.startsWith('いいえ')) return answer(false); if(t.startsWith('はい')) return answer(true); setNote('Write はい (yes) or いいえ (no).','warm'); wobble(); };
@@ -4563,15 +4593,16 @@ function welcomeBack(away){
   const who=()=>{ const x=pool.find(y=>!used.has(y)); if(x) used.add(x); return x; };
   const k=id=>`<b lang="ja">${wordOf(id).kana}</b>`;
   const un=unreadLetters().length;
-  if(un){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:un===1?`There's a letter for you in the ${k('mailbox')}!`:`There are ${un} letters for you in the ${k('mailbox')}!`,j:un===1?'ポストに てがみが きて いるよ！':`ポストに てがみが ${un}つう きて いるよ！`,b:'Read it',go:()=>{ scrollToThing('mailbox'); openMail(); }}); }
+  if(un){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:un===1?`There's a letter for you in the ${k('mailbox')}!`:`There are ${un} letters for you in the ${k('mailbox')}!`,j:un===1?'ポストに てがみが きて いるよ！':`ポストに てがみが ${nTsuu(un)} きて いるよ！`,b:'Read it',go:()=>{ scrollToThing('mailbox'); openMail(); }}); }
   const worn=Object.keys(S.words).filter(id=>isDue(id)&&V.querySelector(`.thing[data-id="${id}"]`));
   if(worn.length){
     const self=worn.find(id=>living.includes(id));
-    if(self){ used.add(self); rows.push({s:self,worn:true,t:worn.length>1?`I'm feeling a little faded, and ${worn.length-1} more ${worn.length===2?'thing is':'things are'} too. Will you say my name?`:`I'm feeling a little faded. Will you say my name?`,j:worn.length>1?`ちょっと うすく なっちゃった。ほかにも ${worn.length-1}つ うすく なって いるよ。なまえを よんで くれる？`:'ちょっと うすく なっちゃった。なまえを よんで くれる？',b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
-    else { const s=who(), x=worn[0]; if(s) rows.push({s,worn:isDue(s),t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,j:worn.length===1?`${wordOf(x).kana}が ちょっと つかれて いるみたい。`:`${wordOf(x).kana}と ほかに ${worn.length-1}つが つかれて いるみたい。`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
+    if(self){ used.add(self); rows.push({s:self,worn:true,t:worn.length>1?`I'm feeling a little faded, and ${worn.length-1} more ${worn.length===2?'thing is':'things are'} too. Will you say my name?`:`I'm feeling a little faded. Will you say my name?`,j:worn.length>1?`ちょっと うすく なっちゃった。ほかにも ${nTsu(worn.length-1)} うすく なって いるよ。なまえを よんで くれる？`:'ちょっと うすく なっちゃった。なまえを よんで くれる？',b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
+    else { const s=who(), x=worn[0]; if(s) rows.push({s,worn:isDue(s),t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,j:worn.length===1?`${wordOf(x).kana}が ちょっと つかれて いるみたい。`:`${wordOf(x).kana}と ほかに ${nTsu(worn.length-1)}が つかれて いるみたい。`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
   }
   // Lia (P2): the next day, someone asks about what she brought last time (in the day before she left)
-  const last=Object.keys(S.words).filter(id=>{ const r=S.words[id]; return askable(id)&&!isDue(id)&&r.learnedAt>now()-away-DAY&&r.learnedAt<=now()-away+60000; }).slice(-3);
+  const asked=S.recalled||(S.recalled={}); // playtest (7.5): the same question came back every visit until answered; each word is asked once
+  const last=Object.keys(S.words).filter(id=>{ const r=S.words[id]; return askable(id)&&!isDue(id)&&!asked[id]&&r.learnedAt>now()-away-DAY&&r.learnedAt<=now()-away+60000; }).slice(-3);
   if(last.length&&rows.length<3){ const s=who(); if(s) rows.push({s,worn:isDue(s),recall:last,t:last.length===1?`Do you remember what you brought last time? What's this called?`:`Do you remember what you brought last time? What are these called?`,j:'このまえ もって きた もの、おぼえてる？ なんて いう？',b:'Name them',go:()=>openAsk(s,last)}); }
   if(mysteryNow()&&rows.length<3){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:`A parcel came for you! Can you read its label?`,j:'こづつみが きたよ！ ラベル、よめる？',rumor:{id:S.mystery.id,kana:true,clues:[]},b:'Open it',go:()=>{ scrollToThing('mailbox'); openMystery(); }}); }
   const lo=S.lessonOpen;
@@ -4583,12 +4614,13 @@ function welcomeBack(away){
   }
   const n=Object.keys(S.words).length;
   if(rows.length<3&&learned('mise')&&wallet()>0&&wallet()!==S.wbWallet){ S.wbWallet=wallet(); save(); const s=who(); if(s) rows.push({s,t:`You've saved ¥${wallet().toLocaleString('en-US')}. Nice!`,j:`${wallet().toLocaleString('en-US')}えん たまったね。すごい！`}); }
-  if(rows.length<3&&!worn.length){ const s=who(); if(s) rows.push({s,t:n>=5?`Everyone here is doing well. ${n} words live in our town now!`:`Everyone here is doing well.`,j:n>=5?`みんな げんきだよ。まちには もう ${n}この ことばが すんで いるよ！`:'みんな げんきだよ。'}); }
+  if(rows.length<3&&!worn.length){ const s=who(); if(s) rows.push({s,t:n>=5?`Everyone here is doing well. ${n} words live in our town now!`:`Everyone here is doing well.`,j:n>=5?`みんな げんきだよ。まちには もう たくさんの ことばが すんで いるよ！`:'みんな げんきだよ。'}); }
   if(!rows.length) return false;
+  rows.forEach(r=>(r.recall||[]).forEach(id=>asked[id]=1)); save();
   const days=Math.floor(away/DAY);
   openSheet(`<div class="ctop"><span class="step">${esc(S.name)}</span>${closeBtn}</div>
     <div class="word" lang="ja" style="font-size:38px">おかえり！</div>
-    <div class="en">${days>=2?`It's been ${days} days. We missed you!`:'Welcome back!'}</div>${days>=2?`<div class="note" lang="ja" style="margin:0">${days}にちぶりだね。さみしかったよ！</div>`:''}
+    <div class="en">${days>=2?`It's been ${days} days. We missed you!`:'Welcome back!'}</div>${days>=2?`<div class="note" lang="ja" style="margin:0">${KA[days]?KA[days]+'ぶりだね':'ひさしぶりだね'}。さみしかったよ！</div>`:''}
     ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.j?`<span class="ja2 sayline" lang="ja">${r.j}</span>`:''}${r.rumor?rumorHTML(r.rumor):''}${r.recall?`<div class="rumor">${r.recall.map(x=>`<span class="rpic">${pictureSVG(x)}</span>`).join('')}</div>`:''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
     <button class="big go" id="wbOk">Let's go</button>`,false);
   fitPics(card);

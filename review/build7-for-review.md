@@ -223,3 +223,35 @@ Amelia: zoomed all the way out, the top of the view is empty sky; the sun is as 
 - Status line: worn things come first, and a waiting mystery parcel is mentioned beside them ("2 things are wearing down. Tap one to mend it. A mystery parcel waits by the mailbox too.").
 - Hint ladder (Amelia's ruling, report bug 6): on the second miss the note no longer names the next kana; it says "Listen again, then try the glowing key." and only the key lights. With a phone keyboard, where no key can light, the written tip stays as the second aid.
 - Sheet: C28.
+
+### Round 12 (Dec 19): the rest of the five-tester report (Lia: "thoroughly review the testers reports and make any bug edits we need to")
+
+Wording (mostly the Professor). Japanese lines for Myriad to check are marked ▸.
+- Spacing: おんなのひと and おんなのこ are written as one word everywhere (they were split as おんなの ひと, おんなの こ in arrival lines).
+- むら → まち in the two lines that still said village as むら (the mountain and わたし arrivals), to match まち everywhere else.
+- ▸ Things that aren't alive no longer "get well" when mended: 「なおりました！」 (living things keep 「げんきに なりました！」).
+- ▸ Moving a thing that isn't alive: 'In its new spot.' / 「ここに おきました。」 (living things keep "Settled in." / 「ここに おちつきました。」).
+- ▸ Stone arrival: 「にわに いしが あります。」 (was いしが おちつきました).
+- ▸ Café counter: 「マスターが ほしかった カウンターが できました！」 (was マスターの ほしかった ところに…).
+- ▸ Counters in kana, never a digit before a counter (the Professor: 4にち reads wrong): letters ひとつ…とお and いっつう…じゅっつう; days away いちにち…とおか, so 「よっかぶりだね。」; more than ten says たくさん (「たくさんの ことば」).
+- まん's English now says "said with a number: いちまん is 10,000", so it isn't read as 10,000 on its own.
+- Same sound: あめ (rain) and あめ (candy) cards each note the other, with the Tokyo pitch (あ↘め rain, あめ↗ candy). はち (bee) and はち (8) note each other ("the picture tells you which one"). こい notes "deep", as in こい いろ. The note only shows once the other word exists.
+- Typing: おんな is accepted for おんなのひと with a kind note ("おんな on its own sounds blunt. おんなのひと is the kind way to say it."); おんなのかた is accepted as the polite form.
+
+Diet strand
+- ▸ Only people ask about meat (おんなのひと, おんなのこ, のうか; otherwise an unnamed おきゃくさん). Animals asking "is there meat in it?" read as a joke.
+- ▸ A wrong はい on a meat-free dish: the owner steps in, 「あ、にくは はいっていません。だいじょうぶですよ。」 ("Ah, there's no meat in it. It's fine."). Before, the customer corrected her, which made the customer know the dish better than the server.
+- The はい / いいえ buttons now break after 、 and keep each phrase whole.
+
+Screens
+- Practice on a known word says "You know this one, so its English stays hidden." (testers thought the English was missing).
+- Japanese text wraps between words, not mid-word (letters, lines, notes).
+- The guide bubble no longer catches taps meant for things under it (only its ✕ does).
+- Labels pushed up to avoid each other get a dotted stem down to their thing, and labels near the village edge stay inside it.
+- A long town name plus the wallet squeezed the title to "Ja…"; when it can't fit, the title hides.
+- Status line reminds her about a dropped coin purse: "Someone dropped a coin purse. Tap it, then move it beside the well to give it back."
+- Welcome back's "Do you remember…?" row doesn't ask the same word twice.
+- Wish web: the penguin's freezer wish needs ゆき as well as こおり (Newbie learned こおり first and got the freezer wish out of order).
+
+- Sheets: C29 (wording), C30 (screens). Checks: preflight 25 of 25, 0 errors.
+- Not bugs, written up as proposals for Lia, Amelia and Myriad (see the proposals doc): ordering as the customer, things to spend the wallet on, letters that feel random, pacing toward "known", tab names as interface words, holding wish words out of Look around. The ending has its own proposal.
