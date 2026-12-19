@@ -317,6 +317,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
 .ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
 #sheet.hold #kbd{pointer-events:none;opacity:.6}
+.coat-dark ellipse[fill="#3b2b22"]{stroke:#fff8ea;stroke-width:1.4px}
 .room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
 .room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 #toast .ja2,.wbtxt .ja2,.ja2{display:block;word-break:keep-all;overflow-wrap:anywhere;font-size:15px;font-weight:600;color:var(--soft);margin-top:3px;line-height:1.4}
@@ -507,6 +508,7 @@ const WORDS = [
   {id:'kiiro',    kana:'きいろ',   alt:[],         kanji:['黄色'], en:'yellow',     home:'color', hex:'#ffd96b'},
   {id:'midori',   kana:'みどり',   alt:[],         kanji:['緑'],   en:'green',      home:'color', hex:'#a8e0c0'},
   {id:'mizuiro',  kana:'みずいろ', alt:[],         kanji:['水色'], en:'light blue (water color)', home:'color', hex:'#9fc6ec'},
+  {id:'ao',       kana:'あお',     alt:[],         kanji:['青'],   en:'blue',       home:'color', hex:'#4f7fc9'},
   {id:'murasaki', kana:'むらさき', alt:[],         kanji:['紫'],   en:'purple',     home:'color', hex:'#c9b6ec'},
   {id:'kuro',     kana:'くろ',     alt:[],         kanji:['黒'],   en:'black',      home:'color', hex:'#5f5b59'},
   {id:'haiiro',   kana:'はいいろ', alt:[],         kanji:['灰色'], en:'gray',       home:'color', hex:'#b9b8bd'},
@@ -524,8 +526,8 @@ const COUNTERS=['hitotsu','futatsu','mittsu'];
 const CITY=['panya','ginkou','hoteru','kapuseru','kafe'];
 const BUILDINGS=['ie','naya','eki','mise',...CITY];
 const RESIZABLE=[...BUILDINGS,'ido','ike'];
-const PALETTE=[['cream','#fff3dc',null],['white','#ffffff','shiro'],['black','#5f5b59','kuro'],['gray','#b9b8bd','haiiro'],['brown','#b07a4f','chairo'],['pink','#f7a8c0','pinku'],['red','#e9776a','aka'],['orange','#f6a96b','orenji'],['yellow','#ffd96b','kiiro'],['mint','#a8e0c0','midori'],['sky blue','#9fc6ec','mizuiro'],['lavender','#c9b6ec','murasaki']];
-const COLOR_IDS=['iro','shiro','kuro','haiiro','chairo','pinku','aka','orenji','kiiro','midori','mizuiro','murasaki'];
+const PALETTE=[['cream','#fff3dc',null],['white','#ffffff','shiro'],['black','#5f5b59','kuro'],['gray','#b9b8bd','haiiro'],['brown','#b07a4f','chairo'],['pink','#f7a8c0','pinku'],['red','#e9776a','aka'],['orange','#f6a96b','orenji'],['yellow','#ffd96b','kiiro'],['mint','#a8e0c0','midori'],['sky blue','#9fc6ec','mizuiro'],['blue','#4f7fc9','ao'],['lavender','#c9b6ec','murasaki']];
+const COLOR_IDS=['iro','shiro','kuro','haiiro','chairo','pinku','aka','orenji','kiiro','midori','mizuiro','ao','murasaki'];
 const SIZES=[.7,.85,1,1.2,1.4];
 // [main, darker markings, lighter markings]
 const COAT={neko:['#f6c48e','#d99a5e'],inu:['#f1dcc0','#b98a5e'],koneko:['#cfd3da'],koinu:['#f6e6cf','#9c6b45'],usagi:['#fffffe'],kitsune:['#f6a15d'],
@@ -538,7 +540,8 @@ const colorsOf=id=>(typeof S!=='undefined'&&S&&S.colors&&S.colors[id])||{};
 const sizeOf=id=>(typeof S!=='undefined'&&S&&S.size&&S.size[id])||1;
 // the wall and roof shapes in a building's drawing carry class="wall" / class="roof"; a chosen colour paints over them
 const paintStyle=id=>{ const c=colorsOf(id); return (c.w?`--wall:${c.w};`:'')+(c.r?`--roof:${c.r};`:'')+(c.c?`--coat:${c.c};--coat2:${shade(c.c,-.28)};--coat3:${shade(c.c,.4)};`:''); };
-const paintCls=id=>{ const c=colorsOf(id); return (c.w?' pw':'')+(c.r?' pr':'')+(c.c&&COAT[id]?' c-'+id:''); };
+const darkHex=h=>{ const n=parseInt(h.slice(1),16); return (.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255<.45; };
+const paintCls=id=>{ const c=colorsOf(id); return (c.w?' pw':'')+(c.r?' pr':'')+(c.c&&COAT[id]?' c-'+id+(darkHex(c.c)?' coat-dark':''):''); };
 // words found with "Write a word" are kept in ALL.extra (shared by every town) and arrive as parcels
 const wordOf=id=>W[id]||(typeof ALL!=='undefined'&&ALL.extra&&ALL.extra[id])||null;
 const isExtra=id=>!W[id];
@@ -548,7 +551,7 @@ const ARRIVE = {
   basutei:'A bus stop went up by the station.', kippu:'A ticket! Where will you go?',
   mailbox:'A mailbox went up in the middle of town. There is a letter in it already!',
   iro:'A painter’s palette appeared! Tap a building to recolor it.',
-  shiro:'A pot of white paint!', pinku:'A pot of pink paint!', aka:'A pot of red paint!', orenji:'A pot of orange paint!', kiiro:'A pot of yellow paint!', midori:'A pot of green paint!', mizuiro:'A pot of light blue paint, the color of water!', murasaki:'A pot of purple paint!', kuro:'A pot of black paint!', haiiro:'A pot of gray paint!', chairo:'A pot of brown paint!',
+  shiro:'A pot of white paint!', pinku:'A pot of pink paint!', aka:'A pot of red paint!', orenji:'A pot of orange paint!', kiiro:'A pot of yellow paint!', midori:'A pot of green paint!', mizuiro:'A pot of light blue paint, the color of water!', murasaki:'A pot of purple paint!', ao:'A pot of blue paint, deeper than みずいろ!', kuro:'A pot of black paint!', haiiro:'A pot of gray paint!', chairo:'A pot of brown paint!',
   naya:'A little red barn went up by the farm!', fuusha:'A windmill went up by the farm! Its sails turn in the breeze.',
   hachinosu:'A beehive went up! The bee buzzed right in.', toosuto:'Warm toast, ready for honey!', koori:'Clink! Ice for an icy drink.', reitouko:'A freezer arrived: a cold home for the penguin!', hoshikusa:'A bale of hay for the horse!', kafe:'A cafe opened on the town street!', nouka:'A farmer came to look after the farm!', hachimitsu:'A jar of honey from the beehive!',
   ido:'The well is yours now.', mizu:'Fresh water fills the bucket.', ie:'A little house went up.',
@@ -604,6 +607,7 @@ const ARRIVE_JA={
   midori:"みどりの ペンキ！",
   mizuiro:"みずいろの ペンキ！ みずの いろです。",
   murasaki:"むらさきの ペンキ！",
+  ao:"あおい ペンキ！ みずいろより こい いろです。",
   kuro:"くろい ペンキ！",
   haiiro:"はいいろの ペンキ！",
   chairo:"ちゃいろの ペンキ！",
@@ -731,7 +735,7 @@ const PLACE = {
   mailbox:{x:180,y:476,s:.85},
   watashi:{x:290,y:456,s:.95,wx:22,wd:'16s'},
   // build 6: the town street, left of the market (x -1500 to -800)
-  iro:{x:-1160,y:468,s:.9}, shiro:{x:-1320,y:540,s:.6}, kuro:{x:-1280,y:540,s:.6}, haiiro:{x:-1240,y:540,s:.6}, chairo:{x:-1200,y:540,s:.6}, pinku:{x:-1160,y:540,s:.6}, aka:{x:-1120,y:540,s:.6}, orenji:{x:-1080,y:540,s:.6}, kiiro:{x:-1040,y:540,s:.6}, midori:{x:-1000,y:540,s:.6}, mizuiro:{x:-960,y:540,s:.6}, murasaki:{x:-920,y:540,s:.6},
+  iro:{x:-1160,y:468,s:.9}, shiro:{x:-1320,y:540,s:.6}, kuro:{x:-1280,y:540,s:.6}, haiiro:{x:-1240,y:540,s:.6}, chairo:{x:-1200,y:540,s:.6}, pinku:{x:-1160,y:540,s:.6}, aka:{x:-1120,y:540,s:.6}, orenji:{x:-1080,y:540,s:.6}, kiiro:{x:-1040,y:540,s:.6}, midori:{x:-1000,y:540,s:.6}, mizuiro:{x:-960,y:540,s:.6}, murasaki:{x:-920,y:540,s:.6}, ao:{x:-880,y:540,s:.6},
   kafe:{x:-1404,y:360,s:1.05}, panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
   // version 5: the market corner, left of the station (x -800 to -600)
   mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
@@ -2544,6 +2548,7 @@ const INSIDE={
   nouka:{parts:[['のう','farming'],['か','house, family']], gist:'A farming family: a farmer.'},
   hoshikusa:{parts:[['ほし','dried'],['くさ','grass','kusa']], gist:'Dried grass.'},
   koneko:{parts:[['こ','child, little'],['ねこ','cat','neko']], gist:'A little cat.'},
+  mizuiro:{parts:[['みず','water','mizu'],['いろ','color','iro']], gist:'The color of water: light blue. あお is a deeper blue.'},
   butaniku:{parts:[['ぶた','pig','buta'],['にく','meat','niku']], gist:'Pig meat: pork. Menus also say とん〜 (とんかつ) and ポーク.'},
   toriniku:{parts:[['とり','bird','tori'],['にく','meat','niku']], gist:'Bird meat: chicken. Menus also say チキン, and からあげ is usually chicken.'},
   gyuuniku:{parts:[['ぎゅう','cow (in food words, as in ぎゅうにゅう)'],['にく','meat','niku']], gist:'Cow meat: beef. Menus also say ぎゅう〜 (ぎゅうどん) and ビーフ.'},
@@ -2659,7 +2664,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
-    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='dish'||w.home==='food'?`<button class="big alt" id="backMenu">Back to the ${ui('menu','menyuu')}</button>`:''}
+    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='dish'||w.home==='food'?`<button class="big alt" id="backMenu">${learned('menyuu')?'← <span lang="ja">メニュー</span>':'Back to the menu'}</button>`:''}
     ${posOf(id)&&!(id==='okane'&&S.purse==='lost')?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   if(!quiet) speak(w.kana);
   { const mv=$('moveBtn'); if(mv) mv.onclick=()=>{closeSheet();startPlacing(id,false)}; const bc=$('backCafe'); if(bc) bc.onclick=()=>openCafe(); const bm=$('backMenu'); if(bm) bm.onclick=()=>openFoodMenu(); }
@@ -2680,7 +2685,7 @@ function wireSize(id,again){ card.querySelectorAll('[data-size]').forEach(b=>b.o
 // Build 6: recolour a building, walls and roof separately, from the 9 base colours
 function openRecolor(id){
   const w=wordOf(id), c=colorsOf(id);
-  const pal=PALETTE.filter(([,,cid])=>!cid||learned(cid)), cols=6;
+  const pal=PALETTE.filter(([,,cid])=>!cid||learned(cid)), cols=7;
   const sw=(part,cur)=>`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:5px">${pal.map(([n,hex,cid])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0"><button data-part="${part}" data-hex="${hex}" data-cid="${cid||''}" aria-label="${cid?wordOf(cid).kana:n}" title="${cid?wordOf(cid).kana:n}" style="width:100%;aspect-ratio:1;border-radius:50%;border:3px solid ${L};background:${hex};padding:0;${cur===hex?'box-shadow:0 0 0 3px #fff,0 0 0 6px '+L+';':''}"></button>${cid?`<small lang="ja" style="font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.5px">${wordOf(cid).kana}</small>`:'<small style="font-size:11px">&nbsp;</small>'}</div>`).join('')}</div>`;
   openSheet(`<div class="ctop"><span class="step">Recolor · <span lang="ja">${w.kana}</span></span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
@@ -2840,38 +2845,38 @@ ART.niku=()=>G(`
   <path d="M30 -18 a6 6 0 1 1 -6 10 a6 6 0 1 1 -8 -8 L10 -20 Z" fill="#fff8ea"/>
   <path d="M-20 -30 Q-26 -50 -4 -52 Q22 -52 22 -28 Q22 -8 2 -8 Q-18 -8 -20 -30 Z" fill="#b5603f"/>
   <path d="M-14 -40 q6 -6 14 -6" fill="none" stroke="#d88a62" stroke-width="3"/>
-  ${face(1,-30,6)}${crack(10,-44)}${dust(-24,-56)}`);
+  ${crack(10,-44)}${dust(-24,-56)}`);
 ART.hamu=()=>G(`<ellipse cx="0" cy="-4" rx="24" ry="5" fill="#e7dcc6" stroke="none"/>
   <circle cx="0" cy="-28" r="25" fill="#fbd3dc"/><circle cx="0" cy="-28" r="19" fill="#f7a8c0" stroke-width="2"/>
   <path d="M-10 -40 q-4 4 -5 9" fill="none" stroke="#fde3ea" stroke-width="3"/>
-  ${face(0,-27,6)}${crack(10,-40)}${dust(22,-56)}`);
+  ${crack(10,-40)}${dust(22,-56)}`);
 ART.beekon=()=>G(`
   <path d="M-34 -24 q9 -12 18 0 q9 12 18 0 q9 -12 18 0 q9 12 16 0 v14 q-7 12 -16 0 q-9 -12 -18 0 q-9 12 -18 0 q-9 -12 -18 0 z" fill="#e57a6e"/>
   <path d="M-34 -17 q9 -12 18 0 q9 12 18 0 q9 -12 18 0 q9 12 16 0" fill="none" stroke="#fff2ec" stroke-width="4"/>
-  ${face(-6,-18,5.5)}${dust(24,-42)}`);
+  ${dust(24,-42)}`);
 ART.soosseeji=()=>G(`
   <g transform="rotate(-18 -4 -18)"><rect x="-30" y="-27" width="48" height="17" rx="8.5" fill="#d9705a"/><path d="M-18 -26 l-4 6 M-8 -26 l-4 6 M2 -26 l-4 6 M12 -26 l-4 6" stroke="#b9503c" stroke-width="2"/></g>
   <g transform="rotate(14 6 -12)"><rect x="-16" y="-20" width="48" height="17" rx="8.5" fill="#e07f66"/><path d="M-4 -19 l-4 6 M6 -19 l-4 6 M16 -19 l-4 6 M26 -19 l-4 6" stroke="#b9503c" stroke-width="2"/></g>
-  ${face(8,-9,5)}${dust(26,-40)}`);
+  ${dust(26,-40)}`);
 ART.butaniku=()=>G(`<ellipse cx="-2" cy="-4" rx="28" ry="5" fill="#e7dcc6" stroke="none"/>
   <path d="M-28 -14 Q-30 -30 -10 -30 L18 -28 Q26 -26 24 -14 Q22 -6 0 -7 Q-26 -6 -28 -14 Z" fill="#f6b2a8"/>
   <path d="M-28 -22 Q-30 -36 -10 -36 L18 -34 Q24 -32 22 -26" fill="none" stroke-width="3"/><path d="M-27 -21 Q-28 -33 -10 -33 L18 -31" fill="none" stroke="#fff2ec" stroke-width="3.4"/>
   <path d="M-22 -12 Q-24 -24 -8 -24 L16 -22" fill="none" stroke="#fff2ec" stroke-width="3"/>
   ${PICK(14,-30,'buta')}
-  ${face(-4,-16,5.5)}${dust(-26,-44)}`);
+  ${dust(-26,-44)}`);
 ART.toriniku=()=>G(`
   <path d="M10 -26 L26 -42" stroke-width="10"/><path d="M10 -26 L26 -42" stroke="#fff8ea" stroke-width="5"/>
   <circle cx="28" cy="-47" r="5" fill="#fff8ea"/><circle cx="31" cy="-41" r="5" fill="#fff8ea"/>
   <path d="M-26 -14 Q-30 -40 -6 -42 Q10 -42 14 -26 Q16 -8 -6 -6 Q-22 -6 -26 -14 Z" fill="#e8a860"/>
   <path d="M-18 -30 q4 -6 12 -6" fill="none" stroke="#f6cf8e" stroke-width="3"/>
   ${PICK(-26,-38,'tori')}
-  ${face(-7,-22,5.5)}${dust(24,-60)}`);
+  ${dust(24,-60)}`);
 ART.gyuuniku=()=>G(`<ellipse cx="-2" cy="-4" rx="28" ry="5" fill="#e7dcc6" stroke="none"/>
   <path d="M-30 -18 Q-32 -38 -8 -38 Q16 -40 26 -28 Q32 -16 18 -10 Q-4 -2 -22 -8 Q-30 -10 -30 -18 Z" fill="#fff2ec"/>
   <path d="M-25 -18 Q-26 -33 -8 -33 Q12 -35 21 -26 Q26 -17 15 -13 Q-4 -7 -18 -11 Q-25 -13 -25 -18 Z" fill="#c0504a" stroke-width="2"/>
   <path d="M-16 -26 q6 2 10 -2 M2 -20 q6 2 12 -3 M-10 -16 q4 1 7 -1" fill="none" stroke="#f3b8b0" stroke-width="2"/>
   ${PICK(12,-32,'ushi')}
-  ${face(-4,-21,5.5)}${dust(-26,-48)}`);
+  ${dust(-26,-48)}`);
 ART.gohan=()=>G(`
   <path d="M-26 -30 Q-22 -50 0 -50 Q22 -50 26 -30 Z" fill="#fff"/>
   <path d="M-16 -42 q2 -2 4 0 M-2 -46 q2 -2 4 0 M10 -40 q2 -2 4 0" fill="none" stroke="#e3d8c8" stroke-width="1.8"/>
@@ -3082,7 +3087,7 @@ function openCafe(pop){
     <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
     ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
     ${dietReady()?`<button class="big go" id="cDiet" style="background:#f7d6e4">A customer has a question</button>`:''}
-    ${dishesKnown().length?`<button class="big alt" id="cMenu">The ${ui('menu','menyuu')} · ${dishesKnown().length} of ${Object.keys(DISHES).length}</button>`:''}
+    ${dishesKnown().length?`<button class="big alt" id="cMenu">${learned('menyuu')?'<span lang="ja">メニュー</span>':'The menu'} · ${dishesKnown().length} of ${Object.keys(DISHES).length}</button>`:''}
     <button class="big alt" id="cKana">${learned('kauntaa')?'The kana counter':'Kana refresher'}</button>`,false);
   fitPics(card);
   if(need) $('cNeed').onclick=()=>startLesson(need,'meet');
@@ -3125,7 +3130,7 @@ function openKPick(){
   const r=new Set(kPick().rows);
   const chip=k=>`<button class="ktab ${r.has(k)?'on':''}" data-row="${k}" lang="ja" style="flex:0 0 auto;min-width:56px">${kshow(krowLabel(k))}${r.has(k)?' ✓':''}</button>`;
   const presets=[['all','All of '+(KS.kata?'カタカナ':'ひらがな')],['plain','Plain'],['marks','Dots and circles'],['combo','Combinations']];
-  openSheet(`<div class="ctop"><span class="step">Choose what to practise</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">Choose what to practice</span>${closeBtn}</div>
     <div class="ktabs"><button class="ktab ${KS.kata?'':'on'}" data-kata="0" lang="ja">ひらがな</button><button class="ktab ${KS.kata?'on':''}" data-kata="1" lang="ja">カタカナ</button></div>
     <div class="note">Tap whole sets, or any rows you like. Each row is one sound family, like か き く け こ.</div>
     <div class="ktabs">${presets.map(([k,t])=>`<button class="ktab" data-pre="${k}" style="flex:1 1 40%">${t}</button>`).join('')}</div>
@@ -3150,7 +3155,7 @@ function openKana(){
     <div class="ktabs"><button class="ktab ${KS.kata?'':'on'}" data-kata="0" lang="ja">ひらがな</button><button class="ktab ${KS.kata?'on':''}" data-kata="1" lang="ja">カタカナ</button></div>
     <div class="note" style="margin:-4px 0 0">${KSETS.find(x=>x[0]===KS.set)[2]}</div>
     <div style="border:3px solid var(--line);border-radius:16px;padding:8px 10px;background:#fffaf0">
-      <div class="step">Practising</div><div style="font-weight:800;font-size:17px;margin:2px 0 6px">${kSummary()}</div>
+      <div class="step">Practicing</div><div style="font-weight:800;font-size:17px;margin:2px 0 6px">${kSummary()}</div>
       <div class="row" style="margin:0"><button class="big alt" id="kPickBtn" style="flex:1">Change</button><button class="big go" id="kGo" style="flex:1.4">Open the counter</button></div></div>
     ${sel}
     <div class="kgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div>
@@ -3866,7 +3871,7 @@ function letterText(l){
   const w=wordOf(l.want), f=wordOf(l.from);
   // Lia: anyone may write about a ticket, but they have lost theirs; they don't just want one
   const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
-    :l.want==='kippu'?['たいへん！',`<b>${w.kana}</b>を なくしました！`]
+    :l.want==='kippu'?['たいへん！',`<b>${w.kana}</b>が ありません！`]
     :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいな。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
@@ -3978,7 +3983,7 @@ function openMenu(){
   const ids=Object.keys(ALL.towns).sort((a,b)=>(ALL.towns[a].created||0)-(ALL.towns[b].created||0));
   const row=id=>{const t=ALL.towns[id],n=Object.keys(t.words).length,cur=id===ALL.current;
     return `<div class="field"><button class="big ${cur?'go':'alt'}" style="flex:1;text-align:left" data-town="${id}">${esc(t.name)} · ${n} ${n===1?'word':'words'}${cur?' (here now)':''}</button><button class="iconbtn" data-ren="${id}" aria-label="Rename ${esc(t.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L5 15 L15.5 4.5 a2.1 2.1 0 0 1 3 3 L8 18 Z"/><path d="M13.5 6.5 l3 3"/></svg></button>${cur?'':`<button class="iconbtn" data-del="${id}" aria-label="Delete ${esc(t.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>`}</div>`};
-  openSheet(`<div class="ctop"><span class="step">Menu</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')}</span>${closeBtn}</div>
     <button class="big alt" id="howBtn">How to play</button>
     <button class="big" id="kanaBtn" lang="en">Kana refresher <span lang="ja">あ ア が ぱ きゃ</span></button>
     <div class="step" style="margin-top:6px">Your towns</div>
@@ -4057,7 +4062,7 @@ function openMenu(){
 }
 // build 6 (playtest): a real confirmation screen for anything that cannot be undone. "Keep" is the big friendly button.
 function confirmIt(title,body,keepTxt,goTxt,onGo){
-  openSheet(`<div class="ctop"><span class="step">Menu</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')}</span>${closeBtn}</div>
     <div class="ccenter"><div class="cq" style="font-size:22px;font-weight:800">${esc(title)}</div>
     <div class="note" style="margin:10px 0 16px">${esc(body)}</div></div>
     <button class="big go" id="cfKeep">${esc(keepTxt)}</button>
@@ -4070,7 +4075,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'こんにちは':'Hello!','たいへん':'Oh no!','きっぷをなくしました':'I lost my ticket!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_PHRASES={'こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
 const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','なくしました':'lost (it)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
 function helpTranslate(text){
@@ -4137,7 +4142,7 @@ const INTRO=[
   {pic:()=>`<div style="width:100%;height:100%;filter:grayscale(.85) sepia(.25) brightness(.95)">${pictureSVG('hana',true)}</div>`, t:'Things wear down',
    b:'Over the days, things fade and crack. That is the village asking you to remember. Tap a worn thing and type or say its name to mend it. You can always ask for a hint, and nothing is ever lost.'},
   {pic:()=>`<div lang="ja" style="font-size:54px;font-weight:800">あ ア</div>`, t:'A little each day',
-   b:'Come back for a few minutes a day: mend what is worn, and learn something new. The menu (☰) has a kana refresher whenever you want to practise letters.'},
+   b:'Come back for a few minutes a day: mend what is worn, and learn something new. The menu (☰) has a kana refresher whenever you want to practice letters.'},
 ];
 // build 6 playtest: How to play never mentioned letters, the shop, money or the cafe. These pages follow the first four
 // when How to play is opened from the menu. (The first-time opening is unchanged while question 10 is with Amelia.)
@@ -4151,7 +4156,7 @@ const INTRO_MORE=[
   {pic:()=>pictureSVG('kafe'), t:'The cafe',
    b:'Learn <span lang="ja">カフェ</span> and the cafe opens on the town street (it is also under Kana refresher in the menu). Serve orders by typing them in kana, tap out the beats of words with ♪, and find words that end the same way.'},
   {pic:()=>pictureSVG('ie'), t:'Your village, your way',
-   b:'Tap anything to see its word card. You can move it, recolour it or change its size. Use + and − to see more of your village. In the menu you can name your towns or start a new one. Learn <span lang="ja">わたし</span> to move in yourself.'},
+   b:'Tap anything to see its word card. You can move it, recolor it or change its size. Use + and − to see more of your village. In the menu you can name your towns or start a new one. Learn <span lang="ja">わたし</span> to move in yourself.'},
 ];
 function openIntro(i=0,fromMenu=false){
   const pages=fromMenu?[...INTRO,...INTRO_MORE]:INTRO, c=pages[i], last=i===pages.length-1;
@@ -4261,7 +4266,7 @@ function nextTip(){
   if(!ALL.guide) return null; // players from before the guided opening already know the rest
   if(!tipSeen('wear')){ const d=Object.keys(S.words).find(id=>isDue(id)&&V.querySelector(`.thing[data-id="${id}"] .art`));
     if(d) return {k:'wear',target:()=>V.querySelector(`.thing[data-id="${d}"] .art`),line:'This is wearing down. Tap it and say or type its name to mend it.',before:()=>scrollToThing(d)}; }
-  if(!tipSeen('kana')&&Object.keys(S.words).length>=6) return {k:'kana',target:$('menuBtn'),line:'Want to practise kana letters? Try <b>Kana refresher</b> in the menu.'};
+  if(!tipSeen('kana')&&Object.keys(S.words).length>=6) return {k:'kana',target:$('menuBtn'),line:'Want to practice kana letters? Try <b>Kana refresher</b> in the menu.'};
   return null;
 }
 function guideTick(){

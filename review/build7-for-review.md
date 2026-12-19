@@ -136,3 +136,16 @@ Sheets: **C18** (residents go to what they love; clip **build7-sheetC18-loves-cl
 7. One line for every pair, 「〜、だいすき！」, so it's predictable and reusable. Or should some get their own lines (the bee: 「はちのす！ おうちだ！」)?
 8. Are any of the added pairs wrong for the village? For example, is a cat trotting to a kitten fine?
 - **Who is asking 「これ、なに？」 (Lia: it wasn't clear who was asking, so she spent time searching).** When a resident asks, the view now pans gently to them. They get a pink arrow bouncing above the bubble (Lia's ask) and a soft glow at their feet. If she scrolls away, a small pill at the edge of the village shows the asker's face and 「これ、なに？」 with an arrow pointing the way; tapping it scrolls back to them. Sheet **C20**.
+
+## Round 6: build 7.1 polish (Myriad's build 7 review, Dec 19)
+
+Myriad's answers, and what changed. Sheets **C13v2** (meat without faces) and **C21** (the rest of the polish).
+
+- **あお (new colour word).** A deeper blue (#4f7fc9) sits in Recolor right beside みずいろ, so the two can be compared. It's in Learn a new word's Colors section and gets a paint pot by the town street. Arrival line: "A pot of blue paint, deeper than みずいろ!" / 「あおい ペンキ！ みずいろより こい いろです。」. The みずいろ card's inside-word note now reads みず + いろ, "The color of water: light blue. あお is a deeper blue." The swatch grid is now 7 across, so 13 swatches sit in two rows.
+- **くろ stays soft charcoal.** On a black or dark coat, the eyes get a thin pale ring so they don't disappear. Only the eyes change, not the fur.
+- **メニュー label.** Once メニュー is learned: the game menu's title reads メニュー, the café button reads 「メニュー · N of 10」, and Back reads 「← メニュー」. Before that it stays in English.
+- **Q3, the ticket letter** now reads 「たいへん！ きっぷが ありません！」: no new verb, and no を. Help! glosses it as "My ticket is gone!"
+- **Q6: no faces on meat.** にく, ハム, ベーコン, ソーセージ, ぶたにく, とりにく and ぎゅうにく are drawn as plain cuts. The small animal flags on pork, chicken and beef stay, since those link the cut to the farm animal (Amelia's ruling). Everything she eats keeps its face.
+- **US spellings in player-facing text:** "Choose what to practice", "Practicing", "whenever you want to practice letters", "move it, recolor it or change its size", "Want to practice kana letters?". Code comments weren't touched.
+- **No change needed:** Q1 (「ハムは にくです」), Q2 (exposure grammar), Q4 (the English already fades after 3 right answers), Q5 (カレーライス with ぶたにく), Q7 (one 〜、だいすき！ line), Q8 (pairs), ARRIVE_JA, the coin purse lines, and the café ask order.
+- **Noted for a later word list:** さいふ.
