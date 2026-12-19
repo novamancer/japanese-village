@@ -309,6 +309,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .ing.new{border-style:dashed;background:#fff}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
 .ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
 .ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
+#sheet.hold #kbd{pointer-events:none;opacity:.6}
 .room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
 .room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 #toast .ja2,.wbtxt .ja2,.ja2{display:block;word-break:keep-all;overflow-wrap:anywhere;font-size:15px;font-weight:600;color:var(--soft);margin-top:3px;line-height:1.4}
@@ -2243,7 +2244,11 @@ function startLesson(id,step,practice){
     autoW=w; hintTarget=w.kana;
     onSubmit=(text)=>{
       const r=check(w,text);
-      if(r.ok){ if(practice){ onSubmit=null; enc(id,'practice'); setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
+      if(r.ok){ if(practice){ onSubmit=null; enc(id,'practice'); setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; }
+        // Lia: the green ✓ stays about a second longer before the word arrives, so she can take in what she wrote.
+        // Input stays locked for the whole hold (no second submit, no typing over it).
+        const wasAuto=autoDone; onSubmit=null; autoW=null; autoDone=true; setNoteHTML('<span class="okmark">✓</span>correct','good'); { const t=$('typed'); if(t) t.classList.add('good'); const f=card.querySelector('.field'); if(f) f.style.pointerEvents='none'; sheet.classList.add('hold'); }
+        setTimeout(()=>{ sheet.classList.remove('hold'); arrive(id,r.note); },wasAuto?1000:1750); return; }
       tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
     };
     guideLesson(id,'type',practice);
@@ -2488,6 +2493,38 @@ function placeAt(e){
   if(!S.pos) S.pos={}; S.pos[id]=['ike','kawa','umi','yama'].includes(id)?{x,y}:{x,y,f:(S.frontN=(S.frontN||0)+1)}; save(); endPlacing(); popId=id; render();
   toast(wordOf(id).kana,'Settled in.','ここに おちつきました。');
   if(id==='okane'&&S.purse==='lost'&&inTownMiddle(x)) setTimeout(purseReturned,900);
+  else setTimeout(()=>lovesNear(id),700);
+}
+/* ---------- Lia (Dec 18 11:23 PM): put something a resident loves near them, and they go over to it and say so ----------
+   From the five-hearts bible and the wish web. Each line is 〜、だいすき！ The resident moves to stand beside it (the bee hovers over it). */
+const LOVES={
+  uma:['hoshikusa'], hachi:['hana','hachinosu'], usagi:['ninjin'], kuma:['hachimitsu'], ushi:['kusa'],
+  neko:['koneko'], inu:['koinu'], pengin:['koori'], akachan:['gyuunyuu'], onnako:['candy'],
+};
+const LOVE_NEAR=300;
+function lovesNear(placed){
+  if(!S||placing) return false;
+  const pairs=[];
+  for(const who in LOVES) for(const f of LOVES[who]) if((placed===who||placed===f)&&learned(who)&&learned(f)&&!isDue(who)) pairs.push([who,f]);
+  let best=null;
+  for(const [who,f] of pairs){ const a=placeOf(who), h=placeOf(f); if(!a||!h) continue; const d=Math.hypot(a.x-h.x,a.y-h.y); if(d<=LOVE_NEAR&&(!best||d<best.d)) best={who,f,d,a,h}; }
+  if(!best) return false;
+  const {who,f,a,h}=best, fly=who==='hachi', side=a.x<=h.x?-1:1;
+  const tx=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,h.x+side*(fly?14:Math.max(28,24*(h.s||1)+16*(a.s||1)))))), ty=Math.round(fly?h.y-34*(h.s||1)-10:Math.min(548,Math.max(150,h.y-3)));
+  const line=`${wordOf(f).kana}、だいすき！`;
+  walkTo(who,tx,ty,()=>{ enc(f,'resident'); sayBubble(who,line); });
+  return true;
+}
+function walkTo(id,tx,ty,done){
+  const g=V.querySelector(`.thing[data-id="${id}"]`), p=placeOf(id); if(!g||!p){ done&&done(); return; }
+  const x0=p.x, y0=p.y, dist=Math.hypot(tx-x0,ty-y0);
+  if(dist<14){ done&&done(); return; }
+  const T=Math.min(2200,Math.max(800,dist*7)), t0=performance.now(), hops=Math.max(3,Math.round(dist/40));
+  const step=now=>{ const k=Math.min(1,(now-t0)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, hop=Math.abs(Math.sin(k*Math.PI*hops))*5*(p.s||1);
+    g.setAttribute('transform',`translate(${(x0+(tx-x0)*e).toFixed(1)} ${(y0+(ty-y0)*e-hop).toFixed(1)}) scale(${p.s})`);
+    if(k<1) return requestAnimationFrame(step);
+    if(!S.pos) S.pos={}; const prev=S.pos[id]; S.pos[id]=Object.assign({x:tx,y:ty},prev&&prev.f?{f:prev.f}:{}); save(); render(); setTimeout(()=>done&&done(),80); };
+  requestAnimationFrame(step);
 }
 
 /* ============ WORDS INSIDE WORDS ============ */

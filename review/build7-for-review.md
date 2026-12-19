@@ -118,3 +118,17 @@ Sheets: **C12** (dish art), **C13** (food art), **C14** (the menu), **C15** (cus
 4. Should the English under 「これは にくが はいっていますか。」 fade after three right answers, or stay?
 5. カレーライス is listed with ぶたにく (Kanto); Kansai curry is usually ぎゅうにく. Keep pork?
 6. Should meat art have faces like every other food? It's consistent, but a smiling steak may feel odd. Your call.
+
+## Round 5 (Dec 18, ~11:30 PM): two more of Lia's playtest notes
+
+Sheets: **C18** (residents go to what they love; clip **build7-sheetC18-loves-clip.webm**) and **C19** (the ✓ holds longer).
+
+- **The ✓ holds longer.** After she writes a new word correctly, the green ✓ correct now stays about 1.75 s before the word arrives (it was 0.75 s, and with Enter or OK it closed at once). Typing and the keyboard are locked during the hold.
+- **Residents go to what they love (Lia).** Set down something a resident loves within reach (about a fifth of the village's width), or set the resident down near it, and the resident trots over to stand beside it, then says 「〜、だいすき！」. The bee flies over and hovers above. It counts as an encounter with the loved word. Pairs come from the five-hearts bible and the wish web:
+  - うま → ほしくさ (Lia's example); はち → はな or はちのす (Lia's example; the nearer one)
+  - うさぎ → にんじん; くま → はちみつ; うし → くさ; ねこ → こねこ; いぬ → こいぬ; ペンギン → こおり; あかちゃん → ぎゅうにゅう; おんなのこ → あめ (candy)
+  - Left out on purpose: anything that would walk into the sky or the water (the penguin and snow, the frog and rain, the duck and water, the cat and fish).
+
+### Questions for Myriad
+7. One line for every pair, 「〜、だいすき！」, so it's predictable and reusable. Or should some get their own lines (the bee: 「はちのす！ おうちだ！」)?
+8. Are any of the added pairs wrong for the village? For example, is a cat trotting to a kitten fine?
