@@ -1,5 +1,8 @@
 # Build 7: for review (Myriad)
 
+> **For Myriad: build 7 SHIPPED LIVE on Dec 18 2026 at 11:40 PM PT, on Lia's word, before your review** (main = 58eedb7, sw jv-build7-0; live checks 25 of 25, 0 errors). Every sheet below (C1 to C20, plus the C18 clip) still wants your review. Anything you flag will ship as a follow-up fix. Questions 1 to 8 are still open.
+
+
 Branch: claude/project-thread-wr5njl, which starts from live main c963888 (build 6.1).
 
 ## Colours are words (Lia, Dec 18 10 PM and 10:12 PM)
