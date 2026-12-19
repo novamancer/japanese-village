@@ -314,6 +314,8 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .ing{display:flex;flex-direction:column;align-items:center;gap:0;background:var(--cream);border:2px solid var(--line);border-radius:10px;padding:2px 5px 3px;min-width:50px;font-size:13px;font-weight:800;line-height:1.2}
 .ing .ipic{width:34px;height:34px;display:grid;place-items:center}.ing .ipic svg{width:34px;height:34px}
 .ing.new{border-style:dashed;background:#fff}
+.ltabs{display:flex;flex:none;gap:6px;overflow-x:auto;overflow-y:hidden;position:sticky;top:-16px;z-index:2;background:var(--card);padding:8px 2px;margin:0 -2px;scrollbar-width:none}.ltabs::-webkit-scrollbar{display:none}
+.ltab{flex:none;border:2.5px solid var(--line);border-radius:999px;background:#fff;padding:6px 12px;font:inherit;font-weight:800;font-size:14px;color:var(--ink)}.ltab.on{background:var(--butter);box-shadow:0 3px 0 var(--line)}.lcount{margin-left:6px;font-size:12px;font-weight:700;color:var(--soft)}
 .mpic.new{border:2.5px dashed var(--line);border-radius:14px;background:#fffaf0;width:66px;height:66px}.mnew{background:#fffdf7}.men{font-weight:800;font-size:15px}.msec{font-weight:800;font-size:13px;color:var(--soft);margin:8px 2px -2px;text-align:left}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
 .ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
 .ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
@@ -2220,7 +2222,12 @@ function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
   const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color'],['In the cafe',w=>w.home==='cafe'&&learned('kafe')],['On the menu',w=>w.home==='dish'&&learned('menyuu')],['Food',w=>w.home==='food'&&learned('menyuu')]];
-  const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
+  // Lia (Dec 19): the list got long, so each category is a tab along the top instead of one long scroll. The last tab used is remembered.
+  const shown=groups.map(([t,f])=>[t,left.filter(f)]).filter(([,g])=>g.length);
+  let tab=Math.max(0,shown.findIndex(([t])=>t===ALL.sceneTab));
+  const grid=i=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${shown[i][1].map(tile).join('')}</div>`;
+  const body=!shown.length?'':shown.length===1?`<div class="step" style="margin-top:4px">${shown[0][0]}</div>${grid(0)}`
+    :`<div class="ltabs" role="tablist">${shown.map(([t,g],i)=>`<button class="ltab${i===tab?' on':''}" role="tab" aria-selected="${i===tab}" data-tab="${i}">${t}<span class="lcount">${g.length}</span></button>`).join('')}</div><div id="lpane">${grid(tab)}</div>`;
   // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
   const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
   const rum=S.rumor&&!learned(S.rumor.id)&&wordOf(S.rumor.id)&&S.rumor.id!==back?S.rumor.id:null;
@@ -2233,7 +2240,12 @@ function openScene(){
   $('writeBtn').onclick=()=>openLookup();
   if(back) $('backLesson').onclick=()=>startLesson(back,'meet');
   if(rum) $('rumorBtn').onclick=()=>startLesson(rum,'meet');
-  card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
+  const wireTiles=()=>card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
+  wireTiles();
+  card.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ tab=+b.dataset.tab; ALL.sceneTab=shown[tab][0]; save();
+    card.querySelectorAll('[data-tab]').forEach(x=>{ const on=+x.dataset.tab===tab; x.classList.toggle('on',on); x.setAttribute('aria-selected',on); });
+    $('lpane').innerHTML=grid(tab); wireTiles(); b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); });
+  { const on=card.querySelector('.ltab.on'); if(on) setTimeout(()=>on.scrollIntoView({inline:'center',block:'nearest'}),50); }
 }
 function startLesson(id,step,practice){
   const w=wordOf(id); currentWord=w;

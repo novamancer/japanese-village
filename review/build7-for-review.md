@@ -193,3 +193,13 @@ Amelia's design: "once the owner has the things he needs... he stops asking for 
 9. Are the arrival lines all right? They use untaught いちご, たかい and あたたかい as exposure (your Q2 rule).
 10. Ingredients: should parfait list more than milk? The game has no words yet for cream, fruit or cornflakes.
 11. Section titles stay in English for now ("Drinks and sweets", "Food"). Should they become interface words later (のみもの, たべもの)?
+
+### Round 9 (Dec 19): Look around gets tabs (Lia)
+
+Lia: "The words you can learn list is getting really long ... let's put tabs at the top for the categories we already have."
+
+- Look around now opens on a strip of tabs, one per existing category (Around the village, In the water, On the land, In the sky, Getting around, At the shop, In town, Colors, and the café ones once they open), each with a count of words still to learn. Only the chosen tab's pictures show.
+- The strip stays pinned at the top while a long tab scrolls, and slides sideways when there are more tabs than fit.
+- The game remembers the last tab used, so reopening Look around returns to it. A category with nothing left to learn drops out of the strip; if only one category remains, it shows as before, with no tabs.
+- Write a word and every picture work as before (a picture opens its lesson).
+- Sheet: C26. Question 12 for Myriad: the tab names are English. Should they become interface words later (e.g. Colors → いろ once いろ is known), like メニュー?
