@@ -29,8 +29,14 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .pill b{font-size:20px}
 header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);font-weight:700}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
-#stage{flex:1;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#stagewrap{flex:1;position:relative;min-height:0}
+#stage{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #stage::-webkit-scrollbar{display:none}
+.pw .wall{fill:var(--wall)}.pr .roof{fill:var(--roof)}
+#zoom{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#zoom button{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--line);opacity:.94}
+#zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#zoom button[disabled]{opacity:.35;box-shadow:none}
 #village{position:absolute;left:0;top:0;height:100%;display:block}
 footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #status{text-align:center;font-size:15px;color:var(--soft);min-height:22px}
@@ -56,6 +62,7 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .thing.mend .pop{animation:mend .8s ease both;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes mend{0%{transform:scale(1)}30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}100%{transform:scale(1)}}
 .unnamed .art{filter:grayscale(1) opacity(.6)}
+.unnamed.amb-ike .art{filter:grayscale(.55) opacity(.8)}
 .qbub{animation:qb 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes qb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .drop{animation:drop 1.3s linear infinite}
@@ -248,7 +255,10 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <h1>Japanese Village</h1>
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
-  <div id="stage"><svg id="village" viewBox="-800 0 1520 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+  <div id="stagewrap">
+    <div id="stage"><svg id="village" viewBox="-1360 0 2080 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+    <div id="zoom"><button id="zoomIn" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6M10 7v6"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6"/></svg></button></div>
+  </div>
   <footer>
     <div id="status"></div>
     <button class="big" id="learnBtn">Learn a new word</button>
@@ -279,6 +289,7 @@ const WORDS = [
   {id:'ame',   kana:'あめ',         alt:[],       kanji:['雨'],   en:'rain'},
   {id:'pan',   kana:'パン',         alt:[],       kanji:[],       en:'bread'},
   // Batch 1 (Myriad's list, Dec 17): the pond and the yard, in teaching order
+  {id:'ike',   kana:'いけ',   alt:[], kanji:['池'],   en:'pond',     home:'water'},   // build 6: the pond is a word now
   {id:'koi',   kana:'こい',   alt:[], kanji:['鯉'],   en:'koi',      home:'water'},
   {id:'sakana',kana:'さかな', alt:[], kanji:['魚'],   en:'fish',     home:'water'},
   {id:'kaeru', kana:'かえる', alt:[], kanji:['蛙'],   en:'frog',     home:'water'},
@@ -348,6 +359,13 @@ const WORDS = [
   {id:'nana',    kana:'なな',   alt:['しち'], kanji:['七'], en:'7', home:'shop', num:7},
   {id:'hachi8',  kana:'はち',   alt:[], kanji:['八'],   en:'8',   home:'shop', num:8},   // same kana as the bee: the picture tells them apart
   {id:'kyuu',    kana:'きゅう', alt:['く'], kanji:['九'], en:'9', home:'shop', num:9},
+  // Build 6 (Amelia, Dec 18): a town street left of the market. Buildings can be moved, recoloured (walls, roof) and resized.
+  {id:'panya',   kana:'パンや', alt:['ぱんや'], kanji:['パン屋'], en:'bakery', home:'city'},
+  {id:'ginkou',  kana:'ぎんこう', alt:[], kanji:['銀行'], en:'bank', home:'city'},
+  {id:'hoteru',  kana:'ホテル', alt:['ほてる'], kanji:[], en:'hotel', home:'city'},
+  {id:'kapuseru',kana:'カプセルホテル', alt:['かぷせるほてる'], kanji:[], en:'capsule hotel', home:'city'},
+  // Build 6 (Amelia, Dec 18): typing わたし brings in her own character, with a small look creator
+  {id:'watashi', kana:'わたし', alt:[], kanji:['私'], en:'I, me', home:'land'},
   // Amelia, Dec 18: the mailbox is a prompted spawn, the first one the game suggests (word pending her choice: ポスト)
   {id:'mailbox', kana:'ポスト', alt:[], kanji:[], en:'mailbox', home:'land', prompted:true},
 ];
@@ -358,6 +376,17 @@ const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
 // numbers come into the picker two at a time, in this order, so they are not learned as one block (report R6)
 const NUM_ORDER=['hyaku','ichi','ni','san','go','juu','sen','man','yon','roku','nana','hachi8','kyuu'];
 const COUNTERS=['hitotsu','futatsu','mittsu'];
+// Build 6: buildings can be recoloured (walls and roof separately) from 9 base colours, and things can be resized.
+const CITY=['panya','ginkou','hoteru','kapuseru'];
+const BUILDINGS=['ie','naya','eki','mise',...CITY];
+const RESIZABLE=[...BUILDINGS,'ido','ike'];
+const PALETTE=[['cream','#fff3dc'],['white','#ffffff'],['pink','#f7a8c0'],['red','#e9776a'],['orange','#f6a96b'],['yellow','#ffd96b'],['mint','#a8e0c0'],['sky blue','#9fc6ec'],['lavender','#c9b6ec']];
+const SIZES=[.7,.85,1,1.2,1.4];
+const colorsOf=id=>(typeof S!=='undefined'&&S&&S.colors&&S.colors[id])||{};
+const sizeOf=id=>(typeof S!=='undefined'&&S&&S.size&&S.size[id])||1;
+// the wall and roof shapes in a building's drawing carry class="wall" / class="roof"; a chosen colour paints over them
+const paintStyle=id=>{ const c=colorsOf(id); return (c.w?`--wall:${c.w};`:'')+(c.r?`--roof:${c.r};`:''); };
+const paintCls=id=>{ const c=colorsOf(id); return (c.w?' pw':'')+(c.r?' pr':''); };
 // words found with "Write a word" are kept in ALL.extra (shared by every town) and arrive as parcels
 const wordOf=id=>W[id]||(typeof ALL!=='undefined'&&ALL.extra&&ALL.extra[id])||null;
 const isExtra=id=>!W[id];
@@ -371,7 +400,7 @@ const ARRIVE = {
   neko:'A cat moved in!', onna:'A woman moved in!', onnako:'A girl moved in!', inu:'A dog moved in!',
   hana:'A flower bloomed by the well.', ki:'A tree grew tall.', taiyou:'The sun came out.',
   ame:'A rain cloud drifted over.', pan:'Fresh bread! Someone has been baking.',
-  koi:'A koi swam into the pond!', sakana:'A fish swam into the pond!', kaeru:'A frog hopped onto a lily pad!',
+  ike:'The pond has a name now: いけ.', koi:'A koi swam into the pond!', sakana:'A fish swam into the pond!', kaeru:'A frog hopped onto a lily pad!',
   ahiru:'A duck paddled into the pond!', kame:'A turtle climbed onto the bank!', kawa:'A river runs down from the hills.',
   umi:'The sea rolled in at the edge of town.', fune:'A little boat set sail.', kusa:'Grass sprang up.',
   happa:'A leaf landed in the yard.', yama:'A mountain rose behind the village.', ishi:'A stone settled in the yard.',
@@ -382,6 +411,9 @@ const ARRIVE = {
   ushi:'A cow moved onto the farm!', buta:'A pig moved onto the farm!', niwatori:'A chicken moved onto the farm!',
   koneko:'A kitten moved in next to the cat!', koinu:'A puppy tumbled in after the dog!', tamago:'An egg turned up under the tree!', ninjin:'A carrot popped up on the farm!', gyuunyuu:'Fresh milk, by the bakery!', akachan:'A baby came home!', candy:'A sweet candy, just for the girl!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
   saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!',
+  watashi:'You moved into your village!',
+  panya:'A bakery opened on the town street! It smells like fresh bread.', ginkou:'A bank opened on the town street!',
+  hoteru:'A hotel opened on the town street!', kapuseru:'A capsule hotel opened on the town street!',
   mise:'A little shop opened past the station!', kudasai:'A friendly sign went up at the shop.', en:'A shiny coin rolled into the shop!',
   ikura:'A price tag appeared at the shop.', okane:'A coin purse turned up at the shop!',
   hitotsu:'One apple sits in a crate at the shop.', futatsu:'Two apples sit in a crate at the shop.', mittsu:'Three apples sit in a crate at the shop.',
@@ -401,12 +433,16 @@ const PLACE = {
   // the pond side, to the right of the plot (x 360 to 720)
   yama:{x:560,y:268,s:1.1,z:-30}, kawa:{x:470,y:410,s:1,z:-20}, umi:{x:676,y:412,s:1,z:-25},
   fune:{x:688,y:446,s:.7,wx:8,wd:'9s',z:-19},
+  ike:{x:478,y:486,s:1,z:-15},
   koi:{x:452,y:448,s:.6,wx:22,wd:'8s'}, sakana:{x:500,y:438,s:.55,wx:26,wd:'10s'},
   kaeru:{x:408,y:430,s:.7}, ahiru:{x:500,y:430,s:.7,wx:44,wd:'30s'}, kame:{x:566,y:468,s:.7,wx:14,wd:'44s'},
   kusa:{x:404,y:520,s:.8}, happa:{x:470,y:530,s:.6}, ishi:{x:598,y:528,s:.8},
   tsuki:{x:440,y:100,s:.9}, hoshi:{x:500,y:56,s:.6}, kumo:{x:640,y:110,s:.95,wx:18,wd:'16s'},
   yuki:{x:392,y:190,s:.7}, kaze:{x:660,y:236,s:.8,wx:20,wd:'7s'},
   mailbox:{x:180,y:476,s:.85},
+  watashi:{x:290,y:456,s:.95,wx:22,wd:'16s'},
+  // build 6: the town street, left of the market (x -1360 to -800)
+  panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
   // version 5: the market corner, left of the station (x -800 to -600)
   mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
   okane:{x:-704,y:452,s:.65}, en:{x:-642,y:450,s:.55},
@@ -424,7 +460,7 @@ const PLACE = {
   pengin:{x:684,y:524,s:.7},
 };
 const ORDER = WORDS.map(w=>w.id);
-const VX0 = -800, VW = 1520; // village spans x -800 (market) through -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
+const VX0 = -1360, VW = 2080; // village spans x -1360 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
 NUM_ORDER.forEach((id,i)=>{ const x=-786+i*14.3; PLACE[id]={x,y:Math.round(bunY(x)+22),s:.3,z:200+i}; });
@@ -544,16 +580,16 @@ const ART = {
     <path d="M-6 -44 q-3 4 -2 8" fill="none" stroke="#fff" stroke-width="2.5"/>
     ${face(0,-34,5.5)}${crack(-14,-18)}${dust(10,-60)}`),
   naya:()=>G(`
-    <rect x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
-    <path d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
+    <rect class="wall" x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
+    <path class="roof" d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
     <path d="M-34 -76 L34 -76" fill="none" stroke-width="2"/>
     <rect x="-10" y="-74" width="20" height="16" rx="2" fill="#fff3dc"/><path d="M-9 -59 Q-7 -68 -2 -66 Q2 -71 6 -65 Q9 -66 9 -59 Z" fill="#f0c95a" stroke-width="1.6"/>
     <rect x="-18" y="-40" width="36" height="40" fill="#fff3dc"/>
     <path d="M-18 -40 L18 0 M18 -40 L-18 0 M0 -40 v40" fill="none" stroke-width="2.4"/>
     ${crack(24,-36)}${dust(-30,-58)}`),
   ie:()=>G(`
-    <rect x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
-    <path d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
+    <rect class="wall" x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
+    <path class="roof" d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
     <path d="M-30 -64 Q0 -80 30 -64 M-40 -56 Q0 -74 40 -56" fill="none" stroke-width="2"/>
     <rect x="-14" y="-34" width="28" height="34" fill="#e7c9a0"/>
     <path d="M0 -34 v34" fill="none" stroke-width="2"/>
@@ -986,7 +1022,7 @@ const ART = {
 };
 // The same pieces drawn without the wear layers, for cards
 const artOf=id=>ART[id]?ART[id]():parcelArt(wordOf(id));
-const pictureSVG=(id,worn)=>`<svg viewBox="-50 -84 100 96" class="fit ${worn?'worn':''}" data-pic="${id}"><g class="art">${artOf(id)}</g></svg>`;
+const pictureSVG=(id,worn)=>`<svg viewBox="-50 -84 100 96" class="fit ${worn?'worn':''}${paintCls(id)}" style="${paintStyle(id)}" data-pic="${id}"><g class="art">${artOf(id)}</g></svg>`;
 // frame each picture around its own drawing (the sea and the river are bigger than a cat)
 function fitPics(root){
   root.querySelectorAll('svg.fit').forEach(svg=>{
@@ -1033,10 +1069,10 @@ ART.hitotsu=()=>crate(1); ART.futatsu=()=>crate(2); ART.mittsu=()=>crate(3);
 ART.mise=()=>G(`
   <rect x="-44" y="-62" width="6" height="62" fill="#c99a6b"/><rect x="38" y="-62" width="6" height="62" fill="#c99a6b"/>
   <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="#fff"/>
-  ${[-36,-12,12,36].map(x=>`<path d="M${x-8} -82 H${x+4} L${x+6} -60 H${x-10} Z" fill="#f7a8c0" stroke="none"/>`).join('')}
+  ${[-36,-12,12,36].map(x=>`<path class="roof" d="M${x-8} -82 H${x+4} L${x+6} -60 H${x-10} Z" fill="#f7a8c0" stroke="none"/>`).join('')}
   <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="none"/>
   <path d="M-52 -60 ${[-39,-26,-13,0,13,26,39,52].map(x=>`q6.5 9 13 0`).join(' ')}" fill="#fff"/>
-  <rect x="-48" y="-30" width="96" height="30" rx="4" fill="#e7c9a0"/>
+  <rect class="wall" x="-48" y="-30" width="96" height="30" rx="4" fill="#e7c9a0"/>
   <path d="M-48 -22 H48" fill="none" stroke-width="2"/>
   ${apple(-30,-39)}${apple(-18,-39)}
   <rect x="16" y="-46" width="22" height="16" rx="3" fill="#fff3dc"/><path d="M20 -40 h14 M20 -35 h9" fill="none" stroke-width="2"/>
@@ -1074,9 +1110,100 @@ ART.kudasai=()=>G(`
   ${eye(-12,-26)}${eye(-1,-26)}<path d="M-9 -20 q2 2 4 0" fill="none" stroke-width="1.6"/>
   <ellipse cx="-18" cy="-21" rx="3" ry="1.8" fill="#f4a6a0" opacity=".75" stroke="none"/>
   ${dust(28,-56)}`);
+/* ---------- build 6: the pond becomes a word, いけ (it starts unnamed, like the well) ---------- */
+ART.ike=()=>G(`
+  <ellipse cx="0" cy="-40" rx="96" ry="40" fill="#a8daf2"/>
+  <path d="M-68 -48 q8 -4 16 0 M22 -24 q8 -4 16 0 M-26 -58 q8 -4 16 0" stroke="#fff" stroke-width="2.2" fill="none"/>
+  <g stroke-width="2.4"><path d="M52 -40 a10 6 0 1 0 1 -6 l-9 4 z" fill="#9fd39a"/><path d="M-46 -24 a9 5 0 1 0 1 -5 l-8 3 z" fill="#9fd39a"/></g>
+  ${eye(-8,-46)}${eye(8,-46)}<path d="M-3 -41 q3 3 6 0" fill="none" stroke-width="2"/>
+  <ellipse cx="-15" cy="-41" rx="3.6" ry="2.1" fill="#f4a6a0" opacity=".75" stroke="none"/><ellipse cx="15" cy="-41" rx="3.6" ry="2.1" fill="#f4a6a0" opacity=".75" stroke="none"/>
+  ${dust(60,-70)}`);
+/* ---------- build 6: わたし, her own character (5 hair styles x 6 outfits, plus hair colour and skin) ---------- */
+const ME_HAIR=['bob','long','ponytail','two buns','curly'], ME_OUTFIT=['yukata','dress','overalls','hoodie','sailor top','raincoat'];
+const ME_HC=[['dark brown','#6b4a3a'],['black','#3b2b22'],['light brown','#b07a4f'],['blonde','#e6c27a']];
+const ME_SKIN=[['','#ffe0c7'],['','#f3c9a3'],['','#d9a074'],['','#9c6a48']];
+const meLook=()=>Object.assign({hair:0,outfit:0,hc:0,skin:0},(typeof S!=='undefined'&&S&&S.me)||{});
+function meArt(o){
+  const lk=Object.assign(meLook(),o||{}), hc=ME_HC[lk.hc][1], sk=ME_SKIN[lk.skin][1];
+  const back=[
+    `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 L23 -30 Q12 -26 0 -27 Q-12 -26 -23 -30 Z" fill="${hc}"/>`,
+    `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 L25 -10 Q12 -6 0 -7 Q-12 -6 -25 -10 Z" fill="${hc}"/>`,
+    `<path d="M18 -58 Q36 -58 34 -36 Q33 -22 26 -16 Q28 -30 20 -40 Z" fill="${hc}"/><circle cx="21" cy="-58" r="4" fill="#f47c95" stroke-width="2"/>`,
+    `<circle cx="-17" cy="-64" r="9" fill="${hc}"/><circle cx="17" cy="-64" r="9" fill="${hc}"/>`,
+    `<path d="M-24 -40 ${[...Array(9)].map((_,i)=>{const a=Math.PI*(1+i/8), r=25; return `Q${(Math.cos(a-.17)*r*1.25).toFixed(1)} ${(-44+Math.sin(a-.17)*r*1.25).toFixed(1)} ${(Math.cos(a)*r).toFixed(1)} ${(-44+Math.sin(a)*r).toFixed(1)}`}).join(' ')} Z" fill="${hc}"/>`][lk.hair];
+  const bangs=[
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q16 -54 4 -54 Q-6 -50 -10 -54 Q-16 -54 -20 -44 Z" fill="${hc}"/>`,
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q10 -50 2 -58 Q-8 -50 -20 -44 Z" fill="${hc}"/>`,
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q14 -56 0 -56 Q-14 -56 -20 -44 Z" fill="${hc}"/>`,
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q12 -52 6 -52 Q0 -58 -6 -52 Q-12 -52 -20 -44 Z" fill="${hc}"/>`,
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q16 -50 12 -50 Q8 -56 2 -52 Q-4 -58 -8 -52 Q-14 -54 -20 -44 Z" fill="${hc}"/>`][lk.hair];
+  const body=[
+    `<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#9fc6ec"/><path d="M-7 -24 L0 -14 L7 -24" fill="none" stroke-width="2"/><rect x="-14" y="-14" width="28" height="5" fill="#f47c95" stroke-width="2"/>${[-8,0,8].map(x=>`<circle cx="${x}" cy="-19" r="1.6" fill="#fff" stroke="none"/>`).join('')}`,
+    `<path d="M-10 -24 L-19 -4 Q0 0 19 -4 L10 -24 Z" fill="#f7a8c0"/><path d="M-17 -8 Q0 -4 17 -8" fill="none" stroke="#fff" stroke-width="2"/>`,
+    `<path d="M-12 -24 L-14 -4 L14 -4 L12 -24 Z" fill="#fff3dc"/><path d="M-9 -16 h18 v12 h-18 z" fill="#7fa8d8" stroke-width="2.2"/><path d="M-9 -16 L-11 -24 M9 -16 L11 -24" fill="none" stroke="#7fa8d8" stroke-width="3"/>`,
+    `<path d="M-13 -24 Q-17 -14 -15 -4 L15 -4 Q17 -14 13 -24 Z" fill="#a8e0c0"/><path d="M-8 -12 h16 v6 h-16 z" fill="none" stroke-width="2"/><path d="M-3 -24 v6 M3 -24 v6" fill="none" stroke-width="1.6"/>`,
+    `<path d="M-12 -24 L-15 -4 L15 -4 L12 -24 Z" fill="#fff"/><path d="M-12 -24 L0 -14 L12 -24 L9 -26 H-9 Z" fill="#4f6fa8" stroke-width="2"/><path d="M-4 -15 l4 3 l4 -3 l-1 6 l-3 -2 l-3 2 z" fill="#e9776a" stroke-width="1.6"/>`,
+    `<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#ffd96b"/><path d="M0 -24 v20" fill="none" stroke-width="2"/>${[-18,-12,-6].map(y=>`<circle cx="3" cy="${y}" r="1.6" fill="${L}" stroke="none"/>`).join('')}`][lk.outfit];
+  return G(`${back}${body}${feet(-6,6,-1,'#8a6a55')}<circle cx="0" cy="-44" r="20" fill="${sk}"/>${bangs}${face(0,-40,7.5)}${dust(18,-68)}`);
+}
+ART.watashi=()=>meArt();
+function openMe(first){
+  const lk=meLook();
+  const pick=(key,list,draw)=>`<div style="display:grid;grid-template-columns:repeat(${list.length},1fr);gap:5px">${list.map((x,i)=>`<button class="choice" data-me="${key}" data-v="${i}" aria-label="${x[0]||x}" style="min-width:0;padding:2px;${lk[key]===i?'background:var(--butter);':''}display:grid;place-items:center">${draw(i,x)}</button>`).join('')}</div>`;
+  const mini=o=>`<svg viewBox="-34 -86 68 92" style="width:100%;max-width:56px">${meArt(o)}</svg>`;
+  const dot=c=>`<span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:3px solid ${L}"></span>`;
+  openSheet(`<div class="ctop"><span class="step">${first?'Welcome home!':'Change my look'}</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG('watashi')}</div>
+    <div class="note" style="margin:2px 0">Hair</div>${pick('hair',ME_HAIR,i=>mini({hair:i}))}
+    <div class="note" style="margin:6px 0 2px">Clothes</div>${pick('outfit',ME_OUTFIT,i=>mini({outfit:i}))}
+    <div class="row" style="gap:16px;margin:6px 0 0;align-items:flex-start"><div style="flex:1"><div class="note" style="margin:0 0 2px">Hair color</div>${pick('hc',ME_HC,(i,x)=>dot(x[1]))}</div>
+      <div style="flex:1"><div class="note" style="margin:0 0 2px">Skin</div>${pick('skin',ME_SKIN,(i,x)=>dot(x[1]))}</div></div>
+    <button class="big go" id="meDone">Done</button>`,false);
+  card.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{ S.me=Object.assign(meLook(),{[b.dataset.me]:+b.dataset.v}); save(); render(); openMe(first); });
+  $('meDone').onclick=()=>{ closeSheet(); render(); };
+}
+/* ---------- build 6: the town street ---------- */
+ART.panya=()=>G(`
+  <rect class="wall" x="-40" y="-52" width="80" height="52" rx="3" fill="#fff3dc"/>
+  <path class="roof" d="M-50 -50 Q-50 -62 -40 -66 L40 -66 Q50 -62 50 -50 Z" fill="#e9a36b"/>
+  <path d="M-50 -50 ${[...Array(8)].map(()=>'q6.25 8 12.5 0').join(' ')}" fill="#fff"/>
+  <circle cx="0" cy="-78" r="13" fill="#fff"/>
+  <path d="M-8 -76 Q-8 -86 0 -86 Q8 -86 8 -76 Q8 -72 0 -72 Q-8 -72 -8 -76 Z" fill="#e8b06a" stroke-width="2.2"/><path d="M-3 -84 l2 4 M3 -84 l-1 4" fill="none" stroke="#b57a3c" stroke-width="1.6"/>
+  <rect x="-34" y="-36" width="34" height="22" rx="3" fill="#cfe8f3"/>
+  <path d="M-30 -18 q5 -8 10 0 z M-18 -18 q5 -8 10 0 z" fill="#e8b06a" stroke-width="1.8"/>
+  <path d="M8 0 V-30 Q20 -38 32 -30 V0 Z" fill="#c99a6b"/>
+  ${face(-17,-45,7)}
+  ${crack(-36,-14)}${dust(30,-74)}`);
+ART.ginkou=()=>G(`
+  <rect x="-46" y="-8" width="92" height="8" fill="#e3e8ee"/>
+  <rect class="wall" x="-40" y="-50" width="80" height="42" fill="#f3efe6"/>
+  ${[-28,-10,10,28].map(x=>`<rect x="${x-4}" y="-48" width="8" height="40" fill="#fff" stroke-width="2.2"/>`).join('')}
+  <path class="roof" d="M-48 -50 L0 -78 L48 -50 Z" fill="#9fc6ec"/>
+  <circle cx="0" cy="-60" r="8" fill="#ffd54d" stroke-width="2.2"/><path d="M-3.5 -64 l3.5 4 l3.5 -4 M0 -60 v5 M-3 -58 h6" fill="none" stroke-width="1.6"/>
+  <path d="M-7 -8 V-24 Q0 -30 7 -24 V-8 Z" fill="#c99a6b" stroke-width="2.4"/>
+  ${face(0,-36,9)}
+  ${crack(-36,-30)}${dust(30,-80)}`);
+ART.hoteru=()=>G(`
+  <rect class="wall" x="-34" y="-96" width="68" height="96" rx="3" fill="#f6e1c8"/>
+  <rect class="roof" x="-38" y="-104" width="76" height="10" rx="3" fill="#c97a8a"/>
+  <rect x="-22" y="-120" width="44" height="16" rx="4" fill="#fff3dc"/>
+  ${[-12,0,12].map(x=>`<path d="M${x} -117 l1.8 3.6 l4 .6 l-2.9 2.8 l.7 4 l-3.6 -1.9 l-3.6 1.9 l.7 -4 l-2.9 -2.8 l4 -.6z" fill="#ffd54d" stroke-width="1.2"/>`).join('')}
+  ${[-84,-64].map(y=>[-22,-6,10].map(x=>`<rect x="${x}" y="${y}" width="12" height="12" rx="2" fill="#cfe8f3" stroke-width="2"/>`).join('')).join('')}
+  <path d="M-14 -24 h28 l4 -8 h-36 z" fill="#c97a8a" stroke-width="2.2"/>
+  <rect x="-9" y="-24" width="18" height="24" fill="#c99a6b" stroke-width="2.4"/><path d="M0 -24 v24" fill="none" stroke-width="1.6"/>
+  ${face(0,-44,8)}
+  ${crack(-28,-80)}${dust(24,-128)}`);
+ART.kapuseru=()=>G(`
+  <rect class="wall" x="-42" y="-80" width="84" height="80" rx="6" fill="#e9eef3"/>
+  <rect class="roof" x="-46" y="-88" width="92" height="12" rx="5" fill="#9b8fd0"/>
+  ${[-66,-44].map(y=>[-32,-8,16].map(x=>`<rect x="${x}" y="${y}" width="18" height="16" rx="8" fill="#fff" stroke-width="2"/><circle cx="${x+9}" cy="${y+8}" r="4" fill="#ffe08a" stroke-width="1.4"/>`).join('')).join('')}
+  <rect x="-32" y="-22" width="18" height="16" rx="8" fill="#fff" stroke-width="2"/><circle cx="-23" cy="-14" r="4" fill="#ffe08a" stroke-width="1.4"/>
+  <path d="M6 0 V-20 Q16 -26 26 -20 V0 Z" fill="#c99a6b" stroke-width="2.4"/>
+  ${face(-4,-11,5)}
+  ${crack(30,-60)}${dust(30,-96)}`);
 ART.eki=()=>G(`
-  <rect x="-40" y="-50" width="80" height="50" fill="#fff3dc"/>
-  <path d="M-52 -48 L0 -80 L52 -48 Z" fill="#7fb2e0"/>
+  <rect class="wall" x="-40" y="-50" width="80" height="50" fill="#fff3dc"/>
+  <path class="roof" d="M-52 -48 L0 -80 L52 -48 Z" fill="#7fb2e0"/>
   <circle cx="0" cy="-60" r="8" fill="#fff"/><path d="M0 -60 v-5 M0 -60 h4" fill="none" stroke-width="2"/>
   <rect x="-34" y="-42" width="14" height="12" rx="2" fill="#cfe8f3"/><rect x="20" y="-42" width="14" height="12" rx="2" fill="#cfe8f3"/>
   <path d="M-12 0 V-20 Q0 -28 12 -20 V0 Z" fill="#c99a6b"/>
@@ -1121,7 +1248,9 @@ ART.mailbox=()=>G(`
   <path d="M15 -58 H21 V-78" fill="none" stroke-width="3.2"/><circle cx="15" cy="-58" r="3" fill="#ffd56b" stroke-width="2"/><path d="M21 -78 h13 l-4 5 l4 5 h-13 z" fill="#ffd56b" stroke-width="2"/>${crack(-12,-70)}${dust(-20,-80)}`);
 function parcelIds(){ return Object.keys(S.words).filter(isExtra); }
 const posOf=id=>S.pos&&S.pos[id];
-function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}; return q?Object.assign({},base,{x:q.x,y:q.y,z:q.y}):PLACE[id]||null; }
+function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}, k=sizeOf(id); const p=q?Object.assign({},base,{x:q.x,y:q.y,z:base.z<0?base.z:q.y}):PLACE[id]?Object.assign({},PLACE[id]):null; if(p&&k!==1) p.s=(p.s||1)*k;
+  if(p&&!q&&POND_LIFE.includes(id)){ const pond=posOf('ike'), pk=sizeOf('ike'); if(pond||pk!==1){ const px=pond?pond.x:478, py=pond?pond.y:486; p.x=px+(base.x-478)*pk; p.y=py+(base.y-486)*pk; p.z=p.y; } }
+  return p; }
 const looseParcels=()=>parcelIds().filter(id=>!posOf(id));
 
 /* ============ VILLAGE ============ */
@@ -1129,14 +1258,12 @@ const V=document.getElementById('village');
 let popId=null, mendId=null;
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-  <rect x="-840" y="-400" width="1960" height="1400" fill="#fdf3e1"/>
-  <rect x="-840" y="-400" width="1960" height="660" fill="url(#sky)"/>
-  <path d="M-840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-840 1000 Z" fill="#cfe6bf"/>
-  <path d="M-840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-840 1000 Z" fill="#e3efcf"/>
+  <rect x="-1400" y="-2000" width="2520" height="1700" fill="#d9eef6"/>
+  <rect x="-1400" y="-400" width="2520" height="1400" fill="#fdf3e1"/>
+  <rect x="-1400" y="-400" width="2520" height="660" fill="url(#sky)"/>
+  <path d="M-1400 262 Q-1280 236 -1160 258 Q-1040 240 -920 256 Q-880 252 -840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-1400 1000 Z" fill="#cfe6bf"/>
+  <path d="M-1400 300 Q-1200 288 -1000 300 Q-920 296 -840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-1400 1000 Z" fill="#e3efcf"/>
   <g stroke="${L}" stroke-linecap="round"><path d="M-600 414 H-372 M-600 422 H-372" stroke-width="3" fill="none"/>${[-590,-568,-546,-524,-502,-480,-458,-436,-414,-392].map(x=>`<rect x="${x}" y="410" width="10" height="16" rx="2" fill="#c99a6b" stroke-width="2"/>`).join('')}<path d="M-600 414 H-372 M-600 422 H-372" stroke="#b9c3cc" stroke-width="1.4" fill="none"/></g>
-  <ellipse cx="478" cy="446" rx="96" ry="40" fill="#a8daf2" stroke="${L}" stroke-width="3"/>
-  <path d="M410 438 q8 -4 16 0 M500 462 q8 -4 16 0 M452 428 q8 -4 16 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <g stroke="${L}" stroke-width="2.4"><path d="M530 446 a10 6 0 1 0 1 -6 l-9 4 z" fill="#9fd39a"/><path d="M432 462 a9 5 0 1 0 1 -5 l-8 3 z" fill="#9fd39a"/></g>
   <g stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M-170 404 H-6 M-170 422 H-6" fill="none" stroke-width="4"/><path d="M-170 404 H-6 M-170 422 H-6" fill="none" stroke="#e7c9a0" stroke-width="1.6"/>
     ${[-170,-128,-88,-48,-8].map(x=>`<rect x="${x-4}" y="394" width="8" height="38" rx="2" fill="#e7c9a0"/>`).join('')}</g>
   <g stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 352 v-34" fill="none"/><path d="M26 318 h-24 l-8 7 l8 7 h24 z" fill="#e7c9a0"/><path d="M20 325 h-14 m5 -4 l-5 4 l5 4" fill="none" stroke-width="2.2"/></g>
@@ -1146,15 +1273,16 @@ function drawVillage(){
   const bunting=['mise',...NUM_ORDER].some(learned)?`<path d="M-794 ${bunY(-794)} Q-700 ${2*bunY(-700)-(bunY(-794)+bunY(-606))/2} -606 ${bunY(-606)}" fill="none" stroke="${L}" stroke-width="2"/>${[-794,-606].map(x=>`<path d="M${x} ${bunY(x)} V${bunY(x)+150}" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${bunY(x)} V${bunY(x)+150}" stroke="#c99a6b" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
   const zOf=id=>placeOf(id).z ?? placeOf(id).y;
   const windy=learned('kaze'); // grass, leaves and the tree sway only once the wind lives here
-  const items = ORDER.filter(id=>id==='ido'||learned(id)).concat(parcelIds().filter(posOf)).concat(!learned('mailbox')&&looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
-    const p=placeOf(id), worn=id==='mailbox'?(isDue('mailbox')||looseParcels().some(isDue)):isDue(id), unnamed=id==='ido'&&!learned('ido');
+  const items = ORDER.filter(id=>id==='ido'||id==='ike'||learned(id)).concat(parcelIds().filter(posOf)).concat(!learned('mailbox')&&looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
+    const p=placeOf(id), worn=id==='mailbox'?(isDue('mailbox')||looseParcels().some(isDue)):isDue(id), unnamed=(id==='ido'||id==='ike')&&!learned(id);
     const mode=motionOf(id,p), walker=mode!=='still'&&p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
     const cls=['thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
     const q = id==='mailbox'&&unreadLetters().length ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><g stroke="${L}" stroke-width="2.2" stroke-linejoin="round"><rect x="-10" y="-112" width="20" height="14" rx="2" fill="#fff3dc"/><path d="M-10 -112 l10 8 l10 -8" fill="none"/></g></g>` : unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
   }).join('');
-  V.innerHTML = sky + bunting + items;
+  const street=CITY.some(learned)?`<path d="M-1350 362 H-820 V380 H-1350 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(26)].map((_,i)=>`<path d="M${-1340+i*20} 366 h12 M${-1330+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
+  V.innerHTML = sky + street + bunting + items;
   sizeStage();
   addLabels();
   // keep walkers still if they are not animals/people
@@ -1163,7 +1291,8 @@ function drawVillage(){
 }
 // Where things move (Amelia, Dec 18): a fish swims only in the pond; a farm animal gets its little moves only on the farm.
 const FISH=['koi','sakana'], FARM=['uma','ushi','buta','niwatori'];
-const inPond=(x,y)=>((x-478)/100)**2+((y-446)/44)**2<=1;
+const inPond=(x,y)=>{ const p=placeOf('ike'), k=p.s; return ((x-p.x)/(100*k))**2+((y-(p.y-40*k))/(44*k))**2<=1; };
+const POND_LIFE=['koi','sakana','kaeru','ahiru','kame'];
 const onFarm=(x,y)=>x<=0&&y>=320;
 function motionOf(id,p){
   if(FISH.includes(id)||id==='ahiru') return inPond(p.x,p.y)?'swim':'still';
@@ -1173,7 +1302,7 @@ function motionOf(id,p){
 }
 // Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
 // so the label never gives away a word she is being asked to remember
-const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc'};
+const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc',city:'#d6ecff'};
 // Amelia, Dec 18: labels show for recent words only; tapping any thing shows its label for a while
 const RECENT_DAYS=3, TAG_SHOW_MS=6000;
 const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY;
@@ -1214,10 +1343,24 @@ function putTag(g){
   }
 }
 const stage=document.getElementById('stage');
+// Zoom (build 6, Lia: zoom out further). VH is how much of the world shows top to bottom: 560 is the old, closest view.
+// Zooming out shows more sky and more of the village side to side, until the whole village fits the screen width.
+let VH=560;
+const hMax=()=>Math.max(560, Math.min(1600, VW*stage.clientHeight/Math.max(1,stage.clientWidth)));
 function sizeStage(){
   const h=stage.clientHeight, w=stage.clientWidth;
-  V.style.width=Math.max(w, Math.round(h*VW/560))+'px';
+  VH=Math.min(Math.max(VH,560),hMax());
+  V.setAttribute('viewBox',`${VX0} ${560-VH} ${VW} ${VH}`);
+  V.style.width=Math.max(w, Math.round(h*VW/VH))+'px';
+  const zi=document.getElementById('zoomIn'), zo=document.getElementById('zoomOut'); if(zi){ zi.disabled=VH<=560.5; zo.disabled=VH>=hMax()-0.5; }
 }
+function setZoom(H,fx){ // fx: the screen x (inside the stage) that should stay put
+  const r=stage.getBoundingClientRect(); if(fx==null) fx=r.width/2;
+  const frac=(stage.scrollLeft+fx)/Math.max(1,V.clientWidth);
+  VH=H; sizeStage(); stage.scrollLeft=frac*V.clientWidth-fx;
+  if(typeof ALL!=='undefined'&&ALL){ ALL.zoomH=Math.round(VH); clearTimeout(setZoom.t); setZoom.t=setTimeout(save,400); }
+}
+
 function scrollHome(){ stage.scrollTo({left:Math.max(0,(180-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 function scrollToThing(id){
   if(!placeOf(id)) id='mailbox';
@@ -1230,7 +1373,7 @@ V.addEventListener('click',e=>{
   const g=e.target.closest('.thing'); if(!g) return;
   const id=g.dataset.id;
   if(id==='mailbox'){ if(isDue('mailbox')) openRepair('mailbox'); else openMail(); return; }
-  if(!learned(id)) { if(id==='ido') startLesson('ido','meet'); return; }
+  if(!learned(id)) { if(id==='ido'||id==='ike') startLesson(id,'meet'); return; }
   if(isDue(id)){ openRepair(id); return; }
   // first tap shows the label (if it is not already showing); a tap on a labelled thing opens its card
   const sp=g.querySelector('.tagspot'); if(sp&&!sp.innerHTML){ showTag(g); return; }
@@ -1444,7 +1587,7 @@ const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))]];
+  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city']];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
     <button class="big go" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
@@ -1514,6 +1657,10 @@ function arrive(id,note){
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   toast(wordOf(id).kana, (ARRIVE[id]||'A parcel came from the town!') + (note?`<br><small>${note}</small>`:''));
+  // わたし: let her see herself move in (the arrival line fades at 3.2 s), then open the look creator,
+  // unless she is busy placing herself, in which case it waits for that.
+  if(id==='watashi'){ const me=()=>{ if(placing) return setTimeout(me,600); if(sheet.classList.contains('open')) return; endPlacing(); $('toast').className=''; openMe(true); }; setTimeout(me,3400); }
+  if(POND_LIFE.includes(id)&&!learned('ike')) setTimeout(()=>toast('いけ','Your new friend lives in the pond. Tap the pond to learn its name.'),3600);
   speak(wordOf(id).kana);
   if(id==='mailbox') firstLetter();
   { const n=Object.keys(S.words).length; praiseFor(Date.now()-lastVoiceOk<4000?'voice':MILESTONES.includes(n)?'count':'new', id); }
@@ -1624,7 +1771,7 @@ function startPlacing(id,arrival){
   const w=wordOf(id), bar=$('placebar'); placing=null; clearTimeout(placeT);
   const home=!!PLACE[id];
   if(arrival&&home){
-    bar.innerHTML=`<span><b lang="ja">${w.kana}</b> is in its spot.</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Looks good</button>`;
+    bar.innerHTML=`<span>${id==='watashi'?`That's you, <b lang="ja">${w.kana}</b>!`:`<b lang="ja">${w.kana}</b> is in its spot.`}</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Looks good</button>`;
     placeT=setTimeout(endPlacing,9000);
   } else {
     placing=id; document.body.classList.add('placing');
@@ -1739,7 +1886,9 @@ function openInfo(id){
     <div class="word" lang="ja">${w.kana}</div>
     <div class="en">${w.en}</div>
     ${insideHTML(id)}
-    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button></div>
+    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>${BUILDINGS.includes(id)?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    ${RESIZABLE.includes(id)?sizeRow(id):''}
+    ${id==='watashi'?'<button class="big go" id="meBtn" style="background:#f7d6e4">Change my look</button>':''}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
     ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
@@ -1749,6 +1898,27 @@ function openInfo(id){
   const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
   const bb=$('buyBtn'); if(bb) bb.onclick=()=>shopGame(true);
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
+  const cb=$('colorBtn'); if(cb) cb.onclick=()=>openRecolor(id);
+  const mb=$('meBtn'); if(mb) mb.onclick=()=>openMe(false);
+  wireSize(id,()=>openInfo(id));
+}
+// Build 6: size buttons (smaller ... bigger) for buildings, the well and the pond
+function sizeRow(id){ const k=sizeOf(id);
+  return `<div class="row" style="align-items:center;gap:6px;margin:2px 0"><span style="font-weight:700;color:var(--soft);font-size:15px">Size</span>${SIZES.map((v,i)=>`<button class="choice" data-size="${v}" aria-label="${['Smaller','Small','Normal','Big','Bigger'][i]}" style="min-width:0;flex:1;padding:6px 0;${Math.abs(v-k)<.01?'background:var(--butter);':''}display:grid;place-items:center"><svg width="26" height="26" viewBox="-13 -13 26 26"><circle r="${4+i*2}" fill="#fff" stroke="${L}" stroke-width="2.4"/></svg></button>`).join('')}</div>`; }
+function wireSize(id,again){ card.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{ const v=+b.dataset.size; if(!S.size) S.size={}; if(v===1) delete S.size[id]; else S.size[id]=v; save(); render(); again(); }); }
+// Build 6: recolour a building, walls and roof separately, from the 9 base colours
+function openRecolor(id){
+  const w=wordOf(id), c=colorsOf(id);
+  const sw=(part,cur)=>`<div style="display:grid;grid-template-columns:repeat(9,1fr);gap:5px">${PALETTE.map(([n,hex])=>`<button data-part="${part}" data-hex="${hex}" aria-label="${n}" title="${n}" style="aspect-ratio:1;border-radius:50%;border:3px solid ${L};background:${hex};padding:0;${cur===hex?'box-shadow:0 0 0 3px #fff,0 0 0 6px '+L+';':''}"></button>`).join('')}</div>`;
+  openSheet(`<div class="ctop"><span class="step">Recolor · <span lang="ja">${w.kana}</span></span>${closeBtn}</div>
+    <div class="pic">${pictureSVG(id)}</div>
+    <div class="prompt" style="margin:4px 0 2px">Walls</div>${sw('w',c.w)}
+    <div class="prompt" style="margin:10px 0 2px">Roof</div>${sw('r',c.r)}
+    <button class="link" id="ownColors">Back to its own colors</button>
+    <button class="big go" id="colorDone">Done</button>`,false);
+  card.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ if(!S.colors) S.colors={}; const o=S.colors[id]||(S.colors[id]={}); o[b.dataset.part]=b.dataset.hex; save(); render(); openRecolor(id); });
+  $('ownColors').onclick=()=>{ if(S.colors) delete S.colors[id]; save(); render(); openRecolor(id); };
+  $('colorDone').onclick=()=>openInfo(id);
 }
 
 
@@ -2525,7 +2695,18 @@ function welcome(){
   $('okBtn').onclick=()=>{S.welcomed=true;save();closeSheet()};
 }
 
-load(); mailTick(0); render(); scrollHome(); welcome();
+$('zoomIn').onclick=()=>setZoom(VH/1.3);
+$('zoomOut').onclick=()=>setZoom(VH*1.3);
+// trackpad pinch and ctrl + scroll wheel zoom the village, not the page
+stage.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); setZoom(VH*Math.exp(e.deltaY*0.01),e.clientX-stage.getBoundingClientRect().left); },{passive:false});
+// two-finger pinch on a phone
+let pinch=null;
+const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+stage.addEventListener('touchstart',e=>{ if(e.touches.length===2) pinch={d:tdist(e.touches),h:VH}; },{passive:true});
+stage.addEventListener('touchmove',e=>{ if(!pinch||e.touches.length!==2) return; e.preventDefault();
+  const mx=(e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left; setZoom(pinch.h*pinch.d/tdist(e.touches),mx); },{passive:false});
+stage.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch=null; });
+load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollHome(); welcome();
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
