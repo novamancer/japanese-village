@@ -1,5 +1,7 @@
 # Grammar in the village — a proposal (not a build)
 
+*Lia approved the suggested first step (§6) on Dec 18, 7:24 PM PT; it is built for review, see `grammar-step1-for-review.md`.*
+
 *For Myriad's review. Amelia makes the rulings. No game code changes with this file. Written 19 Dec 2026 from main at 4480c74 and the research report `english-to-japanese-learning-research.md` (cited below as "the report", §section / Rule n).*
 
 ## The short version

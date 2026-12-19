@@ -241,6 +241,23 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 #toast .jp{font-size:26px;display:block}
 .env{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px}
 .env.new{animation:qb 1.4s ease-in-out infinite;background:#fff3dc}
+/* Grammar step 1 (Lia approved the direction, Dec 18): little words in letters, and telling the village */
+.letter .lw{font:inherit;color:inherit;background:none;border:0;border-bottom:3px dotted #e2a23b;padding:0 1px;margin:0;cursor:pointer;border-radius:0}
+.letter .lw.met{border-bottom:2px solid #e7dccb}
+.choice.glow{background:var(--butter);animation:qb 1.2s ease-in-out infinite}
+.lwline{font-size:26px;font-weight:800;text-align:center;letter-spacing:.04em;margin:6px 0}
+.lwline .gap{display:inline-block;min-width:1.6em;border-bottom:3px solid var(--line);margin:0 2px}
+.lwline .hit{background:#ffd9a8;border-radius:8px;padding:0 4px}
+.picq{position:relative}.picq .q{position:absolute;right:18%;top:4%;background:#fff;border:3px solid var(--line);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:26px;font-weight:800;animation:up .3s ease-out}
+.thing.telling .swim{animation:tellswim 3s ease-in-out both !important}
+.thing.telling .bob{animation:tellhop .5s ease-in-out 6 !important}
+.thing.telling .turn{animation:tellturn 3s step-end both !important}
+@keyframes tellturn{0%{transform:scaleX(-1)}30%{transform:scaleX(1)}65%{transform:scaleX(-1)}}
+@keyframes tellswim{0%{transform:translateX(0)}30%{transform:translateX(70px)}65%{transform:translateX(-70px)}100%{transform:translateX(0)}}
+@keyframes tellhop{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-14px) scale(.96,1.05)}}
+.ripple ellipse{fill:none;stroke:#fff;stroke-width:3;opacity:0;animation:ripple 1.5s ease-out 2;transform-box:fill-box;transform-origin:50% 50%}
+.ripple ellipse:nth-child(2){animation-delay:.5s}
+@keyframes ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
 .letter{background:#fffdf6;border:2.5px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:18px}
 .letter p{margin:6px 0;font-size:22px;font-weight:700}.letter b{color:var(--accent)}
 .letter.heart{border-color:#e88aa3;background:#fff4f7}.letter.heart::before{content:'♥';display:block;text-align:center;color:#e86a8a;font-size:26px;line-height:1}
@@ -1276,10 +1293,10 @@ function drawVillage(){
   const items = ORDER.filter(id=>id==='ido'||id==='ike'||learned(id)).concat(parcelIds().filter(posOf)).concat(!learned('mailbox')&&looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
     const p=placeOf(id), worn=id==='mailbox'?(isDue('mailbox')||looseParcels().some(isDue)):isDue(id), unnamed=(id==='ido'||id==='ike')&&!learned(id);
     const mode=motionOf(id,p), walker=mode!=='still'&&p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
-    const cls=['thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
+    const cls=['thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',tellId===id&&Date.now()<tellUntil?'telling':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
     const q = id==='mailbox'&&unreadLetters().length ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><g stroke="${L}" stroke-width="2.2" stroke-linejoin="round"><rect x="-10" y="-112" width="20" height="14" rx="2" fill="#fff3dc"/><path d="M-10 -112 l10 8 l10 -8" fill="none"/></g></g>` : unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}${tellId===id&&Date.now()<tellUntil?'<g class="ripple"><ellipse cx="0" cy="-6" rx="40" ry="12"/><ellipse cx="0" cy="-6" rx="40" ry="12"/></g>':''}</g>`;
   }).join('');
   const street=CITY.some(learned)?`<path d="M-1350 362 H-820 V380 H-1350 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(26)].map((_,i)=>`<path d="M${-1340+i*20} 366 h12 M${-1330+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
   V.innerHTML = sky + street + bunting + items;
@@ -1890,11 +1907,13 @@ function openInfo(id){
     ${RESIZABLE.includes(id)?sizeRow(id):''}
     ${id==='watashi'?'<button class="big go" id="meBtn" style="background:#f7d6e4">Change my look</button>':''}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
+    ${canTell(id)?`<button class="big go" id="tellBtn" style="background:#cfe8f3">Tell <span lang="ja">${w.kana}</span> something</button>`:''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
     ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   speak(w.kana);
   $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
   $('practiceBtn').onclick=()=>startPractice(id);
+  const tb=$('tellBtn'); if(tb) tb.onclick=()=>openTell(id);
   const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
   const bb=$('buyBtn'); if(bb) bb.onclick=()=>shopGame(true);
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
@@ -2554,17 +2573,151 @@ function letterText(l){
   const w=wordOf(l.want), f=wordOf(l.from);
   const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
     :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいです。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
-  return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
+  return {html:body.map(x=>`<p>${lwMark(x)}</p>`).join(''), lw:LITTLE.filter(x=>x.inLetters&&body.some(b=>b.includes(x.kana))).map(x=>x.id), line:[w.kana,'が','ほしい','です'], say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
 function openLetter(i){
-  const l=letters()[i], w=wordOf(l.want), t=letterText(l); if(!l.read){ enc(l.want,'letter'); enc(l.from,'letter'); } l.read=true; save(); render();
+  const l=letters()[i], w=wordOf(l.want), t=letterText(l); if(!l.read){ enc(l.want,'letter'); enc(l.from,'letter'); t.lw.forEach(x=>lenc(x,'letter')); } l.read=true; save(); render();
   openSheet(`<div class="ctop"><span class="step">A letter</span>${closeBtn}</div>
     <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
       ${l.kind==='sun'?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
       <div class="sign"><span>${t.sign}</span><span class="pic" style="width:64px">${pictureSVG(l.from)}</span></div></div>
     <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}</div>
     ${l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">It is already here. Show them!</button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
+  card.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>openLittle(b.dataset.lw,t.line,()=>openLetter(i)));
   const b=$('lGo'); if(b) b.onclick=()=>{ if(learned(l.want)){ closeSheet(); scrollToThing(l.want); answerLetters(l.want); } else startLesson(l.want,'meet'); };
+}
+/* ============ LITTLE WORDS AND TELLING THE VILLAGE (grammar step 1; review/grammar-proposal.md) ============ */
+// Little words are the grammar bits the letters already use (が, です, ほしい) plus the first doing word, およぎます.
+// They live apart from WORDS: they never arrive as a thing, never sit in Look around, and never count as parcels.
+// Report Rule 7: particles enter inside whole lines she completes, never as rules. The English hint is short and hides once known.
+const LITTLE = [
+  {id:'p_ga',     kana:'が',       en:'comes right after who is doing it, or who wants it', inLetters:true, odd:['を','に']},
+  {id:'p_desu',   kana:'です',     en:'a polite ending, a bit like “it is”',                inLetters:true, odd:['ます','でした']},
+  {id:'p_hoshii', kana:'ほしい',   en:'wanted: 〜が ほしい means “I want 〜”',              inLetters:true, odd:['いくら','ください']},
+  {id:'v_oyogu',  kana:'およぎます', en:'swims (the polite way to say it)', verb:true,                 odd:['ください','ほしいです']},
+];
+const LW=Object.fromEntries(LITTLE.map(x=>[x.id,x]));
+const little=()=>S.little||(S.little={});
+const lLearned=id=>!!(S.little&&S.little[id]);
+function lenc(id,ctx){ if(!lLearned(id)) return; const e=(S.enc||(S.enc={}))[id]||(S.enc[id]={n:0,c:{}}); e.n++; e.c[ctx]=(e.c[ctx]||0)+1; save(); }
+function lLearn(id,ex){ little()[id]={learnedAt:now(),ex}; lenc(id,'lesson'); save(); }
+// in a letter line, each little word is a button she can tap (dotted until she has learned it)
+function lwMark(html){
+  const btn=x=>`<button class="lw ${lLearned(x.id)?'met':''}" data-lw="${x.id}">${x.kana}</button>`;
+  return html.replace(/<\/b>が/g,'</b>'+btn(LW.p_ga)).replace(/ほしい/g,btn(LW.p_hoshii)).replace(/です/g,btn(LW.p_desu));
+}
+// a line is a list of pieces, e.g. ['たいよう','が','ほしい','です']; written with a space after each particle chunk, as the letters are
+const lineText=toks=>toks.reduce((a,t,i)=>a+t+(i<toks.length-1&&['が','を','に','は','です'].includes(t)?' ':''),'');
+const lineHTML=(toks,hit,gap)=>toks.map((t,i)=>i===hit?(gap?'<span class="gap">&nbsp;</span>':`<span class="hit">${t}</span>`):t).reduce((a,t,i)=>a+t+(i<toks.length-1&&['が','を','に','は','です'].includes(toks[i])?' ':''),'');
+function openLittle(id,line,back){
+  const x=LW[id], toks=line||(little()[id]&&little()[id].ex)||[x.kana], hit=toks.indexOf(x.kana), known=isKnown(id);
+  openSheet(`<div class="ctop"><span class="step">A little word</span>${closeBtn}</div>
+    <div class="word" lang="ja">${x.kana}</div>
+    <div class="lwline" lang="ja">${lineHTML(toks,hit)}</div>
+    ${known?`<button class="link" id="hintBtn">What does it do?</button><div class="en" id="hintTx" hidden>${x.en}</div>`:`<div class="en">${x.en}</div>`}
+    <div class="row">${hearBtn(x)}${synth?`<button class="hear" data-say="${lineText(toks)}">Hear the line</button>`:''}</div>
+    <button class="big go" id="lwGo">${lLearned(id)?'Practice':'Learn this little word'}</button>
+    ${back?'<button class="link" id="lwBack">Back</button>':''}`,false);
+  speak(x.kana);
+  const hb=$('hintBtn'); if(hb) hb.onclick=()=>{ hb.hidden=true; $('hintTx').hidden=false; };
+  $('lwGo').onclick=()=>littleLesson(id,toks,lLearned(id),back);
+  const bb=$('lwBack'); if(bb) bb.onclick=back;
+}
+// two doors: pick the little word for the gap, then write the whole line
+function littleLesson(id,toks,practice,then){
+  const x=LW[id], hit=Math.max(0,toks.indexOf(x.kana)), lab=n=>`${practice?'Practice':'Little word'} · ${n} of 2`;
+  const opts=[x.kana,...x.odd].sort(()=>Math.random()-.5);
+  openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
+    <div class="prompt">Which little word goes here?</div>
+    <div class="lwline" lang="ja">${lineHTML(toks,hit,true)}</div>
+    <div class="row">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o}">${o}</button>`).join('')}</div>
+    <div class="note" id="note"></div>`,false);
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===x.kana){ b.classList.add('yes'); speak(lineText(toks)); setTimeout(write,1100); }
+    else { b.classList.add('no'); b.disabled=true; speak(lineText(toks)); setNoteHTML(`Listen: <span lang="ja">${lineText(toks)}</span>`,''); }
+  });
+  function write(){
+    const ans={kana:toks.join(''),alt:[],kanji:[],en:x.en}; let tries=0;
+    typed='';
+    openSheet(`<div class="ctop"><span class="step">${lab(2)}</span>${closeBtn}</div>
+      <div class="prompt">Now write the whole line.</div>
+      <div class="lwline" lang="ja" style="color:var(--soft)">${lineHTML(toks,hit)}</div>
+      <div class="fieldwrap">${fieldHTML()}</div>
+      <div class="note" id="note"></div>`,(kata=false,!phoneKb));
+    wireField(); autoW=ans; hintTarget=ans.kana;
+    onSubmit=t=>{
+      if(check(ans,t).ok){ onSubmit=null; speak(lineText(toks)); setNoteHTML('<span class="okmark">✓</span>'+(practice?'correct':'a new little word'),'good');
+        if(practice) lenc(id,'practice'); else lLearn(id,toks);
+        setTimeout(()=>{ if(then) then(); else closeSheet(); if(!practice) toast(x.kana,x.verb?'A new word! Now you can tell the village.':'A new little word! It is on the Little words shelf in the menu.'); },1300); return; }
+      tries++; setNoteHTML(promptFor(ans,t,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);
+    };
+  }
+}
+function openShelf(){
+  const ids=LITTLE.filter(x=>lLearned(x.id));
+  openSheet(`<div class="ctop"><span class="step">Little words</span>${closeBtn}</div>
+    ${ids.length?`<div class="prompt">The little words you have learned</div>
+    <div class="row" style="flex-wrap:wrap">${ids.map(x=>`<button class="choice" lang="ja" data-lw="${x.id}">${x.kana}</button>`).join('')}</div>`
+    :'<div class="note">Little words like <span lang="ja">が</span> and <span lang="ja">です</span> turn up in your letters. Tap one in a letter to learn it.</div>'}`,false);
+  card.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>openLittle(b.dataset.lw,null,openShelf));
+}
+// Tell the village: she says 〜が およぎます and the one she named does it.
+const TELL_SWIM=['koi','sakana','ahiru','kame'];
+let tellId=null, tellUntil=0;
+const canTell=id=>TELL_SWIM.includes(id)&&!!placeOf(id)&&motionOf(id,placeOf(id))==='swim';
+function openTell(id){
+  const w=wordOf(id);
+  if(lLearned('v_oyogu')) return tellBuild(id);
+  // the doing word is met in its scene: the koi is already swimming
+  openSheet(`<div class="ctop"><span class="step">Something new</span>${closeBtn}</div>
+    <div class="pic">${pictureSVG(id)}</div>
+    <div class="prompt"><span lang="ja">${w.kana}</span> is swimming. Here is how to say it:</div>
+    <div class="word" lang="ja">およぎます</div>
+    <div class="en">${LW.v_oyogu.en}</div>
+    <div class="row">${hearBtn(LW.v_oyogu)}</div>
+    <button class="big go" id="vGo">Learn <span lang="ja">およぎます</span></button>`,false);
+  speak('およぎます');
+  $('vGo').onclick=()=>littleLesson('v_oyogu',[w.kana,'が','およぎます'],false,()=>tellBuild(id));
+}
+function tellBuild(id){
+  const w=wordOf(id), N=toHira(w.kana), V='およぎます', toks=[w.kana,'が',V], line=lineText(toks), first=!lLearned('p_ga');
+  const ans={kana:toks.join(''),alt:[],kanji:[],en:'swims'};
+  const tiles=[w.kana,'が','を',V].sort(()=>Math.random()-.5); let tries=0;
+  typed='';
+  openSheet(`<div class="ctop"><span class="step">Tell the village</span>${closeBtn}</div>
+    <div class="pic picq" id="tellPic">${pictureSVG(id)}</div>
+    <div class="prompt">Tell <span lang="ja">${w.kana}</span> to swim.</div>
+    ${first?`<div class="note">Say who, then the little word <b lang="ja">が</b>, then what they do: <button class="hear" data-say="${line}" lang="ja">${line}</button></div>`:''}
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="row" style="flex-wrap:wrap">${tiles.map(t=>`<button class="choice" lang="ja" data-t="${t}" style="font-size:17px">${t}</button>`).join('')}</div>
+    <div class="note" id="note"></div>`,(kata=false,!phoneKb));
+  wireField(); card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>addTyped(b.dataset.t));
+  autoW=ans; hintTarget=ans.kana;
+  const puzzled=()=>{ const p=$('tellPic'); if(p&&!p.querySelector('.q')) p.insertAdjacentHTML('beforeend','<span class="q">？</span>'); };
+  const glow=t=>card.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('glow',b.dataset.t===t));
+  const clearTry=()=>{ typed=''; const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; showTyped(); if(!phoneKb) cands(); };
+  onSubmit=t=>{
+    const h=toHira(clean(t));
+    // whatever she says that makes sense, the village does; nothing is ever marked wrong
+    if(h===N+'が'+V||h===N+'は'+V||h===N+V){ onSubmit=null;
+      if(h===N+'が'+V){ if(first) lLearn('p_ga',toks); else lenc('p_ga','tell'); }
+      lenc('v_oyogu','tell'); enc(id,'tell');
+      closeSheet(); performSwim(id, h===N+'が'+V?line:h===N+'は'+V?`${w.kana}は ${V}`:`${w.kana} ${V}`);
+      if(h===N+'が'+V&&first) setTimeout(()=>toast('が','A new little word! It comes right after who is doing it.'),3400);
+      else if(h===N+'は'+V) setTimeout(()=>toast('は','That works too! は is another little word. You will meet it in stories.'),3400);
+      else if(h===N+V) setTimeout(()=>toast(line,`${w.kana} understood! Next time, add が after ${w.kana} to say who.`),3400);
+      return; }
+    tries++; clearTry(); hintAfterMiss(tries);
+    if(h===N+'を'+V){ puzzled(); glow('が'); setNoteHTML(`<span lang="ja">${w.kana}</span> looks puzzled. <span lang="ja">を</span> is for the thing something is done to. Who is swimming?`,'warm'); return; }
+    if(h.startsWith(toHira(V))){ puzzled(); glow(w.kana); setNoteHTML(`<span lang="ja">${w.kana}</span> is waiting to hear who first. In Japanese, the doing word comes last.`,'warm'); return; }
+    { let acc=''; const need=toks.find(x=>{ const ok=h.startsWith(acc+toHira(x)); acc+=toHira(x); return !ok; }); glow(need||'が'); }
+    setNoteHTML(tries>=2?`Try <b lang="ja">${line}</b>.`:promptFor(ans,t,1).html,'warm');
+  };
+}
+function performSwim(id,line){
+  tellId=id; tellUntil=Date.now()+3200; render(); scrollToThing(id);
+  setTimeout(()=>sayBubble(id,line),250);
+  setTimeout(()=>{ const g=V.querySelector(`.thing[data-id="${id}"]`); if(g) g.classList.remove('telling'); const r=g&&g.querySelector('.ripple'); if(r) r.remove(); tellId=null; },3300);
 }
 function openMail(){
   const ids=looseParcels(), ls=letters();
@@ -2602,6 +2755,7 @@ function openMenu(){
     <div class="step" style="margin-top:6px">Your towns</div>
     ${ids.map(row).join('')}
     <button class="big alt" id="newTownBtn">Start a new town</button>
+    <button class="big alt" id="littleBtn">Little words <span lang="ja">が です</span> · ${Object.keys(S.little||{}).length}</button>
     <button class="big alt" id="wantedBtn">Wanted list · ${(ALL.wanted||[]).length}</button>
     <div class="note" id="note"></div>
     <div class="step" style="margin-top:6px">Settings</div>
@@ -2618,6 +2772,7 @@ function openMenu(){
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
   $('wantedBtn').onclick=()=>openWanted();
+  $('littleBtn').onclick=()=>openShelf();
   card.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{ if(b.dataset.town!==ALL.current){ switchTown(b.dataset.town); closeSheet(); render(); scrollHome(); toast('',`Welcome back to ${esc(S.name)}.`);} });
   card.querySelectorAll('[data-del]').forEach(b=>{let sure=false;b.onclick=()=>{
     const t=ALL.towns[b.dataset.del];

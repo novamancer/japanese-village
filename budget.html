@@ -57,7 +57,7 @@
 
   <div class="panel small">
     <b>How it decides.</b> A word is <b>met</b> once she has finished its lesson. It is <b>known</b> after about 8 encounters in at least 3 different places in the game (lesson, practice, mend, letter, shop, shopping, beat game, rhyme game). Only known words count toward the budget (report rule R4).
-    Particles and grammar bits (は, を, です…) count as words like any other, so until the game teaches them they count as new.
+    Particles and grammar bits (は, を, です…) count as words like any other. The ones the game teaches as little words (が, です, ほしい) are met and known the same way as other words; the rest count as new until the game teaches them.
     A short line may have at most 1 new word; a story or letter needs at least 98% known words (report rule R9). Agreed with Myriad, Dec 18 2026.
   </div>
 </main>
@@ -67,11 +67,13 @@ const $=id=>document.getElementById(id);
 const KEY='japaneseVillage.towns.v2';
 const toHira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 // The game's own word list, read straight out of index.html so the two never drift apart.
-let WORDS=[];
+let WORDS=[], LITTLE=[];
 try{
   const html=await (await fetch('index.html',{cache:'no-store'})).text();
   const m=html.match(/const WORDS = (\[[\s\S]*?\n\]);/);
   WORDS=Function('return '+m[1])();
+  // little words the game teaches (grammar step 1): が, です, ほしい, およぎます
+  const lm=html.match(/const LITTLE = (\[[\s\S]*?\n\]);/); if(lm) LITTLE=Function('return '+lm[1])();
 }catch(e){ $('out').innerHTML='<b>Could not read the game\'s word list.</b> Open this page from the village site.'; return; }
 // Price numbers she can say are compounds of number words (さん + ひゃく = さんびゃく).
 const NUMID={1:'ichi',2:'ni',3:'san',4:'yon',5:'go',6:'roku',7:'nana',8:'hachi8',9:'kyuu',10:'juu',100:'hyaku',1000:'sen',10000:'man'};
@@ -87,6 +89,7 @@ const GRAMMAR={は:'topic marker',が:'subject marker',を:'object marker',に:'
 const LEX=new Map(); // hiragana form -> {kind, ids, kana, en}
 const add=(form,v)=>{ const h=toHira(form); if(!LEX.has(h)||v.kind==='game') LEX.set(h,v); };
 WORDS.forEach(w=>[w.kana,...(w.alt||[])].forEach(f=>add(f,{kind:'game',ids:[w.id],kana:w.kana,en:w.en})));
+LITTLE.forEach(w=>add(w.kana,{kind:'game',ids:[w.id],kana:w.kana,en:w.en}));
 for(const [unit,list] of Object.entries(TAB)) list.forEach((k,i)=>{ const m=i+1, u=+unit;
   const ids=(m===1&&u!==10000?[]:[NUMID[m]]).concat(NUMID[u]); add(k,{kind:'game',ids,kana:k,en:String(m*u)});
   add(k+'えん',{kind:'game',ids:ids.concat('en'),kana:k+'えん',en:'¥'+(m*u).toLocaleString('en-US')}); });
@@ -115,7 +118,7 @@ const pickTown=()=>{ S=ALL&&ALL.towns[$('town').value||ALL.current]||null;
   ALL&&ALL.extra&&Object.entries(ALL.extra).forEach(([id,w])=>w&&w.kana&&add(w.kana,{kind:'game',ids:[id],kana:w.kana,en:w.en||''}));
   const n=S?Object.keys(S.words||{}).length:0, k=S?Object.keys(S.words||{}).filter(isKnown).length:0;
   $('srcNote').textContent=S?`${n} words met, ${k} known.`:'Zero baseline: no words are met or known yet.'; run(); };
-const met=id=>!!(S&&S.words&&S.words[id]);
+const met=id=>!!(S&&((S.words&&S.words[id])||(S.little&&S.little[id])));
 const isKnown=id=>{ const e=S&&S.enc&&S.enc[id]; return met(id)&&!!e&&e.n>=8&&Object.keys(e.c||{}).length>=3; };
 $('src').onchange=()=>{ const v=$('src').value; $('file').hidden=v!=='file'; $('town').hidden=true;
   if(v==='zero'){ ALL=null; S=null; pickTown(); }
