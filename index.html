@@ -29,8 +29,13 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .pill b{font-size:20px}
 header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);font-weight:700}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
-#stage{flex:1;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#stagewrap{flex:1;position:relative;min-height:0}
+#stage{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #stage::-webkit-scrollbar{display:none}
+#zoom{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#zoom button{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--line);opacity:.94}
+#zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#zoom button[disabled]{opacity:.35;box-shadow:none}
 #village{position:absolute;left:0;top:0;height:100%;display:block}
 footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 #status{text-align:center;font-size:15px;color:var(--soft);min-height:22px}
@@ -248,7 +253,10 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <h1>Japanese Village</h1>
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
-  <div id="stage"><svg id="village" viewBox="-800 0 1520 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+  <div id="stagewrap">
+    <div id="stage"><svg id="village" viewBox="-800 0 1520 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+    <div id="zoom"><button id="zoomIn" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6M10 7v6"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6"/></svg></button></div>
+  </div>
   <footer>
     <div id="status"></div>
     <button class="big" id="learnBtn">Learn a new word</button>
@@ -1129,6 +1137,7 @@ const V=document.getElementById('village');
 let popId=null, mendId=null;
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
+  <rect x="-840" y="-2000" width="1960" height="1700" fill="#d9eef6"/>
   <rect x="-840" y="-400" width="1960" height="1400" fill="#fdf3e1"/>
   <rect x="-840" y="-400" width="1960" height="660" fill="url(#sky)"/>
   <path d="M-840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-840 1000 Z" fill="#cfe6bf"/>
@@ -1214,10 +1223,24 @@ function putTag(g){
   }
 }
 const stage=document.getElementById('stage');
+// Zoom (build 6, Lia: zoom out further). VH is how much of the world shows top to bottom: 560 is the old, closest view.
+// Zooming out shows more sky and more of the village side to side, until the whole village fits the screen width.
+let VH=560;
+const hMax=()=>Math.max(560, Math.min(1600, VW*stage.clientHeight/Math.max(1,stage.clientWidth)));
 function sizeStage(){
   const h=stage.clientHeight, w=stage.clientWidth;
-  V.style.width=Math.max(w, Math.round(h*VW/560))+'px';
+  VH=Math.min(Math.max(VH,560),hMax());
+  V.setAttribute('viewBox',`${VX0} ${560-VH} ${VW} ${VH}`);
+  V.style.width=Math.max(w, Math.round(h*VW/VH))+'px';
+  const zi=document.getElementById('zoomIn'), zo=document.getElementById('zoomOut'); if(zi){ zi.disabled=VH<=560.5; zo.disabled=VH>=hMax()-0.5; }
 }
+function setZoom(H,fx){ // fx: the screen x (inside the stage) that should stay put
+  const r=stage.getBoundingClientRect(); if(fx==null) fx=r.width/2;
+  const frac=(stage.scrollLeft+fx)/Math.max(1,V.clientWidth);
+  VH=H; sizeStage(); stage.scrollLeft=frac*V.clientWidth-fx;
+  if(typeof ALL!=='undefined'&&ALL){ ALL.zoomH=Math.round(VH); clearTimeout(setZoom.t); setZoom.t=setTimeout(save,400); }
+}
+
 function scrollHome(){ stage.scrollTo({left:Math.max(0,(180-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 function scrollToThing(id){
   if(!placeOf(id)) id='mailbox';
@@ -2525,7 +2548,18 @@ function welcome(){
   $('okBtn').onclick=()=>{S.welcomed=true;save();closeSheet()};
 }
 
-load(); mailTick(0); render(); scrollHome(); welcome();
+$('zoomIn').onclick=()=>setZoom(VH/1.3);
+$('zoomOut').onclick=()=>setZoom(VH*1.3);
+// trackpad pinch and ctrl + scroll wheel zoom the village, not the page
+stage.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); setZoom(VH*Math.exp(e.deltaY*0.01),e.clientX-stage.getBoundingClientRect().left); },{passive:false});
+// two-finger pinch on a phone
+let pinch=null;
+const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+stage.addEventListener('touchstart',e=>{ if(e.touches.length===2) pinch={d:tdist(e.touches),h:VH}; },{passive:true});
+stage.addEventListener('touchmove',e=>{ if(!pinch||e.touches.length!==2) return; e.preventDefault();
+  const mx=(e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left; setZoom(pinch.h*pinch.d/tdist(e.touches),mx); },{passive:false});
+stage.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch=null; });
+load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollHome(); welcome();
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
