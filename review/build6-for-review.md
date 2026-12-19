@@ -192,3 +192,10 @@ Lia approved question 10 as proposed, asked that towns she is not in pause in ti
 - "You've saved ¥X. Nice!" now only shows when the savings changed since the last welcome back.
 - A rumor she did not follow is not told again next time when there is another one to tell (it still waits in Look around until a new rumor replaces it).
 - **For Amelia (design, not built)**: after a 4-day gap all 22 words were worn: 22 mends in a row, about 70 seconds with the phone keyboard. A cap on how much can wear during one long absence might fit "gentler wear".
+
+### Round 4c (Dec 19): Lia's mend cap, and the professor's read (the playtest thread)
+
+- **Mending is capped at four (Lia: "mending should be capped to four needed")**: at most four things are worn at once. Anything else that comes due waits, four a day, over the following days. After a 4-day gap with 22 words due, she sees 4 worn things, then up to 4 more each day.
+- **A miss brings the word back sooner (P1; Lia: "definitely")**: a missed mend, or Show me, keeps the word's step but brings it back the next day instead of a whole gap later. The clean mend after a miss keeps the step (the word re-earns its gap); only a second miss in a row moves it back, as before.
+- **The lesson's other two choices (P5)** now look like the word where possible (shared kana, same length), then words she knows; numbers are never used. For ねこ: こねこ and ふね.
+- **Letters answered without reading (P3)** went to the other thread, which owns letters.

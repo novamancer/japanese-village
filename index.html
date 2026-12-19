@@ -599,9 +599,11 @@ function enc(id,ctx){ if(!id||!learned(id)) return; const e=(S.enc||(S.enc={}))[
 const isKnown=id=>{ const e=S.enc&&S.enc[id]; return !!e&&e.n>=KNOWN_N&&Object.keys(e.c).length>=KNOWN_CTX; };
 function review(id,clean){
   const r=S.words[id]; r.reviews++; enc(id,'mend');
-  if(clean){ r.step=Math.min(r.step+1,INTERVALS.length-1); r.missRun=0; }
-  else { r.misses++; r.missRun=(r.missRun||0)+1; if(r.missRun>=2){ r.step=Math.max(r.step-1,0); r.missRun=0; } }
-  r.due=now()+INTERVALS[r.step]*DAY; save();
+  // Research rule 3 (professor's read, Dec 19): a word she missed comes back the next day instead of a whole interval later;
+  // the clean mend after a miss keeps its step (it re-earns its gap) and only a second miss in a row moves it back (Amelia: gentler).
+  if(clean){ if(!r.relearn) r.step=Math.min(r.step+1,INTERVALS.length-1); r.missRun=0; r.relearn=false; r.due=now()+INTERVALS[r.step]*DAY; }
+  else { r.misses++; r.missRun=(r.missRun||0)+1; if(r.missRun>=2){ r.step=Math.max(r.step-1,0); r.missRun=0; } r.relearn=true; r.due=now()+DAY; }
+  save();
 }
 
 /* ============ KANA HELPERS ============ */
@@ -1667,7 +1669,17 @@ function hud(){
   b.disabled=!learned('ido');
   b.textContent='Learn a new word';
 }
-function render(){drawVillage();hud()}
+// Lia (Dec 19): mending is capped at four. At most four things are worn at once; anything else that comes due waits,
+// four a day, over the following days, so coming back after a long gap means four mends, not twenty.
+const WEAR_CAP=4;
+function capWear(){
+  if(!S||!S.words) return;
+  const due=Object.keys(S.words).filter(isDue).sort((a,b)=>S.words[a].due-S.words[b].due);
+  if(due.length<=WEAR_CAP) return;
+  due.slice(WEAR_CAP).forEach((id,i)=>{ S.words[id].due=now()+(1+Math.floor(i/WEAR_CAP))*DAY+Math.floor(Math.random()*3600e3); });
+  save();
+}
+function render(){capWear();drawVillage();hud()}
 $('walletPill').onclick=()=>walletInfo();
 $('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(d)};
 let toastT;
@@ -1917,7 +1929,9 @@ function startLesson(id,step,practice){
     guideLesson(id,'meet',practice);
   }
   if(step==='match'){
-    const others=WORDS.filter(x=>x.id!==id&&x.kana!==w.kana).sort(()=>Math.random()-.5).slice(0,2);
+    // professor's read (P5): the other two choices look like it where possible (shared kana, same length), then words she knows
+    const kset=new Set([...toHira(w.kana)]), near=x=>[...toHira(x.kana)].filter(c=>kset.has(c)).length*2+(x.kana.length===w.kana.length?1:0)+(learned(x.id)?1:0);
+    const others=WORDS.filter(x=>x.id!==id&&x.kana!==w.kana&&!x.num).sort(()=>Math.random()-.5).sort((a,b)=>near(b)-near(a)).slice(0,2);
     const opts=[w,...others].sort(()=>Math.random()-.5);
     openSheet(`<div class="ctop"><span class="step">${lab(2)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
