@@ -107,7 +107,7 @@ This isn't in Genki L1 to 4 (Genki reaches food preferences in L5 and 〜てい�
 | ハム, ベーコン, ソーセージ | ham, bacon, sausage | common in salads, sandwiches, pizza and breakfast sets |
 | とんこつ, とりがら | pork-bone / chicken-bone broth | ramen soup bases |
 
-**Words for what she eats:** さかな ✓ (village has it), まぐろ (tuna, sushi and sashimi) and ツナ (canned tuna, e.g. ツナマヨ onigiri), とうふ, たまご ✓, ぎゅうにゅう ✓, チーズ, やさい, plus だし (soup stock, usually fish and kelp, so usually fine) and かつおぶし (bonito flakes: fish, fine).
+**Words for what she eats:** さかな ✓ (village has it), まぐろ (tuna, sushi and sashimi) and ツナ (canned tuna, e.g. ツナマヨ onigiri), seafood (Lia confirmed 19 Dec that she eats all of these): えび (shrimp), いか (squid), たこ (octopus), かい (shellfish), とうふ, たまご ✓, ぎゅうにゅう ✓, チーズ, やさい, plus だし (soup stock, usually fish and kelp, so usually fine) and かつおぶし (bonito flakes: fish, fine).
 
 **Phrases (taught as whole chunks, never as rules):**
 
@@ -121,6 +121,7 @@ This isn't in Genki L1 to 4 (Genki reaches food preferences in L5 and 〜てい�
 | にく なしで おねがいします | Without meat, please | ordering |
 | だしは さかなですか | Is the stock fish? | ramen, soups, curry |
 | さかなは だいじょうぶです / たまごは だいじょうぶです | Fish is fine / Eggs are fine | reassuring the cook |
+| サーモンは すきじゃないです | I don't like salmon | optional, a preference rather than a rule (Lia: incidental). Also teaches さけ / サーモン for menus. Genki L5 grammar (すき), chunk only |
 
 **Hidden meat to know about** (from the travel guides below): ramen broth is usually pork or chicken bone; Japanese curry often has meat in the sauce even when vegetable; ちゃわんむし (egg custard) often hides chicken; オムライス may have chicken in the rice; salads and pizza often carry ハム or ベーコン. Dashi and bonito flakes are fish, so they are fine for her.
 
@@ -157,7 +158,7 @@ Each build is about one Genki lesson's worth of situations, plus the matching gr
 Lia's next-build idea is building interiors, starting with the cafe as a spawned building (カフェ) where she builds the counter, menu and so on. That is exactly where the diet strand belongs, so it comes first.
 
 - **Inside the cafe she builds** the counter, tables and a **menu board** (メニュー). Each dish she adds to the menu is a word with a picture, and its card shows its **ingredients** as small icons with their words.
-- **Food and drink words** (Genki L2 and L3 plus the diet list): おちゃ, コーヒー, みず ✓, ごはん, パン ✓, やさい, とうふ, まぐろ, ツナ, チーズ, たまご ✓, ぎゅうにゅう ✓, アイスクリーム, おにぎり, すし, and the meat words: にく, ぎゅうにく, とりにく, ぶたにく, ラム, かも, ハム, ベーコン, ソーセージ. Dishes such as とんかつ, ぎゅうどん, からあげ and ハンバーガー can go on the menu, so the meat words are met where she will really see them: on a menu.
+- **Food and drink words** (Genki L2 and L3 plus the diet list): おちゃ, コーヒー, みず ✓, ごはん, パン ✓, やさい, とうふ, まぐろ, ツナ, えび, いか, たこ, かい, チーズ, たまご ✓, ぎゅうにゅう ✓, アイスクリーム, おにぎり, すし, and the meat words: にく, ぎゅうにく, とりにく, ぶたにく, ラム, かも, ハム, ベーコン, ソーセージ. Dishes such as とんかつ, ぎゅうどん, からあげ and ハンバーガー can go on the menu, so the meat words are met where she will really see them: on a menu.
 - **Words inside words** (the game already has this feature) carry the link: ぶたにく contains ぶた, とりにく contains とり, so the meat words build on animals she knows. Whether the menu shows the animal or only the food is a tone question (open question 8).
 - **Customers with diets.** Some customers (and later わたし herself) don't eat meat. A customer looks at a dish and asks これは にくが はいっていますか. She checks the ingredient icons and answers はい、はいっています or いいえ、はいっていません. She learns both sides of the exchange.
 - **No failure:** if she serves meat to a customer who doesn't eat it, the customer just says あ、にくは たべません…, smiles, and asks for something else (さかなは だいじょうぶです). Nothing is lost; the hint ladder lights the right dish if she's stuck.
@@ -254,7 +255,7 @@ A first quarter expects about 30 kanji. The village rule is kana only. Every one
 7. **Coverage check:** should budget.html gain a "Genki L1 to 4" target list, so the gap can be measured as builds land?
 8. **Meat words and the farm animals:** the village's うし, ぶた, にわとり and あひる are cute residents. Should the menu and word cards link ぶたにく to ぶた (words inside words, honest and memorable), or show only food pictures and leave the link to the kana?
 9. **たべません or たべられません:** which should she produce first? たべません is the Genki L3 form and simpler; たべられません ("can't eat") is what guides recommend in restaurants because staff take it more seriously. Proposed: たべません in village sentences, たべられません as the restaurant chunk.
-10. **Seafood edges:** does "fish" include shrimp, squid, octopus and shellfish (えび, いか, たこ, かい) for Lia? They are everywhere in Japanese food, so they're worth adding either as "eats" or "doesn't eat".
+10. **Seafood (answered by Lia, 19 Dec):** she eats shrimp, squid, octopus and shellfish, so えび, いか, たこ and かい are "eats" words. She doesn't like salmon (incidental), so サーモンは すきじゃないです is an optional chunk. Myriad: should it come in build 7 or wait for Genki L5's すき?
 
 ## 8. Rulings for Amelia (after Myriad's review)
 
