@@ -253,5 +253,9 @@ Screens
 - Welcome back's "Do you remember…?" row doesn't ask the same word twice.
 - Wish web: the penguin's freezer wish needs ゆき as well as こおり (Newbie learned こおり first and got the freezer wish out of order).
 
-- Sheets: C29 (wording), C30 (screens). Checks: preflight 25 of 25, 0 errors.
+Residents (the Storyteller's bug S1)
+- A resident now goes to a thing they love when it arrives, wherever it lands, and says 〜、だいすき！ (before, only a thing moved by hand set it off). It works both ways: the carrot arriving near the rabbit, or the rabbit arriving where a carrot is. Moving by hand still works as before.
+- While a resident talks, the labels step aside and the speaker comes to the front, so the bubble is never covered.
+
+- Sheets: C29 (wording), C30 (screens), C31 (loves on arrival). Checks: preflight 25 of 25, 0 errors.
 - Not bugs, written up as proposals for Lia, Amelia and Myriad (see the proposals doc): ordering as the customer, things to spend the wallet on, letters that feel random, pacing toward "known", tab names as interface words, holding wish words out of Look around. The ending has its own proposal.

@@ -266,6 +266,7 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 body:has(#sheet.open) #placebar{display:none!important}
 [lang="ja"],.letter,.sayline,.jp,.ja2{word-break:keep-all;overflow-wrap:break-word}
 button[lang="ja"]{overflow-wrap:normal}
+#village .tagspot{transition:opacity .3s} #village.saying .tagspot{opacity:0}
 .ctoast{background:#fff8e6;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700;text-align:center;flex:none;overflow:hidden;max-height:260px;animation:up .3s ease-out;transition:max-height .35s,opacity .3s,padding .35s,margin .35s,border-width .35s}
 .ctoast .jp{font-size:24px;display:block}
 .ctoast.out{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-12px}
@@ -2375,6 +2376,8 @@ function arrive(id,note){
   closeSheet(); learn(id); if(lostPurse){ S.purse='lost'; if(!S.pos) S.pos={}; S.pos.okane={...PURSE_DROP}; save(); }
   const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
+  // Storyteller (7.5 playtest): residents only reacted to a loved thing moved by hand. Now they go to it when it arrives, wherever it lands.
+  setTimeout(()=>{ if(!placing&&!sheet.classList.contains('open')) lovesNear(id,true); },1900);
   let line=ARRIVE[id]||'A parcel came from the town!', ja=ARRIVE_JA[id]||'まちから こづつみが きました！';
   if(COLOR_IDS.includes(id)&&id!=='iro'){ line+=learned('iro')?' Now you can recolor with it.':' Learn いろ (color) and you can paint with it.'; ja+=learned('iro')?' これで いろを かえられます。':' 「いろ」を おぼえたら ぬれます。'; }
   if(POND_LIFE.includes(id)&&!learned('ike')){ line=learned('kawa')?'It is waiting in the river until there is a pond.':'It is waiting in a little tub until there is a pond.'; ja=learned('kawa')?'いけが できるまで、かわで まって います。':'いけが できるまで、ちいさな たらいで まって います。'; }
@@ -2431,7 +2434,9 @@ function sayBubble(who,line){
     <path d="M-6 -3.5 L-1 6 L5 -3.5" fill="#fff" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-5" y="-6" width="9" height="3.5" fill="#fff"/>
     <text x="0" y="-11" text-anchor="middle" font-size="15" font-weight="800" fill="#4a382c" lang="ja">${esc(line)}</text></g></g>`);
   speak(line);
-  setTimeout(()=>g.querySelectorAll('.say').forEach(x=>x.remove()),5200);
+  // playtest (7.5): labels drawn later covered the bubble. The speaker comes to the front and labels step aside while it talks.
+  g.parentNode.appendChild(g); V.classList.add('saying'); clearTimeout(sayBubble.t);
+  sayBubble.t=setTimeout(()=>{ V.classList.remove('saying'); g.querySelectorAll('.say').forEach(x=>x.remove()); },5200);
 }
 /* ============ THE MAILBOX AS THE TUTORIAL'S NEXT STEP (Amelia, Dec 18) ============ */
 // the well teaches how to play; then the first one who could send mail moves in, and the game suggests a mailbox,
@@ -2603,12 +2608,12 @@ const LOVES={
   neko:['koneko'], inu:['koinu'], pengin:['koori'], akachan:['gyuunyuu'], onnako:['candy'],
 };
 const LOVE_NEAR=300;
-function lovesNear(placed){
+function lovesNear(placed,far){
   if(!S||placing) return false;
   const pairs=[];
   for(const who in LOVES) for(const f of LOVES[who]) if((placed===who||placed===f)&&learned(who)&&learned(f)&&!isDue(who)) pairs.push([who,f]);
   let best=null;
-  for(const [who,f] of pairs){ const a=placeOf(who), h=placeOf(f); if(!a||!h) continue; const d=Math.hypot(a.x-h.x,a.y-h.y); if(d<=LOVE_NEAR&&(!best||d<best.d)) best={who,f,d,a,h}; }
+  for(const [who,f] of pairs){ const a=placeOf(who), h=placeOf(f); if(!a||!h) continue; const d=Math.hypot(a.x-h.x,a.y-h.y); if((far||d<=LOVE_NEAR)&&(!best||d<best.d)) best={who,f,d,a,h}; }
   if(!best) return false;
   const {who,f,a,h}=best, fly=who==='hachi', side=a.x<=h.x?-1:1;
   const tx=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,h.x+side*(fly?14:Math.max(28,24*(h.s||1)+16*(a.s||1)))))), ty=Math.round(fly?h.y-34*(h.s||1)-10:Math.min(548,Math.max(150,h.y-3)));
