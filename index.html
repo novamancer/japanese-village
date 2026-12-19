@@ -811,6 +811,21 @@ function speak(text){
   try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;synth.speak(u)}catch(e){}
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// Lia (Dec 18 10:41 PM): the mic didn't work for her. Inside an app's built-in browser (Android WebView, "; wv)" in its
+// user agent) speech recognition usually exists but is refused, so say why, and offer to open the game in Chrome.
+const IN_WEBVIEW=/; wv\)/.test(navigator.userAgent), ON_ANDROID=/Android/.test(navigator.userAgent);
+const CHROME_LINK=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+function micTrouble(err){
+  const open=ON_ANDROID&&location.protocol==='https:'?` <a href="${CHROME_LINK}">Open the game in Chrome</a> to use the mic.`:'';
+  if(IN_WEBVIEW&&(err==='not-allowed'||err==='service-not-allowed'||err==='start'||err==='silent')) return 'This app\'s built-in browser won\'t let the game use the mic.'+(open||' Open the game in your phone\'s browser to use it.')+' Typing works just as well.';
+  return ({ 'not-allowed':'The microphone is blocked for this page. Allow it in your browser\'s site settings, then try again.'+(IN_WEBVIEW?open:''),
+    'service-not-allowed':'This browser won\'t do speech recognition here.'+(open||'')+' Typing works just as well.',
+    'audio-capture':'No microphone was found. Typing works just as well.',
+    'network':'Speech recognition needs the internet. Check your connection, then try again.',
+    'language-not-supported':'Japanese speech recognition isn\'t installed on this phone. Typing works just as well.',
+    'start':'The microphone is not available here. Typing works just as well.',
+    'silent':'The microphone didn\'t start.'+(open||'')+' Typing works just as well.' })[err] || 'I did not catch that. Try again, or type it.';
+}
 
 /* ============ DRAWING (original chibi pieces, vector only) ============ */
 const L='#5b4636';
@@ -2050,6 +2065,17 @@ function wireField(){
 /* ============ SPEECH RECOGNITION (when the phone offers it) ============ */
 let rec=null;
 function stopListen(){try{rec&&rec.abort()}catch(e){} rec=null; const m=$('micBtn'); if(m){ m.classList.remove('on'); if(m.dataset.label) m.textContent=m.dataset.label; }}
+let micLast=null;
+function micCheck(){
+  const info=[`Speech recognition: ${SR?'yes':'no'}`,`App browser (WebView): ${IN_WEBVIEW?'yes':'no'}`,`Android: ${ON_ANDROID?'yes':'no'}`,`Last mic problem: ${micLast||'none'}`].join('<br>');
+  openSheet(`<div class="ctop"><span class="step">Microphone check</span>${closeBtn}</div>
+    <div class="prompt">Tap the mic and say <b lang="ja">ねこ</b>.</div>
+    <div class="row">${SR?'<button class="hear" id="micBtn" style="background:var(--butter)">🎤 Say it</button>':''}</div>
+    <div class="note" id="note">${SR?'':micTrouble('start')}</div>
+    <div class="note" style="font-size:13px;text-align:left">${info}</div>`,false);
+  currentWord=wordOf('neko'); onSubmit=()=>setNoteHTML('<span class="okmark">✓</span>The microphone works!','good');
+  const mb=$('micBtn'); if(mb){ mb.dataset.label=mb.textContent; mb.onclick=listen; }
+}
 function listen(){
   if(!SR) return;
   if(rec){stopListen();return}
@@ -2064,12 +2090,13 @@ function listen(){
       const tb=$('typed'); if(tb){ if(tb.tagName==='INPUT') tb.value=typed; else {showTyped();cands()} }
       if(hit){ lastVoiceOk=Date.now(); onSubmit&&onSubmit(hit,true); } else { setNote('I heard “'+(alts[0]||'…')+'”. '+(tb?'Try again, or type it.':'Listen once more, then try again.'),'warm'); wobble(); }
     };
-    rec.onerror=ev=>{stopListen(); setNote(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is not available here. Typing works just as well.':'I did not catch that. Try again, or type it.','')};
+    let heard=false; rec.onaudiostart=()=>{heard=true};
+    rec.onerror=ev=>{ micLast=ev.error; stopListen(); ev.error==='no-speech'||ev.error==='aborted'?setNote('I did not catch that. Try again, or type it.',''):setNoteHTML(micTrouble(ev.error),''); };
     rec.onend=()=>{rec=null; if(m){ m.classList.remove('on'); if(m.dataset.label) m.textContent=m.dataset.label; }};
     rec.start(); m&&m.classList.add('on'); if(m&&m.dataset.label) m.textContent='🎤 Listening… (tap to stop)'; setNote('Listening…','');
     // playtest (v5): "Listening…" could hang forever. Give up kindly after 8 seconds.
-    const mine=rec; setTimeout(()=>{ if(rec===mine){ stopListen(); setNote('I did not hear anything. Tap the mic to try again, or type it.',''); } },8000);
-  }catch(e){stopListen(); setNote('The microphone is not available here. Typing works just as well.','')}
+    const mine=rec; setTimeout(()=>{ if(rec===mine){ stopListen(); if(!heard){ micLast='silent'; setNoteHTML(micTrouble('silent'),''); } else setNote('I did not hear anything. Tap the mic to try again, or type it.',''); } },8000);
+  }catch(e){ micLast='start'; stopListen(); setNoteHTML(micTrouble('start'),''); }
 }
 // playtest (v5): wrong answers need a voice. A small shake of the answer, always with a kind line.
 function wobble(){ const f=card.querySelector('.field')||$('note'); if(!f) return; f.classList.remove('wobble'); void f.offsetWidth; f.classList.add('wobble'); }
@@ -3544,6 +3571,8 @@ function openMenu(){
     <details class="testing"><summary>For testing</summary>
       <button class="big alt" id="dayBtn">Let a day pass</button>
       <div class="note">Skips the clock forward one day, so you can see things wear down.</div>
+      <button class="big alt" id="micCheck">Check the microphone</button>
+      <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
     <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 6</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
@@ -3593,6 +3622,7 @@ function openMenu(){
       switchTown(d.current); closeSheet(); render(); toast('','Your towns are back.');
     }catch(err){setNote2('That file does not look like a village backup.','warm')}
   };
+  $('micCheck').onclick=()=>micCheck();
   $('dayBtn').onclick=()=>{S.offset=(S.offset||0)+DAY;save();closeSheet();render();toast('','A day has passed.')};
   $('resetBtn').onclick=()=>confirmIt(`Start ${S.name} over?`, 'Every word learned in this town, its letters and its wallet go away for good. Your other towns stay as they are.',
     'Keep my town', 'Start over',

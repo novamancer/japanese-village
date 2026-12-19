@@ -63,3 +63,11 @@ Built from Amelia's interiors direction ("a building starts mostly empty inside;
 Questions for Myriad:
 - Is the order of asks right? I put the counter and coffee first, since that's what a kissaten is.
 - メニュー is also on your interface-word list. Learning it here could switch the Menu button's label to kana once it's known.
+
+## Round 3b: the microphone (Lia: "I'm not saying that the microphone works yet")
+
+Most likely cause: inside an app's built-in browser (Android WebView, such as a link opened from inside another app), speech recognition exists but gets refused. Chrome itself supports it.
+- When the mic fails, the note now says why: blocked, the app's browser won't allow it, no microphone, no internet, or Japanese not installed. In an Android app browser it adds an "Open the game in Chrome" link (an Android intent link).
+- If nothing starts within 8 seconds, the note says so instead of hanging.
+- Menu → For testing → **Check the microphone**: say ねこ to test, plus a plain read-out (speech recognition yes/no, app browser yes/no, Android yes/no, last problem).
+- **Build plan:** working speech input is now a tracked item. Once we know her setup from the mic check: if Chrome works, the in-app fix is the link; if Chrome fails too, the fallback is a recording-free "say it aloud, then tap ✓" self-check, which keeps the speaking practice without recognition.
