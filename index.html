@@ -2129,6 +2129,11 @@ function nextLetter(w,text){
 }
 const MARK=t=>`<span style="background:#ffd9a8;border-radius:6px;padding:0 3px">${t}</span>`;
 function promptFor(w,text,tries){
+  // playtest M6: romaji typed into the phone field got "does not sound right". Say kindly that the village reads kana.
+  if(/[a-z]/i.test(text||'')){ const h=romaToHira(String(text).toLowerCase().replace(/\s+/g,''));
+    const shownK=h&&isKata(w.kana[0])?toKata(h):h;
+    if(h&&toHira(h)===toHira(w.kana)) return {html:`Good, that's the right word in letters! The village reads kana: type <span lang="ja" style="font-size:22px">${w.kana}</span>.`};
+    return {html:`The village reads kana, not letters.${shownK?` “${esc(text)}” would be <span lang="ja" style="font-size:22px">${shownK}</span>.`:''} ${phoneKb?'Switch your phone keyboard to Japanese kana, or use the village keyboard.':'Try it with the kana keys.'}`}; }
   const want=[...toHira(w.kana)], got=[...toHira(clean(text))];
   const shown=c=>isKata(w.kana[0])?toKata(c):c;
   let p=0; while(p<want.length&&p<got.length&&want[p]===got[p]) p++;
