@@ -767,6 +767,7 @@ const PLACE = {
 const INDOOR=new Set(['cafe','dish','food']);
 const indoor=id=>{ const w=wordOf(id); return !!w&&INDOOR.has(w.home); };
 const ORDER = WORDS.filter(w=>!INDOOR.has(w.home)).map(w=>w.id); // cafe things, dishes and food live inside the cafe, not in the village
+const HIGH_SKY=['taiyou','tsuki','hoshi','kumo','kaze','yuki','ame','niji']; // sun, moon, stars, clouds, wind, snow, rain, rainbow: they live up in the sky
 const VX0 = -1500, VW = 2220; // village spans x -1500 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
@@ -1822,7 +1823,7 @@ function drawVillage(){
     const cls=['thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
     const q = id==='mailbox'&&unreadLetters().length ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><g stroke="${L}" stroke-width="2.2" stroke-linejoin="round"><rect x="-10" y="-112" width="20" height="14" rx="2" fill="#fff3dc"/><path d="M-10 -112 l10 8 l10 -8" fill="none"/></g></g>` : unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${showY(id,p)}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
   }).join('');
   const street=CITY.some(learned)?`<path d="M-1490 362 H-820 V380 H-1490 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(33)].map((_,i)=>`<path d="M${-1480+i*20} 366 h12 M${-1470+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
   const tub=inTub()?`<g id="tub" transform="translate(${TUB.x} ${TUB.y}) scale(${TUB.s})" stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="cursor:pointer">
@@ -1903,11 +1904,24 @@ const stage=document.getElementById('stage');
 // Zoom (build 6, Lia: zoom out further). VH is how much of the world shows top to bottom: 560 is the old, closest view.
 // Zooming out shows more sky and more of the village side to side, until the whole village fits the screen width.
 let VH=560;
+const ZK=.2; // when zoomed out, this share of the extra height shows below the village; the rest is sky
+const viewTop=()=>560-VH+Math.round((VH-560)*ZK);
+// Amelia (Dec 19 playtest): zoomed all the way out, the top of the view was empty sky that nothing could reach.
+// Now the sky grows with the view: the sun, moon, stars, clouds, wind, snow, rain and rainbow keep their place
+// between the top of the screen and the horizon, so zoomed out they spread up into the sky, and zoomed in
+// they sit exactly where they always did. A saved y of 84 is the top of the sky and 260 its lowest point.
+const SKY_TOP=84, SKY_LOW=260;
+const skyCeil=()=>viewTop()+SKY_TOP+(VH-560)*.25; // zoomed out, it stays clear of the zoom buttons
+const skyShow=y=>{ const t=skyCeil(); return y>=SKY_LOW?y:t+(y-SKY_TOP)/(SKY_LOW-SKY_TOP)*(SKY_LOW-t); };
+const skyStore=Y=>{ const t=skyCeil(); return Math.min(SKY_LOW,Math.max(SKY_TOP,SKY_TOP+(Y-t)/(SKY_LOW-t)*(SKY_LOW-SKY_TOP))); };
+const showY=(id,p)=>HIGH_SKY.includes(id)?Math.round(skyShow(p.y)):p.y;
+function skyRefresh(){ V.querySelectorAll('g[data-id]').forEach(g=>{ const id=g.dataset.id; if(!HIGH_SKY.includes(id)) return; const p=placeOf(id); g.setAttribute('transform',`translate(${p.x} ${showY(id,p)}) scale(${p.s})`); }); }
 const hMax=()=>Math.max(560, Math.min(1600, VW*stage.clientHeight/Math.max(1,stage.clientWidth)));
 function sizeStage(){
   const h=stage.clientHeight, w=stage.clientWidth;
   VH=Math.min(Math.max(VH,560),hMax());
-  V.setAttribute('viewBox',`${VX0} ${560-VH+Math.round((VH-560)*.3)} ${VW} ${VH}`);   // playtest: zoomed out on a phone it was mostly sky
+  V.setAttribute('viewBox',`${VX0} ${viewTop()} ${VW} ${VH}`);   // playtest: zoomed out on a phone it was mostly sky
+  skyRefresh();
   V.style.width=Math.max(w, Math.round(h*VW/VH))+'px';
   const zi=document.getElementById('zoomIn'), zo=document.getElementById('zoomOut'); if(zi){ zi.disabled=VH<=560.5; zo.disabled=VH>=hMax()-0.5; }
 }
@@ -2528,14 +2542,13 @@ function purseReturned(){
   fitPics(card); speak('ありがとう！'); $('purseOk').onclick=()=>closeSheet();
 }
 function endPlacing(){ placing=null; clearTimeout(placeT); document.body.classList.remove('placing'); $('placebar').className=''; }
-const HIGH_SKY=['taiyou','tsuki','hoshi','kumo','kaze','yuki','ame','niji'];
 function placeAt(e){
   const pt=V.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
   const q=pt.matrixTransform(V.getScreenCTM().inverse());
   const id=placing, top=wordOf(id)&&wordOf(id).home==='sky'?84:150; // sky things may go back up into the sky
   // playtest (v5): the sun could be dropped onto the pond. Sun, moon, stars, clouds, wind, snow and rain stay up in the sky.
   const bottom=HIGH_SKY.includes(id)?260:548;
-  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(bottom,Math.max(top,q.y+20)));
+  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=HIGH_SKY.includes(id)?Math.round(skyStore(q.y+20)):Math.round(Math.min(bottom,Math.max(top,q.y+20)));
   // Lia (Dec 18 10:47 PM): whatever she just placed is drawn in front of everything, and stays in front (not the ground itself: pond, river, sea, mountain)
   if(!S.pos) S.pos={}; S.pos[id]=['ike','kawa','umi','yama'].includes(id)?{x,y}:{x,y,f:(S.frontN=(S.frontN||0)+1)}; save(); endPlacing(); popId=id; render();
   toast(wordOf(id).kana,'Settled in.','ここに おちつきました。');

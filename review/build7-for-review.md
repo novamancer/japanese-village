@@ -203,3 +203,13 @@ Lia: "The words you can learn list is getting really long ... let's put tabs at 
 - The game remembers the last tab used, so reopening Look around returns to it. A category with nothing left to learn drops out of the strip; if only one category remains, it shows as before, with no tabs.
 - Write a word and every picture work as before (a picture opens its lesson).
 - Sheet: C26. Question 12 for Myriad: the tab names are English. Should they become interface words later (e.g. Colors → いろ once いろ is known), like メニュー?
+
+### Round 10 (Dec 19): the sky grows with the view (Amelia's playtest)
+
+Amelia: zoomed all the way out, the top of the view is empty sky; the sun is as high as it can go and nothing can be placed up there.
+
+- Measured: at the furthest zoom on a phone, about 45% of the view sat above the highest spot anything could go (sun, moon and clouds stopped at y 84), and a strip of grass below the lowest.
+- Change: the sun, moon, stars, clouds, wind, snow, rain and rainbow now live in a sky that stretches with the view. Each keeps its place between the top of the screen and the horizon, so zoomed out they spread up into the sky, and she can move any of them anywhere up there; zoomed in, they sit exactly where they always did (checked: same pixel at the closest zoom).
+- Framing: zoomed out, a little less empty grass shows under the village (20% of the extra height instead of 30%), and the rest is the now-usable sky.
+- Saves are unchanged: a sky thing's saved height is still 84 to 260, read against the current view.
+- Sheet: C27 (before on live 7.5, after, the sun moved into the middle sky, closest zoom unchanged).
