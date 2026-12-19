@@ -2282,7 +2282,7 @@ function openRepair(id){
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
 }
-function openInfo(id){
+function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the word is not said again (Lia, Dec 19)
   const w=wordOf(id); currentWord=w;
   openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
@@ -2296,7 +2296,7 @@ function openInfo(id){
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
     ${posOf(id)?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
-  speak(w.kana);
+  if(!quiet) speak(w.kana);
   $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
   $('practiceBtn').onclick=()=>startPractice(id);
   const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
@@ -2305,7 +2305,7 @@ function openInfo(id){
   const cb=$('colorBtn'); if(cb) cb.onclick=()=>openRecolor(id);
   const mb=$('meBtn'); if(mb) mb.onclick=()=>openMe(false);
   const cfb=$('cafeBtn'); if(cfb) cfb.onclick=()=>openKana();
-  wireSize(id,()=>openInfo(id));
+  wireSize(id,()=>openInfo(id,true));
 }
 // Build 6: size buttons (smaller ... bigger) for buildings, the well and the pond
 function sizeRow(id){ const k=sizeOf(id);
@@ -2323,7 +2323,7 @@ function openRecolor(id){
     <button class="big go" id="colorDone">Done</button>`,false);
   card.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ if(!S.colors) S.colors={}; const o=S.colors[id]||(S.colors[id]={}); o[b.dataset.part]=b.dataset.hex; save(); render(); openRecolor(id); });
   $('ownColors').onclick=()=>{ if(S.colors) delete S.colors[id]; save(); render(); openRecolor(id); };
-  $('colorDone').onclick=()=>openInfo(id);
+  $('colorDone').onclick=()=>openInfo(id,true);
 }
 
 
@@ -3315,7 +3315,7 @@ const helpOwn=t=>t.closest&&t.closest('#helpPop,#helpBar');
 ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown'].forEach(type=>window.addEventListener(type,e=>{
   if(!helping||helpOwn(e.target)) return;
   if(type==='keydown'){ if(e.key==='Escape') setHelp(false); e.preventDefault(); e.stopImmediatePropagation(); return; }
-  e.stopImmediatePropagation(); if(type!=='touchstart'&&type!=='pointerdown') e.preventDefault();
+  e.stopImmediatePropagation(); if(type!=='touchstart'&&type!=='pointerdown'&&type!=='touchend') e.preventDefault(); // touchend must stay: on phones it makes the click that shows the English
 },true));
 window.addEventListener('click',e=>{
   if(!helping||helpOwn(e.target)) return;
