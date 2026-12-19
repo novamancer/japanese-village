@@ -32,6 +32,7 @@ header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);fon
 #stagewrap{flex:1;position:relative;min-height:0}
 #stage{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #stage::-webkit-scrollbar{display:none}
+.pw .wall{fill:var(--wall)}.pr .roof{fill:var(--roof)}
 #zoom{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
 #zoom button{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--line);opacity:.94}
 #zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
@@ -254,7 +255,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="stagewrap">
-    <div id="stage"><svg id="village" viewBox="-800 0 1520 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+    <div id="stage"><svg id="village" viewBox="-1360 0 2080 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
     <div id="zoom"><button id="zoomIn" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6M10 7v6"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6"/></svg></button></div>
   </div>
   <footer>
@@ -356,6 +357,11 @@ const WORDS = [
   {id:'nana',    kana:'なな',   alt:['しち'], kanji:['七'], en:'7', home:'shop', num:7},
   {id:'hachi8',  kana:'はち',   alt:[], kanji:['八'],   en:'8',   home:'shop', num:8},   // same kana as the bee: the picture tells them apart
   {id:'kyuu',    kana:'きゅう', alt:['く'], kanji:['九'], en:'9', home:'shop', num:9},
+  // Build 6 (Amelia, Dec 18): a town street left of the market. Buildings can be moved, recoloured (walls, roof) and resized.
+  {id:'panya',   kana:'パンや', alt:['ぱんや'], kanji:['パン屋'], en:'bakery', home:'city'},
+  {id:'ginkou',  kana:'ぎんこう', alt:[], kanji:['銀行'], en:'bank', home:'city'},
+  {id:'hoteru',  kana:'ホテル', alt:['ほてる'], kanji:[], en:'hotel', home:'city'},
+  {id:'kapuseru',kana:'カプセルホテル', alt:['かぷせるほてる'], kanji:[], en:'capsule hotel', home:'city'},
   // Amelia, Dec 18: the mailbox is a prompted spawn, the first one the game suggests (word pending her choice: ポスト)
   {id:'mailbox', kana:'ポスト', alt:[], kanji:[], en:'mailbox', home:'land', prompted:true},
 ];
@@ -366,6 +372,17 @@ const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
 // numbers come into the picker two at a time, in this order, so they are not learned as one block (report R6)
 const NUM_ORDER=['hyaku','ichi','ni','san','go','juu','sen','man','yon','roku','nana','hachi8','kyuu'];
 const COUNTERS=['hitotsu','futatsu','mittsu'];
+// Build 6: buildings can be recoloured (walls and roof separately) from 9 base colours, and things can be resized.
+const CITY=['panya','ginkou','hoteru','kapuseru'];
+const BUILDINGS=['ie','naya','eki','mise',...CITY];
+const RESIZABLE=[...BUILDINGS,'ido','ike'];
+const PALETTE=[['cream','#fff3dc'],['white','#ffffff'],['pink','#f7a8c0'],['red','#e9776a'],['orange','#f6a96b'],['yellow','#ffd96b'],['mint','#a8e0c0'],['sky blue','#9fc6ec'],['lavender','#c9b6ec']];
+const SIZES=[.7,.85,1,1.2,1.4];
+const colorsOf=id=>(typeof S!=='undefined'&&S&&S.colors&&S.colors[id])||{};
+const sizeOf=id=>(typeof S!=='undefined'&&S&&S.size&&S.size[id])||1;
+// the wall and roof shapes in a building's drawing carry class="wall" / class="roof"; a chosen colour paints over them
+const paintStyle=id=>{ const c=colorsOf(id); return (c.w?`--wall:${c.w};`:'')+(c.r?`--roof:${c.r};`:''); };
+const paintCls=id=>{ const c=colorsOf(id); return (c.w?' pw':'')+(c.r?' pr':''); };
 // words found with "Write a word" are kept in ALL.extra (shared by every town) and arrive as parcels
 const wordOf=id=>W[id]||(typeof ALL!=='undefined'&&ALL.extra&&ALL.extra[id])||null;
 const isExtra=id=>!W[id];
@@ -390,6 +407,8 @@ const ARRIVE = {
   ushi:'A cow moved onto the farm!', buta:'A pig moved onto the farm!', niwatori:'A chicken moved onto the farm!',
   koneko:'A kitten moved in next to the cat!', koinu:'A puppy tumbled in after the dog!', tamago:'An egg turned up under the tree!', ninjin:'A carrot popped up on the farm!', gyuunyuu:'Fresh milk, by the bakery!', akachan:'A baby came home!', candy:'A sweet candy, just for the girl!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
   saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!',
+  panya:'A bakery opened on the town street! It smells like fresh bread.', ginkou:'A bank opened on the town street!',
+  hoteru:'A hotel opened on the town street!', kapuseru:'A capsule hotel opened on the town street!',
   mise:'A little shop opened past the station!', kudasai:'A friendly sign went up at the shop.', en:'A shiny coin rolled into the shop!',
   ikura:'A price tag appeared at the shop.', okane:'A coin purse turned up at the shop!',
   hitotsu:'One apple sits in a crate at the shop.', futatsu:'Two apples sit in a crate at the shop.', mittsu:'Three apples sit in a crate at the shop.',
@@ -415,6 +434,8 @@ const PLACE = {
   tsuki:{x:440,y:100,s:.9}, hoshi:{x:500,y:56,s:.6}, kumo:{x:640,y:110,s:.95,wx:18,wd:'16s'},
   yuki:{x:392,y:190,s:.7}, kaze:{x:660,y:236,s:.8,wx:20,wd:'7s'},
   mailbox:{x:180,y:476,s:.85},
+  // build 6: the town street, left of the market (x -1360 to -800)
+  panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
   // version 5: the market corner, left of the station (x -800 to -600)
   mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
   okane:{x:-704,y:452,s:.65}, en:{x:-642,y:450,s:.55},
@@ -432,7 +453,7 @@ const PLACE = {
   pengin:{x:684,y:524,s:.7},
 };
 const ORDER = WORDS.map(w=>w.id);
-const VX0 = -800, VW = 1520; // village spans x -800 (market) through -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
+const VX0 = -1360, VW = 2080; // village spans x -1360 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
 NUM_ORDER.forEach((id,i)=>{ const x=-786+i*14.3; PLACE[id]={x,y:Math.round(bunY(x)+22),s:.3,z:200+i}; });
@@ -552,16 +573,16 @@ const ART = {
     <path d="M-6 -44 q-3 4 -2 8" fill="none" stroke="#fff" stroke-width="2.5"/>
     ${face(0,-34,5.5)}${crack(-14,-18)}${dust(10,-60)}`),
   naya:()=>G(`
-    <rect x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
-    <path d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
+    <rect class="wall" x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
+    <path class="roof" d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
     <path d="M-34 -76 L34 -76" fill="none" stroke-width="2"/>
     <rect x="-10" y="-74" width="20" height="16" rx="2" fill="#fff3dc"/><path d="M-9 -59 Q-7 -68 -2 -66 Q2 -71 6 -65 Q9 -66 9 -59 Z" fill="#f0c95a" stroke-width="1.6"/>
     <rect x="-18" y="-40" width="36" height="40" fill="#fff3dc"/>
     <path d="M-18 -40 L18 0 M18 -40 L-18 0 M0 -40 v40" fill="none" stroke-width="2.4"/>
     ${crack(24,-36)}${dust(-30,-58)}`),
   ie:()=>G(`
-    <rect x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
-    <path d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
+    <rect class="wall" x="-42" y="-50" width="84" height="50" rx="4" fill="#fff3dc"/>
+    <path class="roof" d="M-56 -46 Q0 -70 56 -46 L48 -54 Q0 -98 -48 -54 Z" fill="#8aa0c8"/>
     <path d="M-30 -64 Q0 -80 30 -64 M-40 -56 Q0 -74 40 -56" fill="none" stroke-width="2"/>
     <rect x="-14" y="-34" width="28" height="34" fill="#e7c9a0"/>
     <path d="M0 -34 v34" fill="none" stroke-width="2"/>
@@ -994,7 +1015,7 @@ const ART = {
 };
 // The same pieces drawn without the wear layers, for cards
 const artOf=id=>ART[id]?ART[id]():parcelArt(wordOf(id));
-const pictureSVG=(id,worn)=>`<svg viewBox="-50 -84 100 96" class="fit ${worn?'worn':''}" data-pic="${id}"><g class="art">${artOf(id)}</g></svg>`;
+const pictureSVG=(id,worn)=>`<svg viewBox="-50 -84 100 96" class="fit ${worn?'worn':''}${paintCls(id)}" style="${paintStyle(id)}" data-pic="${id}"><g class="art">${artOf(id)}</g></svg>`;
 // frame each picture around its own drawing (the sea and the river are bigger than a cat)
 function fitPics(root){
   root.querySelectorAll('svg.fit').forEach(svg=>{
@@ -1041,10 +1062,10 @@ ART.hitotsu=()=>crate(1); ART.futatsu=()=>crate(2); ART.mittsu=()=>crate(3);
 ART.mise=()=>G(`
   <rect x="-44" y="-62" width="6" height="62" fill="#c99a6b"/><rect x="38" y="-62" width="6" height="62" fill="#c99a6b"/>
   <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="#fff"/>
-  ${[-36,-12,12,36].map(x=>`<path d="M${x-8} -82 H${x+4} L${x+6} -60 H${x-10} Z" fill="#f7a8c0" stroke="none"/>`).join('')}
+  ${[-36,-12,12,36].map(x=>`<path class="roof" d="M${x-8} -82 H${x+4} L${x+6} -60 H${x-10} Z" fill="#f7a8c0" stroke="none"/>`).join('')}
   <path d="M-52 -60 L-44 -82 H44 L52 -60 Z" fill="none"/>
   <path d="M-52 -60 ${[-39,-26,-13,0,13,26,39,52].map(x=>`q6.5 9 13 0`).join(' ')}" fill="#fff"/>
-  <rect x="-48" y="-30" width="96" height="30" rx="4" fill="#e7c9a0"/>
+  <rect class="wall" x="-48" y="-30" width="96" height="30" rx="4" fill="#e7c9a0"/>
   <path d="M-48 -22 H48" fill="none" stroke-width="2"/>
   ${apple(-30,-39)}${apple(-18,-39)}
   <rect x="16" y="-46" width="22" height="16" rx="3" fill="#fff3dc"/><path d="M20 -40 h14 M20 -35 h9" fill="none" stroke-width="2"/>
@@ -1082,9 +1103,48 @@ ART.kudasai=()=>G(`
   ${eye(-12,-26)}${eye(-1,-26)}<path d="M-9 -20 q2 2 4 0" fill="none" stroke-width="1.6"/>
   <ellipse cx="-18" cy="-21" rx="3" ry="1.8" fill="#f4a6a0" opacity=".75" stroke="none"/>
   ${dust(28,-56)}`);
+/* ---------- build 6: the town street ---------- */
+ART.panya=()=>G(`
+  <rect class="wall" x="-40" y="-52" width="80" height="52" rx="3" fill="#fff3dc"/>
+  <path class="roof" d="M-50 -50 Q-50 -62 -40 -66 L40 -66 Q50 -62 50 -50 Z" fill="#e9a36b"/>
+  <path d="M-50 -50 ${[...Array(8)].map(()=>'q6.25 8 12.5 0').join(' ')}" fill="#fff"/>
+  <circle cx="0" cy="-78" r="13" fill="#fff"/>
+  <path d="M-8 -76 Q-8 -86 0 -86 Q8 -86 8 -76 Q8 -72 0 -72 Q-8 -72 -8 -76 Z" fill="#e8b06a" stroke-width="2.2"/><path d="M-3 -84 l2 4 M3 -84 l-1 4" fill="none" stroke="#b57a3c" stroke-width="1.6"/>
+  <rect x="-34" y="-36" width="34" height="22" rx="3" fill="#cfe8f3"/>
+  <path d="M-30 -18 q5 -8 10 0 z M-18 -18 q5 -8 10 0 z" fill="#e8b06a" stroke-width="1.8"/>
+  <path d="M8 0 V-30 Q20 -38 32 -30 V0 Z" fill="#c99a6b"/>
+  ${face(-17,-45,7)}
+  ${crack(-36,-14)}${dust(30,-74)}`);
+ART.ginkou=()=>G(`
+  <rect x="-46" y="-8" width="92" height="8" fill="#e3e8ee"/>
+  <rect class="wall" x="-40" y="-50" width="80" height="42" fill="#f3efe6"/>
+  ${[-28,-10,10,28].map(x=>`<rect x="${x-4}" y="-48" width="8" height="40" fill="#fff" stroke-width="2.2"/>`).join('')}
+  <path class="roof" d="M-48 -50 L0 -78 L48 -50 Z" fill="#9fc6ec"/>
+  <circle cx="0" cy="-60" r="8" fill="#ffd54d" stroke-width="2.2"/><path d="M-3.5 -64 l3.5 4 l3.5 -4 M0 -60 v5 M-3 -58 h6" fill="none" stroke-width="1.6"/>
+  <path d="M-7 -8 V-24 Q0 -30 7 -24 V-8 Z" fill="#c99a6b" stroke-width="2.4"/>
+  ${face(0,-36,9)}
+  ${crack(-36,-30)}${dust(30,-80)}`);
+ART.hoteru=()=>G(`
+  <rect class="wall" x="-34" y="-96" width="68" height="96" rx="3" fill="#f6e1c8"/>
+  <rect class="roof" x="-38" y="-104" width="76" height="10" rx="3" fill="#c97a8a"/>
+  <rect x="-22" y="-120" width="44" height="16" rx="4" fill="#fff3dc"/>
+  ${[-12,0,12].map(x=>`<path d="M${x} -117 l1.8 3.6 l4 .6 l-2.9 2.8 l.7 4 l-3.6 -1.9 l-3.6 1.9 l.7 -4 l-2.9 -2.8 l4 -.6z" fill="#ffd54d" stroke-width="1.2"/>`).join('')}
+  ${[-84,-64].map(y=>[-22,-6,10].map(x=>`<rect x="${x}" y="${y}" width="12" height="12" rx="2" fill="#cfe8f3" stroke-width="2"/>`).join('')).join('')}
+  <path d="M-14 -24 h28 l4 -8 h-36 z" fill="#c97a8a" stroke-width="2.2"/>
+  <rect x="-9" y="-24" width="18" height="24" fill="#c99a6b" stroke-width="2.4"/><path d="M0 -24 v24" fill="none" stroke-width="1.6"/>
+  ${face(0,-44,8)}
+  ${crack(-28,-80)}${dust(24,-128)}`);
+ART.kapuseru=()=>G(`
+  <rect class="wall" x="-42" y="-80" width="84" height="80" rx="6" fill="#e9eef3"/>
+  <rect class="roof" x="-46" y="-88" width="92" height="12" rx="5" fill="#9b8fd0"/>
+  ${[-66,-44].map(y=>[-32,-8,16].map(x=>`<rect x="${x}" y="${y}" width="18" height="16" rx="8" fill="#fff" stroke-width="2"/><circle cx="${x+9}" cy="${y+8}" r="4" fill="#ffe08a" stroke-width="1.4"/>`).join('')).join('')}
+  <rect x="-32" y="-22" width="18" height="16" rx="8" fill="#fff" stroke-width="2"/><circle cx="-23" cy="-14" r="4" fill="#ffe08a" stroke-width="1.4"/>
+  <path d="M6 0 V-20 Q16 -26 26 -20 V0 Z" fill="#c99a6b" stroke-width="2.4"/>
+  ${face(-6,-30,6)}
+  ${crack(30,-60)}${dust(30,-96)}`);
 ART.eki=()=>G(`
-  <rect x="-40" y="-50" width="80" height="50" fill="#fff3dc"/>
-  <path d="M-52 -48 L0 -80 L52 -48 Z" fill="#7fb2e0"/>
+  <rect class="wall" x="-40" y="-50" width="80" height="50" fill="#fff3dc"/>
+  <path class="roof" d="M-52 -48 L0 -80 L52 -48 Z" fill="#7fb2e0"/>
   <circle cx="0" cy="-60" r="8" fill="#fff"/><path d="M0 -60 v-5 M0 -60 h4" fill="none" stroke-width="2"/>
   <rect x="-34" y="-42" width="14" height="12" rx="2" fill="#cfe8f3"/><rect x="20" y="-42" width="14" height="12" rx="2" fill="#cfe8f3"/>
   <path d="M-12 0 V-20 Q0 -28 12 -20 V0 Z" fill="#c99a6b"/>
@@ -1129,7 +1189,7 @@ ART.mailbox=()=>G(`
   <path d="M15 -58 H21 V-78" fill="none" stroke-width="3.2"/><circle cx="15" cy="-58" r="3" fill="#ffd56b" stroke-width="2"/><path d="M21 -78 h13 l-4 5 l4 5 h-13 z" fill="#ffd56b" stroke-width="2"/>${crack(-12,-70)}${dust(-20,-80)}`);
 function parcelIds(){ return Object.keys(S.words).filter(isExtra); }
 const posOf=id=>S.pos&&S.pos[id];
-function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}; return q?Object.assign({},base,{x:q.x,y:q.y,z:q.y}):PLACE[id]||null; }
+function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}, k=sizeOf(id); const p=q?Object.assign({},base,{x:q.x,y:q.y,z:q.y}):PLACE[id]?Object.assign({},PLACE[id]):null; if(p&&k!==1) p.s=(p.s||1)*k; return p; }
 const looseParcels=()=>parcelIds().filter(id=>!posOf(id));
 
 /* ============ VILLAGE ============ */
@@ -1137,11 +1197,11 @@ const V=document.getElementById('village');
 let popId=null, mendId=null;
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-  <rect x="-840" y="-2000" width="1960" height="1700" fill="#d9eef6"/>
-  <rect x="-840" y="-400" width="1960" height="1400" fill="#fdf3e1"/>
-  <rect x="-840" y="-400" width="1960" height="660" fill="url(#sky)"/>
-  <path d="M-840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-840 1000 Z" fill="#cfe6bf"/>
-  <path d="M-840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-840 1000 Z" fill="#e3efcf"/>
+  <rect x="-1400" y="-2000" width="2520" height="1700" fill="#d9eef6"/>
+  <rect x="-1400" y="-400" width="2520" height="1400" fill="#fdf3e1"/>
+  <rect x="-1400" y="-400" width="2520" height="660" fill="url(#sky)"/>
+  <path d="M-1400 262 Q-1280 236 -1160 258 Q-1040 240 -920 256 Q-880 252 -840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-1400 1000 Z" fill="#cfe6bf"/>
+  <path d="M-1400 300 Q-1200 288 -1000 300 Q-920 296 -840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-1400 1000 Z" fill="#e3efcf"/>
   <g stroke="${L}" stroke-linecap="round"><path d="M-600 414 H-372 M-600 422 H-372" stroke-width="3" fill="none"/>${[-590,-568,-546,-524,-502,-480,-458,-436,-414,-392].map(x=>`<rect x="${x}" y="410" width="10" height="16" rx="2" fill="#c99a6b" stroke-width="2"/>`).join('')}<path d="M-600 414 H-372 M-600 422 H-372" stroke="#b9c3cc" stroke-width="1.4" fill="none"/></g>
   <ellipse cx="478" cy="446" rx="96" ry="40" fill="#a8daf2" stroke="${L}" stroke-width="3"/>
   <path d="M410 438 q8 -4 16 0 M500 462 q8 -4 16 0 M452 428 q8 -4 16 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -1161,9 +1221,10 @@ function drawVillage(){
     const cls=['thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
     const q = id==='mailbox'&&unreadLetters().length ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><g stroke="${L}" stroke-width="2.2" stroke-linejoin="round"><rect x="-10" y="-112" width="20" height="14" rx="2" fill="#fff3dc"/><path d="M-10 -112 l10 8 l10 -8" fill="none"/></g></g>` : unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="${cls}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
+    return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q}${sparks}</g>`;
   }).join('');
-  V.innerHTML = sky + bunting + items;
+  const street=CITY.some(learned)?`<path d="M-1350 362 H-820 V380 H-1350 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(26)].map((_,i)=>`<path d="M${-1340+i*20} 366 h12 M${-1330+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
+  V.innerHTML = sky + street + bunting + items;
   sizeStage();
   addLabels();
   // keep walkers still if they are not animals/people
@@ -1182,7 +1243,7 @@ function motionOf(id,p){
 }
 // Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
 // so the label never gives away a word she is being asked to remember
-const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc'};
+const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc',city:'#d6ecff'};
 // Amelia, Dec 18: labels show for recent words only; tapping any thing shows its label for a while
 const RECENT_DAYS=3, TAG_SHOW_MS=6000;
 const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY;
@@ -1467,7 +1528,7 @@ const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))]];
+  const groups=[['Around the village',w=>w.starter],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city']];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
     <button class="big go" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
