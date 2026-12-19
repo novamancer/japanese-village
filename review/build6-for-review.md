@@ -78,3 +78,42 @@ Round 1 passed Myriad's review. These sheets cover what changed since.
 
 - **The freezer word**: I used れいとうこ (冷凍庫). Please confirm or pick another.
 - **Hay**: I made the horse ask once there is grass (くさ), since the word holds くさ. Is that the trigger Amelia wants, or should it be a five-hearts wish?
+
+## Round 3 (Dec 19): town names, and Myriad's playtest findings (all ten runs), this thread's share
+
+The other thread's share (English fade, Help!, mailbox list, beat Done, answer box cleared each step, wrong answers shake, mic timeout) is on its own sheets P1 and P2 (review/build6-playtest-english-fade-for-review.md) and is merged into this branch.
+
+| Sheet | What it shows |
+|---|---|
+| [R1 town names](build6-sheetR1-town-names.png) | A pencil beside each town in the menu; the name field; "Your town is called さくらむら now."; the name in the header. |
+| [R2 the menu](build6-sheetR2-menu.png) | "Let a day pass" folded under **For testing**; "Japanese Village · version 6"; real confirmation screens for deleting a town and for starting over. |
+| [R3 the shop](build6-sheetR3-shop.png) | Two-line bubble; the tapped item fades; a picked chip fills the answer box; Welcome back after closing; per-customer results; a new thing named once. |
+| [R4 Go shopping](build6-sheetR4-go-shopping.png) | A new thing on her list named once; long answers shrink; per-trip results with "Learn パン". |
+| [R5 Write a word](build6-sheetR5-write-a-word.png) | "manga" finds まんが; OK button in phone-keyboard mode; digits get a nudge; "Most used"; wanted list remove and copyable share. |
+| [R6 card pictures](build6-sheetR6-number-pictures.png) | ひとつ, ふたつ, みっつ as fingers and apples; numbers as number blocks with dots (one to ten). The village keeps the crates and bunting. |
+| [R7 How to play](build6-sheetR7-how-to-play.png) | Five more pages when opened from the menu: Letters and wishes, Hearts, The shop and your wallet, The cafe, Your village your way. |
+| [R8 the village](build6-sheetR8-village.png) | Hay, honey and toast moved clear of the horse and the people; the freezer off the stone; "Finish learning うさぎ" in Look around. |
+
+### Readings taken in round 3 (each one can be overruled)
+
+1. **Town names** (Amelia): any text, kana or English, up to 20 letters, from a pencil beside each town in the menu. Enter or Save keeps it, Escape cancels. An empty name goes back to "Town N". A name she chose shows in the header even with one town; default names show only when she has more than one town (as before).
+2. **Destructive buttons**: deleting a town and starting this town over each open a confirmation screen ("Delete Town 2?" with what is lost), where **Keep** is the big green button. "Let a day pass" moved into a closed **For testing** fold. A small "version 6" line sits at the bottom of the menu. "On this phone" became "on this device" / "this browser".
+3. **The wallet pill** was showing ¥0 from the start (a hidden-attribute bug). It now appears only once the shop exists or she has yen, as round 2 intended.
+4. **Shop counting**: the item she taps is the one that fades, and tapping a faded one puts it back (it used to fade from the right).
+5. **Speech bubbles** are two lines: what and how many, then ください. Long answers in the answer box shrink (24, 19, then 16 px) instead of clipping.
+6. **One new thing at a time**: customers and shopping lists use things she has learned. When she knows fewer than two, one new thing joins, named once under the picture ("New word: パン · bread"). The same thing never comes twice in a row. The summary offers "Learn パン" for anything new she met.
+7. **Per-customer results**: each customer or trip gets a line (✓ perfect, or what happened: "counted again", "price on try 2", "asked again", "paid on try 2"), plus "Perfect means right the first time. Every customer still gets what they wanted." Both games now score the same way.
+8. **Resume**: closing the shop or Go shopping halfway keeps the round for six hours; reopening says "Welcome back!" at the same customer or trip. A lesson closed halfway waits at the top of Look around for three days ("Finish learning うさぎ").
+9. **Picked chips** fill the answer box with their kana before the register rings, so it is clear what was entered.
+10. **Write a word**: English letters that are Japanese in romaji also find the kana word ("manga" → まんが, "ramen", "tokyo"), ranked below exact English meanings ("same" still shows おなじ first). Digits, emoji and keyboard mash get a kind nudge and never reach the wanted list; "closest words" no longer guesses for English shorter than four letters. With several results, the one Japanese speakers use most is tagged **Most used**. Phone-keyboard mode has an **OK** button.
+11. **Wanted list**: each word has a small × to take it off. Share opens the phone's share sheet on phones; on computers it copies, and on every device the list appears in a box, selected and ready to copy.
+12. **Taps on overlapping things**: when a tap lands on more than one drawing, the clearly smaller one wins (the bee on the flower, the puppy by the dog). The mailbox always wins, so letters stay one tap away even when someone walks past. A label always opens its own thing.
+13. **Pan memory**: a reload comes back to where she was looking in that town.
+14. **Card pictures**: only the word cards change (fingers plus apples for counting words, number blocks for numbers). The market crates and the bunting flags in the village stay as approved.
+15. **How to play**: the first-time opening still shows the same four pages (question 10 is with Amelia). From the menu, five more pages follow.
+
+### Not built, for Amelia or Myriad to rule on
+
+- **Gentler wear** (T2, T8): one day of wear greys every word at once. A staggered wear with a warning and a mending list is a design change.
+- **Welcome back** for returning players (T8) and a **My words** list from the word-count pill (T7). Both would sit with the guided opening (question 10).
+- **Wear only in the open town** (T8): towns she is not in never wear down. Intended or not?
