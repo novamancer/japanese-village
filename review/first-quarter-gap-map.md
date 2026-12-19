@@ -19,7 +19,7 @@
 - Q7: yes, the budget checker gains the Genki list as a target.
 - Q9: endorsed. たべません in village sentences, たべられません as the restaurant chunk.
 
-**Seafood, for Myriad's record:** Myriad's record says vegetarian. Lia's own messages in the project on 19 Dec say otherwise: "I am a pescatarian, i do not eat beef/chicken/pork/lamb/duck, i do eat tuna, tofu, eggs, milk, cheese" (03:30 UTC) and "I do eat shrimp, squid, octopus, and shellfish. I don't like salmon, but that's incidental" (04:03 UTC). The diet strand follows those. Myriad has also asked Amelia directly, and build 7's seafood words wait on that answer per Myriad.
+**Seafood, for Myriad's record:** Myriad's record says vegetarian. Lia's own messages in the project on 19 Dec say otherwise: "I am a pescatarian, i do not eat beef/chicken/pork/lamb/duck, i do eat tuna, tofu, eggs, milk, cheese" (03:30 UTC) and "I do eat shrimp, squid, octopus, and shellfish. I don't like salmon, but that's incidental" (04:03 UTC). The diet strand follows those. **Settled 19 Dec:** Amelia confirmed to Myriad that she is pescatarian, eats fish and seafood, and loves tuna. The diet strand stands as written, meat words included (she needs the words for what she asks not to have). Salmon stays a preference. Build 7's seafood words are unblocked.
 
 **Still open:** Q2 (Genki student-life words vs trip words, which ties to the curriculum research), Q3 (build order), Q10 (salmon chunk in build 7 or later).
 
