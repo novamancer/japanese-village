@@ -1,8 +1,16 @@
-Next: make the train station richer with the real train map (it needs your pick of lines first).
+Next: make the house richer (more rooms and things to do inside), now that the station has its map.
 
 # Japanese Village notes
 
 One short note per build, newest first. Live game: https://novamancer.github.io/japanese-village/
+
+## Build 11 (live Dec 19 2026): the train map
+- Tap the えき, then **Look at the train map**. It's a cute version of the official maps: real line colors, real line codes, and real station numbers on the badges (JY17, G09, JR-O11…).
+- **Lines, easiest first, always joined up:** ぎんざせん → やまのてせん → とうかいどうしんかんせん → ならせん → きょうとせん → おおさかかんじょうせん. きょうとせん is the "B" that links them: the bullet train stops at しんおおさか, and the Osaka loop starts at おおさか. A line opens once you know half the stations on the one before it.
+- **Learning:** tap a line or a **？** station and it's learned right there. Changing stations get a white link, like the real maps, and say のりかえ. Tapping a learned station shows its sign, styled like a real 駅名標: number badges, the name, and the line color bands.
+- **Kanji signs on:** station and line names show in kanji (渋谷, 山手線), with the kana above on the sign, just like the real thing.
+- 31 new words (6 lines, 25 stations), each with its own little landmark picture: Ueno's panda, Inari's gates, Nara's deer.
+- Hakone (Romancecar) and Kawaguchiko come in a later round, as you asked.
 
 ## Build 10 (live Dec 19 2026): the ending and the Media page
 - **The ending.** The first time every word in a town is learned, one last letter arrives from everyone (みんなより): いつも ありがとう！ こんどは、てがみを かいてね！ Next comes "Look how far you've come": only things this save can really do, plus its word count. Then "Your Japanese journey", six steps with one link each (Marugoto on Minato, the Embassy of Japan's learning page, LangCorrect, Tadoku's free books, NHK Easy Japanese, and Go), and the thank-you page signed A & J. Keep playing returns to the village. It fires once. Next steps stays in the menu afterward, and Look around points there.
