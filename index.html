@@ -175,6 +175,8 @@ body.helping #helpPop [lang]{outline:none}
 #kbd{margin-top:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .ctop{display:flex;align-items:center;gap:8px}
+.field{position:relative}.clearx{width:34px;height:34px;flex:none;border-radius:50%;border:2.5px solid var(--line);background:#fff;font-weight:800;color:var(--soft);padding:0;margin-left:-4px}
+.wobble{animation:shake .35s}
 .gamebtn{width:44px;height:44px;border-radius:14px;border:3px solid var(--line);background:linear-gradient(#fff6d8,#ffe29a);box-shadow:0 3px 0 var(--line);font-size:24px;line-height:1;display:grid;place-items:center;color:var(--line);font-weight:800}
 .gamebtn.bear{width:auto;height:auto;padding:2px 6px;gap:0;background:linear-gradient(#f2f8ff,#d9ecfb)}.gamebtn.bear small{font-size:10px;line-height:1.1;white-space:nowrap}
 .drum{width:150px;height:150px;border-radius:50%;border:4px solid var(--line);background:radial-gradient(circle at 40% 35%,#fff,#ffd3dd 60%,#f7a8c0);box-shadow:0 6px 0 var(--line);margin:6px auto;display:block;font-size:20px;font-weight:800;color:var(--line);touch-action:manipulation}
@@ -1628,7 +1630,7 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){if(!placing) endPlacing();autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);if(kb){typed='';buildKeys();cands()}}
+function openSheet(html,kb){if(!placing) endPlacing();autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
 function closeSheet(){autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
 sheet.addEventListener('click',e=>{if(e.target===sheet&&Date.now()-lastKeyAt>700)closeSheet()});
@@ -1758,9 +1760,16 @@ function cands(){
   box.innerHTML=uniq.map(c=>`<button class="cand" data-c="${c}">${c}</button>`).join('')||`<span class="candhint"> </span>`;
 }
 $('cands').addEventListener('pointerdown',e=>{const b=e.target.closest('.cand');if(!b)return;e.preventDefault();if(autoDone)return;typed=b.dataset.c;showTyped();cands();paintHints();autoCheck()});
+// playtest (v5): the phone-keyboard field had no way to clear it. A small ✕ inside the field empties it.
+function addClearX(inp){
+  if(inp.dataset.cx) return; inp.dataset.cx=1;
+  const x=document.createElement('button'); x.className='clearx'; x.type='button'; x.setAttribute('aria-label','Clear'); x.textContent='✕';
+  x.onclick=()=>{ inp.value=''; typed=''; inp.focus(); };
+  inp.insertAdjacentElement('afterend',x);
+}
 function showTyped(){
   const b=$('typed'); if(!b) return;
-  if(b.tagName==='INPUT') return;
+  if(b.tagName==='INPUT'){ addClearX(b); return; }
   b.innerHTML= typed ? `${typed}<span class="caret"></span>` : `<span class="ph">type here</span><span class="caret"></span>`;
   const n=[...typed].length; b.style.fontSize = n>14?'16px':n>11?'19px':n>8?'24px':'';   // build 6 playtest: long answers shrink, never clip
 }
@@ -1782,7 +1791,7 @@ function wireField(){
 
 /* ============ SPEECH RECOGNITION (when the phone offers it) ============ */
 let rec=null;
-function stopListen(){try{rec&&rec.abort()}catch(e){} rec=null; const m=$('micBtn'); m&&m.classList.remove('on')}
+function stopListen(){try{rec&&rec.abort()}catch(e){} rec=null; const m=$('micBtn'); if(m){ m.classList.remove('on'); if(m.dataset.label) m.textContent=m.dataset.label; }}
 function listen(){
   if(!SR) return;
   if(rec){stopListen();return}
@@ -1794,16 +1803,18 @@ function listen(){
       stopListen();
       const hit=alts.find(a=>currentWord&&check(currentWord,a).ok);
       typed = hit || alts[0] || '';
-      if(phoneKb){$('typed').value=typed}else{showTyped();cands()}
-      if(hit){ lastVoiceOk=Date.now(); onSubmit&&onSubmit(hit,true); } else setNote('I heard “'+(alts[0]||'…')+'”. Try again, or type it.','');
+      const tb=$('typed'); if(tb){ if(tb.tagName==='INPUT') tb.value=typed; else {showTyped();cands()} }
+      if(hit){ lastVoiceOk=Date.now(); onSubmit&&onSubmit(hit,true); } else { setNote('I heard “'+(alts[0]||'…')+'”. '+(tb?'Try again, or type it.':'Listen once more, then try again.'),'warm'); wobble(); }
     };
     rec.onerror=ev=>{stopListen(); setNote(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is not available here. Typing works just as well.':'I did not catch that. Try again, or type it.','')};
-    rec.onend=()=>{rec=null;m&&m.classList.remove('on')};
-    rec.start(); m&&m.classList.add('on'); setNote('Listening…','');
+    rec.onend=()=>{rec=null; if(m){ m.classList.remove('on'); if(m.dataset.label) m.textContent=m.dataset.label; }};
+    rec.start(); m&&m.classList.add('on'); if(m&&m.dataset.label) m.textContent='🎤 Listening… (tap to stop)'; setNote('Listening…','');
     // playtest (v5): "Listening…" could hang forever. Give up kindly after 8 seconds.
     const mine=rec; setTimeout(()=>{ if(rec===mine){ stopListen(); setNote('I did not hear anything. Tap the mic to try again, or type it.',''); } },8000);
   }catch(e){stopListen(); setNote('The microphone is not available here. Typing works just as well.','')}
 }
+// playtest (v5): wrong answers need a voice. A small shake of the answer, always with a kind line.
+function wobble(){ const f=card.querySelector('.field')||$('note'); if(!f) return; f.classList.remove('wobble'); void f.offsetWidth; f.classList.add('wobble'); }
 function setNote(t,cls){const n=$('note'); if(n){n.textContent=t;n.className='note '+(cls||'')}}
 
 /* ============ LESSON: scene tap > meet > match > type ============ */
@@ -1865,7 +1876,7 @@ function startLesson(id,step,practice){
     onSubmit=(text)=>{
       const r=check(w,text);
       if(r.ok){ if(practice){ onSubmit=null; enc(id,'practice'); setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
-      tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);
+      tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
     };
   }
   if(step==='say'){
@@ -1877,7 +1888,7 @@ function startLesson(id,step,practice){
       <div class="row">${hearBtn(w)}${SR?`<button class="hear" id="micBtn" style="background:var(--butter)">🎤 Say it</button>`:''}</div>
       <div class="note" id="note"></div>
       <button class="big go" id="pDone">Done</button>`,false);
-    const mb=$('micBtn'); if(mb) mb.onclick=listen;
+    const mb=$('micBtn'); if(mb){ mb.dataset.label=mb.textContent; mb.onclick=listen; }
     onSubmit=(t,voice)=>{ if(voice){ setNote('はつおん、じょうず！','good'); speak('はつおん、じょうず'); } };
     $('pDone').onclick=()=>{ onSubmit=null; closeSheet(); toast(w.kana,'Nice practice!'); };
   }
@@ -2059,11 +2070,14 @@ function startPlacing(id,arrival){
   bar.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{ if(b.dataset.pb==='move'){clearTimeout(placeT);startPlacing(id,false)} else endPlacing(); });
 }
 function endPlacing(){ placing=null; clearTimeout(placeT); document.body.classList.remove('placing'); $('placebar').className=''; }
+const HIGH_SKY=['taiyou','tsuki','hoshi','kumo','kaze','yuki','ame','niji'];
 function placeAt(e){
   const pt=V.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
   const q=pt.matrixTransform(V.getScreenCTM().inverse());
   const id=placing, top=wordOf(id)&&wordOf(id).home==='sky'?84:150; // sky things may go back up into the sky
-  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(548,Math.max(top,q.y+20)));
+  // playtest (v5): the sun could be dropped onto the pond. Sun, moon, stars, clouds, wind, snow and rain stay up in the sky.
+  const bottom=HIGH_SKY.includes(id)?260:548;
+  const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(bottom,Math.max(top,q.y+20)));
   if(!S.pos) S.pos={}; S.pos[id]={x,y}; save(); endPlacing(); popId=id; render();
   toast(wordOf(id).kana,'Settled in.');
 }
@@ -2159,7 +2173,7 @@ function openRepair(id){
       praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
       toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:'')); speak(w.kana); return;
     }
-    miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);
+    miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
 }
 function openInfo(id){
