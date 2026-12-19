@@ -149,3 +149,23 @@ Myriad's answers, and what changed. Sheets **C13v2** (meat without faces) and **
 - **US spellings in player-facing text:** "Choose what to practice", "Practicing", "whenever you want to practice letters", "move it, recolor it or change its size", "Want to practice kana letters?". Code comments weren't touched.
 - **No change needed:** Q1 (「ハムは にくです」), Q2 (exposure grammar), Q4 (the English already fades after 3 right answers), Q5 (カレーライス with ぶたにく), Q7 (one 〜、だいすき！ line), Q8 (pairs), ARRIVE_JA, the coin purse lines, and the café ask order.
 - **Noted for a later word list:** さいふ.
+
+## Round 7: build 7.2, one aid at a time (Amelia, Dec 19)
+
+Amelia's ruling: "on the first mistake, give the tip only. On the second mistake, then light up the next needed key on the keyboard. Not both at once." Sheet **C22**.
+
+- `hintAfterMiss` now goes: 1st miss, the written tip only and no key lit. 2nd miss, the next needed key lights (if a wrong letter is still in the box, that key is delete; once cleared, the next letter lights). 3rd miss and on, the whole word in rainbow order, as before. This applies everywhere the keyboard hints run: lessons, mending, the shop, Go shopping, the café kana drill, letters, and これ、なに？.
+- The written tips already step up the same way: the 1st points at the wrong part, the 2nd names the next letter ("It starts with と"), and the 3rd gives the whole word. So the lit key now arrives together with the tip that names it.
+- One wording change, in the café kana drill: the 1st miss used to say "The glowing key is the next one…", but nothing glows yet now. It's now "Not quite. Listen again: か." The glowing-key line moves to the 2nd miss.
+- Unchanged: the "Show me" buttons still light the whole word, since she asked for it. The guided first lesson still lights its keys, since that's teaching and not a miss.
+- **On hold:** fading labels for fully learned words, until Amelia picks the trigger (the live 3-day rule or "fully learned").
+
+## Round 7b: labels fade as words settle (Amelia, Dec 19)
+
+Amelia's final ruling: "learned → 3-day grace → faded → tap to peek". Plus "Hide label" on a placed thing's menu. Sheet **C23**.
+
+- "Fully learned" uses the game's existing known measure: 8 meetings across 3 different places (lessons, mending, letters, the shop and so on). It's the same measure the budget checker uses.
+- A word's label shows while the word is new and still being learned. Once the word becomes known, the label stays 3 more days (on the village clock, so time away from a paused town doesn't count), then fades. Tapping the thing peeks the label for 6 seconds, as before. This replaces the Dec 18 rule (3 days from first learning).
+- Words that were already known before this change start their 3 days the first time she sees them, so nothing disappears all at once on update day.
+- **Hide label / Show label** sits on every placed thing's card beside Move it and Recolor, and on the mailbox card. It overrides the rule for that one thing: Hide label keeps a label off, and Show label keeps a faded label on. Pressing it again hands the thing back to the rule. Tap-to-peek still works on hidden labels.
+- Worn things still show no label, as before, so a label never gives away a word she's being asked to remember.

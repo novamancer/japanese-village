@@ -819,7 +819,10 @@ function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY+Math.floor(Mat
 // Encounters (version 5, report R4): every time she meets a word she has learned, and where. A word counts as "known" for the
 // budget checker after about 8 encounters across at least 3 different places (lesson, practice, mend, letter, shop, shopping, beat game).
 const KNOWN_N=8, KNOWN_CTX=3;
-function enc(id,ctx){ if(!id||!learned(id)) return; const e=(S.enc||(S.enc={}))[id]||(S.enc[id]={n:0,c:{}}); e.n++; e.c[ctx]=(e.c[ctx]||0)+1; save(); }
+function enc(id,ctx){ if(!id||!learned(id)) return; const e=(S.enc||(S.enc={}))[id]||(S.enc[id]={n:0,c:{}}); e.n++; e.c[ctx]=(e.c[ctx]||0)+1; if(isKnown(id)) knownSince(id); save(); }
+// when a word first counted as known (Amelia, Dec 19: its label settles for 3 days after that, then fades). Words already known
+// before this existed start their 3 days the first time they are looked at, so nothing vanishes all at once.
+function knownSince(id){ if(!isKnown(id)) return 0; const k=S.knownAt||(S.knownAt={}); if(!k[id]){ k[id]=now(); save(); } return k[id]; }
 const isKnown=id=>{ const e=S.enc&&S.enc[id]; return !!e&&e.n>=KNOWN_N&&Object.keys(e.c).length>=KNOWN_CTX; };
 function review(id,clean){
   const r=S.words[id]; r.reviews++; enc(id,'mend');
@@ -1840,9 +1843,16 @@ function motionOf(id,p){
 // Floating word labels: a little pill with a tail, coloured by where the word lives; hidden while a thing is worn,
 // so the label never gives away a word she is being asked to remember
 const TAGC={water:'#cfe8f3',land:'#bfe3c4',sky:'#ffe29a',starter:'#ffcfa8',town:'#e6d8ff',shop:'#ffd1dc',city:'#d6ecff'};
-// Amelia, Dec 18: labels show for recent words only; tapping any thing shows its label for a while
-const RECENT_DAYS=3, TAG_SHOW_MS=6000;
-const isRecent=id=>learned(id)&&now()-(S.words[id].learnedAt||0)<RECENT_DAYS*DAY;
+// Amelia, Dec 19 (replaces the Dec 18 three-days-from-learning rule): a label stays while the word is new and still being
+// learned, stays 3 more days once it is fully learned (known: 8 meetings in 3 places), then fades. Tapping a thing peeks its
+// label for 6 seconds. Hide label / Show label on a thing's card overrides the rule for that one thing (S.tagMode).
+const GRACE_DAYS=3, TAG_SHOW_MS=6000;
+const labelRule=id=>learned(id)&&(!isKnown(id)||now()-knownSince(id)<GRACE_DAYS*DAY);
+const isRecent=id=>{ const m=(S.tagMode||{})[id]; return m==='hide'?false:m==='show'?learned(id):labelRule(id); };
+function toggleLabel(id){ const m=S.tagMode||(S.tagMode={}), on=isRecent(id), rule=labelRule(id);
+  if(on){ if(rule) m[id]='hide'; else delete m[id]; } else { if(rule) delete m[id]; else m[id]='show'; }
+  delete tagShown[id]; save(); render(); }
+const labelBtn=id=>`<button class="hear" id="labelBtn" style="background:#e6f1e0">${isRecent(id)?'Hide label':'Show label'}</button>`;
 const tagShown={};  // id -> time a tap showed its label
 function addLabels(){
   V.querySelectorAll('.thing').forEach(g=>{ const id=g.dataset.id; if(isRecent(id)||Date.now()-(tagShown[id]||0)<TAG_SHOW_MS) putTag(g); });
@@ -2079,7 +2089,8 @@ function paintHints(){
     else b.querySelector('.kn').textContent+=','+(i+1); });
   el(path[0])?.classList.add('hint');
 }
-function hintAfterMiss(tries){ hintLevel=tries>=2?2:1; paintHints(); }
+// Amelia (Dec 19): one aid at a time. 1st miss: the written tip only. 2nd miss: the next key lights. 3rd and on: the whole word in rainbow order.
+function hintAfterMiss(tries){ hintLevel=tries>=3?2:tries>=2?1:0; paintHints(); }
 $('keys').addEventListener('pointerdown',e=>{
   const b=e.target.closest('.k'); if(!b||b.classList.contains('blank')) return;
   e.preventDefault(); lastKeyAt=Date.now();
@@ -2656,7 +2667,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
     ${insideHTML(id)}
     ${w.home==='dish'?`<div class="note" style="margin:0">What's in it</div>${ingsHTML(id)}`:''}${w.home==='food'?inDishesHTML(id):''}
-    <div class="row">${hearBtn(w)}${indoor(id)?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    <div class="row">${hearBtn(w)}${indoor(id)?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}${indoor(id)?'':labelBtn(id)}</div>
     ${id==='okane'&&S.purse==='lost'?'<div class="note" style="margin:-4px 0 0">Someone dropped it. Move it to the middle of town, by the <b lang="ja">いど</b>, to give it back.<span class="ja2" lang="ja" style="display:block">まちの まんなか、いどの そばに とどけて ください。</span></div>':''}
     ${(BUILDINGS.includes(id)||COAT[id])&&!learned('iro')?'<div class="note" style="margin:-4px 0 0">Learn <b lang="ja">いろ</b> (color) to recolor it.</div>':''}
     ${RESIZABLE.includes(id)?sizeRow(id):''}
@@ -2674,6 +2685,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
   const bb=$('buyBtn'); if(bb) bb.onclick=()=>shopGame(true);
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
   const cb=$('colorBtn'); if(cb) cb.onclick=()=>openRecolor(id);
+  { const lb=$('labelBtn'); if(lb) lb.onclick=()=>{ toggleLabel(id); lb.textContent=isRecent(id)?'Hide label':'Show label'; }; }
   const mb=$('meBtn'); if(mb) mb.onclick=()=>openMe(false);
   const cfb=$('cafeBtn'); if(cfb) cfb.onclick=()=>openCafe();
   wireSize(id,()=>openInfo(id,true));
@@ -3675,7 +3687,7 @@ function kDrill(){
       const a=toHira(clean(t));
       if(a===c||sameSound(a,c)){ onSubmit=null; earnedK+=CAFE_PAY; setNoteHTML('Ka-ching!'+earn(CAFE_PAY)+addServe(who),''); after(c,!missed&&tries===0); return; }
       tries++; speak(c); typed=''; showTyped(); cands(); hintAfterMiss(tries);
-      setNote(tries===1?`Not quite. The glowing key is the next one for ${kshow(c)}.`:`The register needs ${kshow(c)}. Press it key by key.`,'warm');
+      setNote(tries===1?`Not quite. Listen again: ${kshow(c)}.`:tries===2?`The glowing key is the next one for ${kshow(c)}.`:`The register needs ${kshow(c)}. Press it key by key.`,'warm');
     };
   }
   const after=(c,ok)=>{ m[c]=ok?Math.min((m[c]||0)+1,3):0; if(ok) got++; save(); i++; setTimeout(next, 700); };
@@ -3932,11 +3944,12 @@ function openMail(){
     ${kept.length?`<button class="choice" id="keptBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin:6px 0"><svg viewBox="-30 -26 60 50" width="56" height="46"><g stroke="${L}" stroke-width="2.4" stroke-linejoin="round"><rect x="-22" y="-20" width="46" height="30" rx="4" fill="#fff3dc" transform="rotate(-8)"/><rect x="-24" y="-14" width="48" height="32" rx="4" fill="#fff3dc"/><path d="M-24 -14 l24 18 l24 -18" fill="none"/><path d="M-26 6 h52" stroke="#e9776a" stroke-width="4"/></g></svg><span style="text-align:left;flex:1"><b style="font-size:17px">Kept letters</b><br><span style="font-size:14px;color:var(--soft)">${kept.length} ${kept.length===1?'letter':'letters'}, by who sent them</span></span><span style="display:flex">${[...new Set(kept.map(([l])=>l.from))].slice(0,4).map(f=>`<svg viewBox="-50 -84 100 96" width="26" height="26" style="margin-left:-6px;background:#fff;border:2px solid ${L};border-radius:50%"><g class="art">${artOf(f)}</g></svg>`).join('')}</span></button>`:''}
     ${ids.length||!ls.length?`<div class="prompt">${due?(due===1?'One parcel is getting worn. Tap it to mend it.':`${due} parcels are getting worn. Tap one to mend it.`):'Parcels from the town, for the words you wrote.'}</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${ids.map(tile).join('')}</div>`:''}
-    <div class="row" style="margin-top:8px"><button class="hear" id="mbMove" style="background:var(--butter)">Move it</button>${learned('iro')?'<button class="hear" id="mbColor" style="background:#f7d6e4">Recolor</button>':''}</div>
+    <div class="row" style="margin-top:8px"><button class="hear" id="mbMove" style="background:var(--butter)">Move it</button>${learned('iro')?'<button class="hear" id="mbColor" style="background:#f7d6e4">Recolor</button>':''}${learned('mailbox')?labelBtn('mailbox'):''}</div>
     ${learned('iro')?'':'<div class="note" style="margin:-4px 0 0">Learn <b lang="ja">いろ</b> (color) to recolor it.</div>'}
     ${posOf('mailbox')?'<button class="link" id="mbHome">Put it back in the middle of town</button>':''}`,false);
   // Lia (Dec 18 10:29 PM): the mailbox can be moved and recolored like everything else
   $('mbMove').onclick=()=>{ closeSheet(); startPlacing('mailbox',false); };
+  { const lb=$('labelBtn'); if(lb) lb.onclick=()=>{ toggleLabel('mailbox'); lb.textContent=isRecent('mailbox')?'Hide label':'Show label'; }; }
   { const kb=$('keptBtn'); if(kb) kb.onclick=()=>openKept(); }
   { const c=$('mbColor'); if(c) c.onclick=()=>openRecolor('mailbox'); const h=$('mbHome'); if(h) h.onclick=()=>{ delete S.pos.mailbox; save(); closeSheet(); render(); scrollToThing('mailbox'); }; }
   card.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openLetter(+b.dataset.l));
