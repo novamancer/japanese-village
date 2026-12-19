@@ -507,7 +507,9 @@ const VX0 = -1500, VW = 2220; // village spans x -1500 (town street) through -80
 const bunY=x=>246-20*((x+700)/90)**2;
 NUM_ORDER.forEach((id,i)=>{ const x=-786+i*14.3; PLACE[id]={x,y:Math.round(bunY(x)+22),s:.3,z:200+i}; });
 const DAY = 86400000;
-const INTERVALS = [1,2,4,7,14,30]; // days; up one step on a clean mend, down one on a miss
+// Amelia, Dec 19 (after the playtest): gentler wear. Words wear more slowly and need fewer repairs: longer gaps, a new batch is
+// spread over a day instead of greying all at once, and only a second miss in a row moves a word back a step.
+const INTERVALS = [2,4,7,14,30,60]; // days; up one step on a clean mend
 
 /* ============ SAVE ============ */
 const KEY1 = 'japaneseVillage.save.v1';   // build 1: one village
@@ -549,7 +551,7 @@ const gloss=id=>{ if(learned(id)) return ''; const w=wordOf(id)||W[id]; return w
 // Amelia: the interface tilts to Japanese too. ui('Mailbox','mailbox') shows ポスト once that word is learned.
 const ui=(en,id)=>{ const w=learned(id)&&(wordOf(id)||W[id]); return w?`<span lang="ja">${w.kana}</span>`:en; };
 const isDue=id=>learned(id)&&now()>=S.words[id].due;
-function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY,learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save()}
+function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY+Math.floor(Math.random()*2*DAY),learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save()}
 // Encounters (version 5, report R4): every time she meets a word she has learned, and where. A word counts as "known" for the
 // budget checker after about 8 encounters across at least 3 different places (lesson, practice, mend, letter, shop, shopping, beat game).
 const KNOWN_N=8, KNOWN_CTX=3;
@@ -557,7 +559,8 @@ function enc(id,ctx){ if(!id||!learned(id)) return; const e=(S.enc||(S.enc={}))[
 const isKnown=id=>{ const e=S.enc&&S.enc[id]; return !!e&&e.n>=KNOWN_N&&Object.keys(e.c).length>=KNOWN_CTX; };
 function review(id,clean){
   const r=S.words[id]; r.reviews++; enc(id,'mend');
-  if(clean) r.step=Math.min(r.step+1,INTERVALS.length-1); else {r.step=Math.max(r.step-1,0); r.misses++}
+  if(clean){ r.step=Math.min(r.step+1,INTERVALS.length-1); r.missRun=0; }
+  else { r.misses++; r.missRun=(r.missRun||0)+1; if(r.missRun>=2){ r.step=Math.max(r.step-1,0); r.missRun=0; } }
   r.due=now()+INTERVALS[r.step]*DAY; save();
 }
 

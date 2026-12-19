@@ -114,7 +114,7 @@ The other thread's share (English fade, Help!, mailbox list, beat Done, answer b
 
 ### Not built, for Amelia or Myriad to rule on
 
-- **Gentler wear** (T2, T8): one day of wear greys every word at once. A staggered wear with a warning and a mending list is a design change.
+- **Gentler wear** (T2, T8): ruled by Amelia and built in round 3c (below). A warning and a mending list are not built.
 - **Welcome back** for returning players (T8) and a **My words** list from the word-count pill (T7). Both would sit with the guided opening (question 10).
 - **Wear only in the open town** (T8): towns she is not in never wear down. Intended or not?
 
@@ -133,6 +133,15 @@ The other thread's share (English fade, Help!, mailbox list, beat Done, answer b
 5. **Toasts (M4)** let taps through to the card underneath.
 6. **First-time How to play (L1)**: a tap outside it no longer closes it (it has no close button; Let's go finishes it).
 7. **Phone (L2 to L4)**: the zoom buttons sit in a row along the very top, clear of the sun and clouds. On narrow screens the header pills slim down (and below 350 px the word "words" hides), so Help! and the menu always fit. Zoomed out, about a third of the extra room goes below the village as meadow, so it is less of a sky.
+
+8. **Romaji in the answer box (M6, built by the other thread at 3d9ebe6)**: when she types English letters, the village answers in words instead of "That part does not sound right to me". If the letters spell the right word: "Good, that's the right word in letters! The village reads kana: type ねこ." Otherwise: "The village reads kana, not letters. “inu” would be いぬ." plus a tip for the phone or village keyboard. Player-facing text for Myriad.
+
+### Gentler wear (Amelia's ruling, Dec 19: words wear more slowly and need fewer repairs)
+
+- The gaps between repairs are longer: 2, 4, 7, 14, 30, then 60 days (they were 1, 2, 4, 7, 14, 30).
+- A new batch no longer greys all at once: each new word's first wear lands somewhere between day 2 and day 4. In a test, ten words learned together showed 0 worn on days 1 and 2, 5 on day 3 and 10 on day 4.
+- A single miss when mending no longer moves a word back; only a second miss in a row does. A clean repair always moves it forward.
+- No art or text changes. Saves keep their dates; the new gaps apply from each word's next repair.
 
 ### For Amelia (design)
 
