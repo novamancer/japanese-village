@@ -1,12 +1,16 @@
 # First-quarter Japanese vs. the village: a gap map (not a build)
 
-*For Myriad's review. Amelia makes the rulings. No game code changes with this file. Written 19 Dec 2026 from build 6 (branch `claude/project-thread-wr5njl`, head 066af58; main/live is version 5 at d5d8f03). It builds on `review/grammar-proposal.md` (branch `claude/project-thread-0ny9fe`, cited below as "the grammar proposal") and the research report `english-to-japanese-learning-research.md` ("the report").*
+*For Myriad's review. Amelia makes the rulings. **Revised 19 Dec (v2):** adds the diet strand (§3, §5 build 7) at Lia's request, puts the cafe interior first as build 7, and renumbers the rest to builds 8 to 12.*
+
+*No game code changes with this file. Written 19 Dec 2026 from build 6 (branch `claude/project-thread-wr5njl`, head 066af58; main/live is version 5 at d5d8f03). It builds on `review/grammar-proposal.md` (branch `claude/project-thread-0ny9fe`, cited below as "the grammar proposal") and the research report `english-to-japanese-learning-research.md` ("the report").*
 
 ## The short version
 
 **Not yet.** Measured against a real first-quarter course (Genki I lessons 1 to 4), the village today covers kana, a strong set of picture nouns, numbers and money, and a few shop phrases. It covers roughly **one word in sixteen** of the course's core vocabulary and **almost none of its grammar**, because the village has no verbs, no time, no self-introduction and no sentence the player builds herself beyond the shop line.
 
-The good news is that almost every missing piece already has a natural home in the village: the clock and calendar the game already reads for mail timing, わたし from build 6, the cafe, the town street, the shop, and the placement system (うえ / した / なか are literally what dragging things around does). Section 5 maps the gaps into five builds (7 to 11) that would take the village to roughly first-quarter level, without breaking kana only, both doors, no failure, or accidentally immersive. Kanji is the one item that does break a rule, so it is a ruling for Amelia (section 6).
+The good news is that almost every missing piece already has a natural home in the village: the clock and calendar the game already reads for mail timing, わたし from build 6, the cafe, the town street, the shop, and the placement system (うえ / した / なか are literally what dragging things around does). Section 5 maps the gaps into six builds (7 to 12) that would take the village to roughly first-quarter level, without breaking kana only, both doors, no failure, or accidentally immersive. Kanji is the one item that does break a rule, so it is a ruling for Amelia (section 6).
+
+**One strand is a must-have, not a nice-to-have:** Lia is pescatarian (no beef, chicken, pork, lamb or duck; eats fish including tuna, tofu, eggs, milk and cheese) and needs to explain that in Japan, read meat words on menus, and ask whether a dish has meat. That goes first, in build 7, inside the cafe interior.
 
 ## 1. What "first quarter" means
 
@@ -86,6 +90,42 @@ Words the village already has are left out. Items marked ★ already appear some
 
 一 二 三 四 五 六 七 八 九 十 百 千 万 円 時 · 日 本 人 月 火 水 木 金 土 曜 上 下 中 半.
 
+### Must-have strand: eating pescatarian in Japan (Lia, 19 Dec)
+
+This isn't in Genki L1 to 4 (Genki reaches food preferences in L5 and 〜ています in L7), but it is a hard requirement. Two goals: **recognise every meat word** on a menu or ingredient list (Lia: not learning them "would be a great weakness"), and **say clearly what she does and doesn't eat**, then ask and understand whether a dish has meat.
+
+**Meat words to recognise (taught as full words, both doors, like any other):**
+
+| Word | Meaning | Menu forms to recognise |
+|---|---|---|
+| にく / おにく | meat | にく on its own means "meat" in general |
+| ぎゅうにく | beef | ぎゅう〜 (ぎゅうどん), ビーフ |
+| とりにく | chicken | とり〜 (からあげ is usually chicken), チキン, やきとり |
+| ぶたにく | pork | ぶた〜, とん〜 (とんかつ, とんこつ), ポーク |
+| ラム | lamb | ラム, ひつじ (the animal) |
+| かも | duck (as food) | かも, あいがも. The village's duck is あひる, the live bird; menus say かも |
+| ハム, ベーコン, ソーセージ | ham, bacon, sausage | common in salads, sandwiches, pizza and breakfast sets |
+| とんこつ, とりがら | pork-bone / chicken-bone broth | ramen soup bases |
+
+**Words for what she eats:** さかな ✓ (village has it), まぐろ (tuna, sushi and sashimi) and ツナ (canned tuna, e.g. ツナマヨ onigiri), とうふ, たまご ✓, ぎゅうにゅう ✓, チーズ, やさい, plus だし (soup stock, usually fish and kelp, so usually fine) and かつおぶし (bonito flakes: fish, fine).
+
+**Phrases (taught as whole chunks, never as rules):**
+
+| Phrase | Meaning | Use |
+|---|---|---|
+| にくは たべません | I don't eat meat | her core line |
+| さかなは たべますが、にくは たべません | I eat fish, but not meat | the clearest way to say "pescatarian"; the word ペスカタリアン is not widely understood |
+| にくが たべられません | I can't eat meat | the stronger version restaurants take seriously; travel guides recommend it over "vegetarian" |
+| これは にくが はいっていますか | Does this have meat in it? | asking about a dish |
+| はい、はいっています / いいえ、はいっていません | Yes it does / No it doesn't | understanding the answer |
+| にく なしで おねがいします | Without meat, please | ordering |
+| だしは さかなですか | Is the stock fish? | ramen, soups, curry |
+| さかなは だいじょうぶです / たまごは だいじょうぶです | Fish is fine / Eggs are fine | reassuring the cook |
+
+**Hidden meat to know about** (from the travel guides below): ramen broth is usually pork or chicken bone; Japanese curry often has meat in the sauce even when vegetable; ちゃわんむし (egg custard) often hides chicken; オムライス may have chicken in the rice; salads and pizza often carry ハム or ベーコン. Dashi and bonito flakes are fish, so they are fine for her.
+
+Sources: [Japan National Tourism Organization, pescatarian food guide](https://www.japan.travel/en/blog/the-ultimate-japan-food-guide-for-pescatarian-travelers/); [byFood, ordering vegetarian in Japan](https://byfood.com/blog/finding-vegetarian-and-vegan-food-in-japan-p-590).
+
 ### Skills, not words
 
 - **Self-introduction**, spoken and written.
@@ -98,7 +138,7 @@ Words the village already has are left out. Items marked ★ already appear some
 
 | Rule | How the map keeps it |
 |---|---|
-| Kana only | Everything in builds 7 to 11 is kana. Kanji is held for Amelia's ruling (§6) and, if approved, is an opt-in layer that never replaces kana |
+| Kana only | Everything in builds 7 to 12 is kana. Kanji is held for Amelia's ruling (§6) and, if approved, is an opt-in layer that never replaces kana |
 | Both doors always | Every new item is pickable (tiles, pictures) and typeable, including sentences, as the shop already does |
 | Gloss / picture fades per word | New verbs get a scene picture; little words get the grammar proposal's "job picture" treatment; time words get the clock |
 | No failure state | A "wrong" sentence makes the village do what she actually said (grammar proposal §3). Declining an invitation is a real, fine choice, not a miss |
@@ -106,16 +146,31 @@ Words the village already has are left out. Items marked ★ already appear some
 | The report | Verbs come in scenes, not lists (Rule 6); 8 to 10 encounters across 3 contexts before "known" (Rule 4); she always speaks です / ます (Rule 11); recall beats recognition (Rule 5) |
 | Grammar proposal | Its ladder is the backbone. This map adds the vocabulary and situations around it and fixes an order |
 
-**One tension to settle.** Genki puts は on day one (わたしは 〜です), while the report and the grammar proposal hold は-vs-が until about 150 to 200 words. Proposed reconciliation: は enters in build 7 only inside two fixed frames, わたしは 〜です and これは 〜です, as a chunk with no contrast taught. The は / が contrast still waits for story scrolls. Myriad, please rule (open question 1).
+**One tension to settle.** Genki puts は on day one (わたしは 〜です), while the report and the grammar proposal hold は-vs-が until about 150 to 200 words. Proposed reconciliation: は enters in build 8 only inside two fixed frames, わたしは 〜です and これは 〜です, as a chunk with no contrast taught. The は / が contrast still waits for story scrolls. The diet line さかなは たべますが、にくは たべません is contrastive は in its purest form; it is taught in build 7 as one fixed sentence she can say, not as a rule. Myriad, please rule (open question 1).
 
 ## 5. Proposed mapping into builds
 
 Each build is about one Genki lesson's worth of situations, plus the matching grammar proposal steps. Sizes are guesses. Build 6 (in review) is not touched. The feature order (encounter engine → dictogloss → second-reading) slots in as noted.
 
-### Build 7: "Hello, I'm…" (greetings, self-introduction, little words) · Genki Greetings + L1
+### Build 7: "The cafe kitchen" (cafe interior, food words, and the diet strand) · must-have + Genki L2 food
 
-- **Little words** (grammar proposal Step 1): が, を, です, ほしい become learnable, counted where they already appear. Add は (in frames only), か, の, も.
-- **Greetings as chunks, at the real time of day.** Residents greet her with おはよう in the morning, こんにちは by day, こんばんは in the evening and おやすみ at night, using the clock the game already reads. いただきます and ごちそうさま happen in the cafe. いってきます / ただいま when she leaves and comes back to the game. Each greeting becomes a card the first time she hears it.
+Lia's next-build idea is building interiors, starting with the cafe as a spawned building (カフェ) where she builds the counter, menu and so on. That is exactly where the diet strand belongs, so it comes first.
+
+- **Inside the cafe she builds** the counter, tables and a **menu board** (メニュー). Each dish she adds to the menu is a word with a picture, and its card shows its **ingredients** as small icons with their words.
+- **Food and drink words** (Genki L2 and L3 plus the diet list): おちゃ, コーヒー, みず ✓, ごはん, パン ✓, やさい, とうふ, まぐろ, ツナ, チーズ, たまご ✓, ぎゅうにゅう ✓, アイスクリーム, おにぎり, すし, and the meat words: にく, ぎゅうにく, とりにく, ぶたにく, ラム, かも, ハム, ベーコン, ソーセージ. Dishes such as とんかつ, ぎゅうどん, からあげ and ハンバーガー can go on the menu, so the meat words are met where she will really see them: on a menu.
+- **Words inside words** (the game already has this feature) carry the link: ぶたにく contains ぶた, とりにく contains とり, so the meat words build on animals she knows. Whether the menu shows the animal or only the food is a tone question (open question 8).
+- **Customers with diets.** Some customers (and later わたし herself) don't eat meat. A customer looks at a dish and asks これは にくが はいっていますか. She checks the ingredient icons and answers はい、はいっています or いいえ、はいっていません. She learns both sides of the exchange.
+- **No failure:** if she serves meat to a customer who doesn't eat it, the customer just says あ、にくは たべません…, smiles, and asks for something else (さかなは だいじょうぶです). Nothing is lost; the hint ladder lights the right dish if she's stuck.
+- **わたし eats out.** Using build 6's わたし and the existing Go shopping mode (where she is the customer), she orders for herself: いらっしゃいませ → menu → これは にくが はいっていますか → にく なしで おねがいします or さかなは たべますが、にくは たべません. This is the rehearsal she will actually use in Japan.
+- **Cafe set phrases**: いらっしゃいませ ★, 〜を ください ✓, 〜を おねがいします, おいしい, いただきます, ごちそうさま, ありがとうございました ★.
+- **Request web** (Amelia's "if you give a mouse a cookie" framing): a meat-free customer whose order she gets right comes back and asks for a tofu dish, which sparks a request for とうふ from a shop; the cat loves fish, so a fish dish brings the cat in. These cascades come from what's actually on her menu and who has visited, not a fixed table, and the penguin's iced-drink and freezer strand already starts in the cafe.
+- **Little words**, because ordering needs them: が, を, です, ほしい become learnable (grammar proposal Step 1, moved up from build 8), plus は inside the diet chunks.
+- **Grammar covered (as chunks):** 〜は たべません (Genki L3 negative, met early because she needs it), contrastive は and が "but" inside one fixed sentence (see the tension note in §4), はいっていますか (Genki L7, chunk only), なしで.
+
+### Build 8: "Hello, I'm…" (greetings, self-introduction, little words) · Genki Greetings + L1
+
+- **More little words**: build 7 brings が, を, です, ほしい. Add は (in frames only), か, の, も.
+- **Greetings as chunks, at the real time of day.** Residents greet her with おはよう in the morning, こんにちは by day, こんばんは in the evening and おやすみ at night, using the clock the game already reads. いってきます / ただいま when she leaves and comes back to the game. Each greeting becomes a card the first time she hears it.
 - **わたし introduces herself** (build 6's わたし is the hook). The first time わたし meets a resident: はじめまして. わたしは ＿＿ です. よろしく おねがいします. Her name is typed in kana once. Residents then call her 〜さん.
 - **Residents ask, she answers** (the first back-and-forth): おなまえは？, 〜ですか？ → はい / いいえ. Both doors.
 - **People words**: ひと, おとこのひと, おとこのこ, こども, ともだち, せんせい, がくせい, あなた.
@@ -123,30 +178,30 @@ Each build is about one Genki lesson's worth of situations, plus the matching gr
 - **Encounter engine** lands here: it is what spreads greetings and little words across three contexts (letters, bubbles, cafe).
 - **Grammar covered:** X は Y です (frame), か questions, の (わたしの いえ, ねこの なまえ), も (わたしも！).
 
-### Build 8: "What time is it?" (clock and calendar) · Genki L1 time + L3 time words
+### Build 9: "What time is it?" (clock and calendar) · Genki L1 time + L3 time words
 
 - **A clock (とけい) in the village**, a placeable word, that shows the real time. Tapping it: いま なんじですか → 〜じ / 〜じはん, with ごぜん / ごご. Residents ask her the time; she answers.
 - **Day and night words** tied to the real sky: あさ, ばん, こんばん, まいにち, まいばん.
 - **Days of the week**: the mail already arrives one letter per day while she is away. Each day's letter is dated in kana (きょうは もくようびです), so げつようび to にちようび are met naturally, seven contexts a week. きょう, あした, きのう, しゅうまつ, せんしゅう.
 - **Daily-life nouns** for the schedule: あさごはん, ひるごはん, ばんごはん, がっこう, だいがく, うち.
-- **Grammar covered:** telling time, time nouns with and without に (prepared for verbs in build 9).
+- **Grammar covered:** telling time, time nouns with and without に (prepared for verbs in build 10).
 
-### Build 9: "The village does what you say" (first verbs) · Genki L3, part 1
+### Build 10: "The village does what you say" (first verbs) · Genki L3, part 1
 
 - **Tell the village** (grammar proposal Step 3), starting with およぎます as proposed, then the L3 verbs in their scenes:
-  - たべます / のみます: the cafe, where customers eat and drink. New menu words: おちゃ, コーヒー, ごはん, にく, やさい, とんかつ, アイスクリーム, ハンバーガー, メニュー. (Amelia's request for customers is the natural place; the ¥ shop already exists for paying.)
-  - ねます / おきます: residents sleep at night and wake in the morning, using build 8's clock.
+  - たべます / のみます: the cafe from build 7, where customers already eat and drink; the diet chunk にくは たべません becomes a full verb she can use on anyone (ねこは さかなを たべます).
+  - ねます / おきます: residents sleep at night and wake in the morning, using build 9's clock.
   - みます: テレビ and えいが (a little cinema or a TV in a house).
   - よみます: ほん, ざっし, しんぶん, and てがみ, since her letters are exactly this.
   - ききます: おんがく (the beat game's music can be what residents listen to).
   - はなします, します, べんきょうします: residents talking in pairs; にほんごを べんきょうします is her own line.
 - **ません**: she can say a resident doesn't do something, and they stop (ねこは ねません → the cat stays awake). This is also the first real choice the request system can use.
-- **を with two nouns** (grammar proposal Step 4): うさぎが にんじんを たべます, from the pairing bible, with silly swaps performed literally.
+- **を with two nouns** (grammar proposal Step 4): うさぎが にんじんを たべます, from residents' needs in the request web, with silly swaps performed literally.
 - **Grammar covered:** ます / ません, verb groups (implicitly: she meets る-verbs and う-verbs; no tables), を.
 
-### Build 10: "Out on the town" (places, things, pointing, going) · Genki L2 + L3, part 2
+### Build 11: "Out on the town" (places, things, pointing, going) · Genki L2 + L3, part 2
 
-- **More street buildings** on build 6's scrolling map: きっさてん (the cafe finally gets its own word), こうえん, としょかん, ゆうびんきょく (where ポスト letters go), スーパー, デパート, レストラン, ほんや, びょういん, がっこう, だいがく, おてら, トイレ. まち for the whole street.
+- **More street buildings** on build 6's scrolling map: きっさてん (an old-style coffee shop, next to her カフェ), こうえん, としょかん, ゆうびんきょく (where ポスト letters go), スーパー, デパート, レストラン (the diet exchange from build 7 moves here, with ramen and curry as the hidden-meat dishes), ほんや, びょういん, がっこう, だいがく, おてら, トイレ. まち for the whole street.
 - **Going places:** いきます / きます / かえります with に / へ, and で for what happens there (としょかんで ほんを よみます). Residents walk where she sends them. This is the grammar proposal's "later" に / で step, now that the map exists.
 - **Pointing words by distance**, which zoom and scroll make physical: これ / それ / あれ, ここ / そこ / あそこ, どれ / どこ. In the shop: これを ください, あれは いくらですか.
 - **Things to buy and wear**: shop goods (ほん, ペン, ノート, えんぴつ, かさ, かばん, さいふ, とけい, じしょ, じてんしゃ, しんぶん), and わたし's look creator gets worded clothes (ぼうし, くつ, Tシャツ, ジーンズ). だれの かさですか with residents' belongings.
@@ -154,7 +209,7 @@ Each build is about one Genki lesson's worth of situations, plus the matching gr
 - **Invitations** (〜ませんか): residents invite her (いっしょに えいがを みませんか). She can accept (いいですね！) or decline (ちょっと…). Both are fine; each sets a small storyline going, which suits "accidentally immersive".
 - **Frequency adverbs** through the cafe hearts: a resident with many hearts is one who よく きます; a rare visitor ときどき.
 
-### Build 11: "Where is it? What happened?" (location and the past) · Genki L4
+### Build 12: "Where is it? What happened?" (location and the past) · Genki L4
 
 - **あります / います**: the village already splits things that move (residents, who can visit the cafe) from things that don't. That is exactly the あります / います line, so it can be shown, not explained.
 - **Placing by sentence** (a small north-star moment): she says ねこは いすの うえに います and the cat hops onto the chair. Location words: うえ, した, まえ, うしろ, みぎ, ひだり, なか, ちかく, となり, あいだ. Furniture: いす, つくえ.
@@ -165,14 +220,14 @@ Each build is about one Genki lesson's worth of situations, plus the matching gr
 
 ### Running alongside every build
 
-- **Dictogloss** (next in the feature order after the encounter engine) is the natural listening and grammar check for builds 9 to 11: she hears a three-line village story and rebuilds it from tiles.
-- **Story scrolls** at ≥98% known words become possible around build 9, when there are enough verbs for a story. They carry は vs が later, as the report says.
-- **Second reading** fits build 11's past-tense letters.
+- **Dictogloss** (next in the feature order after the encounter engine) is the natural listening and grammar check for builds 10 to 12: she hears a three-line village story and rebuilds it from tiles.
+- **Story scrolls** at ≥98% known words become possible around build 10, when there are enough verbs for a story. They carry は vs が later, as the report says.
+- **Second reading** fits build 12's past-tense letters.
 - **Speaking** stays optional and gentle: every sentence she builds is spoken back; the "say it aloud" invite extends from words to sentences. Voice input (Japanese speech recognition) is a possible later door for the oral side, but browser support varies, so it's an idea, not a proposal.
 
 ### Pace, roughly
 
-Builds 7 to 11 add about 260 words and phrases to the current 88. At the report's bar (8 to 10 encounters across 3 contexts), and if she meets 3 to 5 new words a day, that is around two to three months of play, which is close to a real quarter. This is a guess, not a measurement.
+Builds 7 to 12 add about 290 words and phrases to the current 88. At the report's bar (8 to 10 encounters across 3 contexts), and if she meets 3 to 5 new words a day, that is around two to three months of play, which is close to a real quarter. This is a guess, not a measurement.
 
 ## 6. Kanji: a ruling for Amelia
 
@@ -181,26 +236,30 @@ A first quarter expects about 30 kanji. The village rule is kana only. Every one
 | Kanji | Where it would live |
 |---|---|
 | 一 二 三 四 五 六 七 八 九 十 百 千 万 円 | Price tags in the shop and the ¥ coins (already built) |
-| 時 半 | The clock (build 8) |
-| 日 月 火 水 木 金 土 曜 | The date on each day's letter (build 8) |
-| 上 下 中 | Placing by sentence (build 11) |
-| 日 本 人 | にほんじん in self-introductions (build 7) |
+| 時 半 | The clock (build 9) |
+| 日 月 火 水 木 金 土 曜 | The date on each day's letter (build 9) |
+| 上 下 中 | Placing by sentence (build 12) |
+| 日 本 人 | にほんじん in self-introductions (build 8) |
 
-**Options:** (a) keep kana only for now and revisit after build 11 (recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 8 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
+**Options:** (a) keep kana only for now and revisit after build 12 (recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 9 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
 
 ## 7. Open questions for Myriad
 
-1. **は on day one:** allow は only inside the frames わたしは 〜です and これは 〜です in build 7, with the contrast still held for stories? (§4)
+1. **は on day one:** allow は only inside fixed frames (the diet sentences in build 7; わたしは 〜です and これは 〜です in build 8), with the contrast still held for stories? (§4)
 2. **Vocabulary lists:** please verify §3 against Genki I 3rd ed. Should the target follow Genki exactly, or swap Genki's student-life words (せんこう, りゅうがくせい, 〜ねんせい, アルバイト, クラス) for village equivalents, since Amelia is learning for a honeymoon trip, not a university?
-3. **Build order:** is greetings → clock → verbs → town → past the right order, or should verbs (build 9) come straight after build 7 because they are the north-star moment?
+3. **Build order:** is cafe and diet → greetings → clock → verbs → town → past the right order, or should verbs (build 10) come straight after build 8 because they are the north-star moment?
 4. **Clock:** real device time, or a village clock she can set? Real time ties to mail and greetings; a settable one lets her practise any hour.
 5. **Verb groups:** no conjugation tables, as the grammar proposal says. Is meeting only ます / ません / ました / ませんでした enough for this stage, with dictionary form left for later? (Genki itself waits until L6 to L8 for te-form and plain form.)
 6. **おとこのひと:** notes mention a "man" resident, but WORDS has no おとこのひと. Intended gap or an oversight?
 7. **Coverage check:** should budget.html gain a "Genki L1 to 4" target list, so the gap can be measured as builds land?
+8. **Meat words and the farm animals:** the village's うし, ぶた, にわとり and あひる are cute residents. Should the menu and word cards link ぶたにく to ぶた (words inside words, honest and memorable), or show only food pictures and leave the link to the kana?
+9. **たべません or たべられません:** which should she produce first? たべません is the Genki L3 form and simpler; たべられません ("can't eat") is what guides recommend in restaurants because staff take it more seriously. Proposed: たべません in village sentences, たべられません as the restaurant chunk.
+10. **Seafood edges:** does "fish" include shrimp, squid, octopus and shellfish (えび, いか, たこ, かい) for Lia? They are everywhere in Japanese food, so they're worth adding either as "eats" or "doesn't eat".
 
 ## 8. Rulings for Amelia (after Myriad's review)
 
-- Approve the direction: take the village to first-quarter level over builds 7 to 11?
+- Approve the direction: take the village to first-quarter level over builds 7 to 12, with the diet strand first in build 7?
 - Kanji: option (a), (b) or (c) from §6.
-- Which build should come first after build 6?
+- Build 7 as the cafe interior with the diet strand (Lia's idea and requirement), or another build first after build 6?
+- Meat words and farm animals: link them on cards, or food pictures only (open question 8)?
 - Student-life words: keep Genki's, or swap for trip words (open question 2)?
