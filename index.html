@@ -3436,7 +3436,8 @@ const RUMORS={
 };
 function rumorPick(){
   const held=new Set([...WANTS.map(r=>r.want),...COUNTERS]); // never steal a wish
-  const ok=Object.keys(RUMORS).filter(id=>wordOf(id)&&!learned(id)&&!held.has(id));
+  let ok=Object.keys(RUMORS).filter(id=>wordOf(id)&&!learned(id)&&!held.has(id));
+  if(S.rumor&&ok.length>1) ok=ok.filter(id=>id!==S.rumor.id);
   if(!ok.length) return null;
   const score=id=>RUMORS[id].filter(learned).length, best=Math.max(...ok.map(score)), pool=ok.filter(id=>score(id)===best);
   const id=pool[Math.floor(Math.random()*pool.length)], clues=RUMORS[id].filter(learned);
@@ -3449,26 +3450,26 @@ function welcomeBack(away){
   if(!S||!S.welcomed||!learned('ido')||sheet.classList.contains('open')||placing) return false;
   const living=[...new Set([...SENDERS,'hachi','chouchou','koi','sakana','ki','hana'])].filter(id=>learned(id)&&V.querySelector(`.thing[data-id="${id}"] .art`));
   if(!living.length) return false;
-  const pool=living.filter(id=>!isDue(id)).sort(()=>Math.random()-.5), used=new Set(), rows=[];
+  const shuf=a=>a.sort(()=>Math.random()-.5), pool=[...shuf(living.filter(id=>!isDue(id))),...shuf(living.filter(isDue))], used=new Set(), rows=[];
   const who=()=>{ const x=pool.find(y=>!used.has(y)); if(x) used.add(x); return x; };
   const k=id=>`<b lang="ja">${wordOf(id).kana}</b>`;
   const un=unreadLetters().length;
-  if(un){ const s=who(); if(s) rows.push({s,t:un===1?`There's a letter for you in the ${k('mailbox')}!`:`There are ${un} letters for you in the ${k('mailbox')}!`,b:'Read it',go:()=>{ scrollToThing('mailbox'); openMail(); }}); }
+  if(un){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:un===1?`There's a letter for you in the ${k('mailbox')}!`:`There are ${un} letters for you in the ${k('mailbox')}!`,b:'Read it',go:()=>{ scrollToThing('mailbox'); openMail(); }}); }
   const worn=Object.keys(S.words).filter(id=>isDue(id)&&V.querySelector(`.thing[data-id="${id}"]`));
   if(worn.length){
     const self=worn.find(id=>living.includes(id));
-    if(self){ used.add(self); rows.push({s:self,worn:true,t:`I'm feeling a little faded. Will you say my name?`,b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
-    else { const s=who(), x=worn[0]; if(s) rows.push({s,t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
+    if(self){ used.add(self); rows.push({s:self,worn:true,t:worn.length>1?`I'm feeling a little faded, and ${worn.length-1} more ${worn.length===2?'thing is':'things are'} too. Will you say my name?`:`I'm feeling a little faded. Will you say my name?`,b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
+    else { const s=who(), x=worn[0]; if(s) rows.push({s,worn:isDue(s),t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
   }
   const lo=S.lessonOpen;
-  if(lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY){ const s=who(); if(s) rows.push({s,t:`You were learning ${k(lo.id)}. Want to finish?`,b:'Finish',go:()=>startLesson(lo.id,'meet')}); }
+  if(lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:`You were learning ${k(lo.id)}. Want to finish?`,b:'Finish',go:()=>startLesson(lo.id,'meet')}); }
   if(rows.length<3&&Date.now()-(S.rumorAt||0)>20*3600e3&&Math.random()<.7){
     const r=rumorPick(), s=r&&who();
     if(s){ S.rumor={id:r.id,from:s,clues:r.clues,at:Date.now()}; S.rumorAt=Date.now(); save();
-      rows.push({s,rumor:r,t:r.clues.length?`While you were away, I heard a rumor about something new. It goes with these…`:`While you were away, I heard a rumor about something new. It looks like this!`,b:'Find out',go:()=>startLesson(r.id,'meet')}); }
+      rows.push({s,worn:isDue(s),rumor:r,t:r.clues.length?`While you were away, I heard a rumor about something new. It goes with these…`:`While you were away, I heard a rumor about something new. It looks like this!`,b:'Find out',go:()=>startLesson(r.id,'meet')}); }
   }
   const n=Object.keys(S.words).length;
-  if(rows.length<3&&learned('mise')&&wallet()>0){ const s=who(); if(s) rows.push({s,t:`You've saved ¥${wallet().toLocaleString('en-US')}. Nice!`}); }
+  if(rows.length<3&&learned('mise')&&wallet()>0&&wallet()!==S.wbWallet){ S.wbWallet=wallet(); save(); const s=who(); if(s) rows.push({s,t:`You've saved ¥${wallet().toLocaleString('en-US')}. Nice!`}); }
   if(rows.length<3&&!worn.length){ const s=who(); if(s) rows.push({s,t:n>=5?`Everyone here is doing well. ${n} words live in our town now!`:`Everyone here is doing well.`}); }
   if(!rows.length) return false;
   const days=Math.floor(away/DAY);

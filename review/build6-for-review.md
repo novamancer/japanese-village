@@ -185,3 +185,10 @@ Lia approved question 10 as proposed, asked that towns she is not in pause in ti
 - Villagers no longer say 「わあ！ わたしだ！」 or 「ください、いいね！」: for わたし they say 「ようこそ！」, and for numbers, counting words, ください, いくら and えん 「よく おぼえたね！」. The 「わあ！ Xだ！」 and 「X、いいね！」 lines stay for things and creatures.
 - Random letters no longer ask for ください, いくら or えん (a cat wrote 「いくらが ほしいです。」).
 - Wording, as the read suggested: 「もう 10こも おぼえたね！」 (was 「もう 10こ！ すごい！」), 「はつおん、じょうずだね！」 (was 「はつおん、じょうず！」), the heart letter ends 「…が ほしいな。」 (was ほしいです, next to だいすき！), まん's gloss "ten thousand (10,000 is いちまん)", のうか's gloss "farmer (a farming family)". Help! knows the new lines.
+
+### Round 4b: from the playtest thread's returning-player run (10 simulated days, a 4-day gap, two towns)
+
+- **Fixed (R1)**: after the gap every resident was worn, and the welcome back showed only one line. Now worn residents still speak (drawn faded), so letters and the rest always come through, and a faded resident says how many more are worn: "I'm feeling a little faded, and 9 more things are too. Will you say my name?"
+- "You've saved ¥X. Nice!" now only shows when the savings changed since the last welcome back.
+- A rumor she did not follow is not told again next time when there is another one to tell (it still waits in Look around until a new rumor replaces it).
+- **For Amelia (design, not built)**: after a 4-day gap all 22 words were worn: 22 mends in a row, about 70 seconds with the phone keyboard. A cap on how much can wear during one long absence might fit "gentler wear".
