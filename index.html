@@ -289,8 +289,12 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 .wbrow .hear{flex:none;white-space:nowrap}
 .rumor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .rumor .chip{background:#fff4c7;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:800}
-.rumor .rpic{width:58px;height:58px;display:grid;place-items:center;background:#fffaf0;border:2px dashed #c9b49a;border-radius:12px}
-.rumor .rpic svg{width:52px;height:52px}
+.rumor .rpic{width:48px;height:48px;display:grid;place-items:center;background:#fffaf0;border:2px dashed #c9b49a;border-radius:12px}
+.rumor .rpic svg{width:42px;height:42px}
+.rumor .kw{font-size:30px;font-weight:800;letter-spacing:2px;background:#fff;border:2.5px dashed #c9b49a;border-radius:12px;padding:2px 12px}
+.askbub{background:#fff;border:3px solid var(--line);border-radius:16px;padding:4px 14px;font-size:22px;font-weight:800;position:relative}
+#village .mystery{cursor:pointer}#village .mystery .mbox{animation:qb 1.8s ease-in-out infinite}
+#village .askme .sayin{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both,qb 1.6s ease-in-out .5s infinite}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
 .env{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px}
@@ -1532,8 +1536,10 @@ function drawVillage(){
     <path d="M-40 -22 L-34 4 Q0 12 34 4 L40 -22 Z" fill="#dcaa72"/><path d="M-26 -16 l2 22 M-10 -14 v24 M6 -14 v24 M22 -16 l-2 22" stroke="#b9824f" stroke-width="2" fill="none"/>
     <path d="M-38 -10 Q0 -2 38 -10" fill="none" stroke="#8a6a55" stroke-width="3"/><ellipse cx="0" cy="-22" rx="40" ry="9" fill="#a8daf2"/>
     <path d="M-20 -24 q5 -3 10 0 M10 -20 q5 -3 10 0" stroke="#fff" stroke-width="2" fill="none"/></g>`:'';
-  V.innerHTML = sky + street + bunting + tub + items;
+  V.innerHTML = sky + street + bunting + tub + items + mysteryBox();
   { const tb=V.querySelector('#tub'); if(tb) tb.addEventListener('click',e=>{ if(placing) return; e.stopPropagation(); offerPond(); }); }
+  { const mb=V.querySelector('.mystery'); if(mb) mb.addEventListener('click',e=>{ if(placing) return; e.stopPropagation(); openMystery(); }); }
+  if(pendingAsk) askBubble();
   sizeStage();
   addLabels();
   // keep walkers still if they are not animals/people
@@ -1642,6 +1648,7 @@ V.addEventListener('click',e=>{
   if(placing){ const t=e.target.closest('.thing'); if(t&&t.dataset.id==='mailbox'&&!posOf(placing)){ endPlacing(); openMail(); return; } placeAt(e); return; }
   const g=pickThing(e); if(!g) return;
   const id=g.dataset.id;
+  if(pendingAsk&&id===pendingAsk.who&&!isDue(id)){ openAsk(pendingAsk.who,[pendingAsk.id]); return; }
   if(id==='mailbox'){ if(isDue('mailbox')) openRepair('mailbox'); else openMail(); return; }
   if(!learned(id)) { if(id==='ido') startLesson(id,'meet'); return; }
   if(isDue(id)){ openRepair(id); return; }
@@ -1663,6 +1670,8 @@ function hud(){
   else if(mailboxDue()){st.textContent='Someone may want to send you mail. Tap here to put up a mailbox.';st.className='due'}
   else if(pondDue()){st.textContent='Your water friends would love a pond. Tap here to make one.';st.className='due'}
   else if(unreadLetters().length){st.textContent='There is a letter in your mailbox.';st.className='due'}
+  else if(pendingAsk){st.textContent=`${wordOf(pendingAsk.who).kana} has a question for you. Tap here.`;st.className='due'}
+  else if(mysteryNow()){st.textContent='A mystery parcel is by the mailbox. Can you read its label?';st.className='due'}
   else if(due.length){st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`;st.className='due'}
   else {st.textContent='Everything is in good shape.';st.className=''}
   const b=$('learnBtn');
@@ -1681,7 +1690,7 @@ function capWear(){
 }
 function render(){capWear();drawVillage();hud()}
 $('walletPill').onclick=()=>walletInfo();
-$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(d)};
+$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(d)};
 let toastT;
 function toast(jp,msg){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',3200)}
 
@@ -1903,7 +1912,7 @@ function openScene(){
   const rum=S.rumor&&!learned(S.rumor.id)&&wordOf(S.rumor.id)&&S.rumor.id!==back?S.rumor.id:null;
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
     ${back?`<button class="big go" id="backLesson" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${pictureSVG(back)}</span>Finish learning <span lang="ja">${wordOf(back).kana}</span></button>`:''}
-    ${rum?`<button class="big alt" id="rumorBtn" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${S.rumor.clues.length?`<span style="font-size:26px;font-weight:800">？</span>`:pictureSVG(rum)}</span>The rumor <span lang="ja">${wordOf(S.rumor.from)?wordOf(S.rumor.from).kana:''}</span> heard</button>`:''}
+    ${rum?`<button class="big alt" id="rumorBtn" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${S.rumor.kana?`<span style="font-size:15px;font-weight:800" lang="ja">${wordOf(rum).kana}</span>`:S.rumor.clues.length?`<span style="font-size:26px;font-weight:800">？</span>`:pictureSVG(rum)}</span>The rumor <span lang="ja">${wordOf(S.rumor.from)?wordOf(S.rumor.from).kana:''}</span> heard</button>`:''}
     <button class="big ${back?'alt':'go'}" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
     <div class="note">Look up any word you want to say, and learn that one.</div>
     <div class="prompt">${left.length?'Or tap something to learn its name.':'You have met everything here. Write a word to find more.'}</div>${body}`,false);
@@ -1981,9 +1990,10 @@ function arrive(id,note){
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   let line=ARRIVE[id]||'A parcel came from the town!';
-  if(S.rumor&&S.rumor.id===id){ line+=' The rumor was true!'; delete S.rumor; save(); }
   if(POND_LIFE.includes(id)&&!learned('ike')) line=learned('kawa')?'It is waiting in the river until there is a pond.':'It is waiting in a little tub until there is a pond.';
   if(id==='ike'&&POND_LIFE.some(learned)) line+=' Your water friends jumped in!';
+  if(S.rumor&&S.rumor.id===id){ line+=' The rumor was true!'; delete S.rumor; save(); }
+  if(S.mysteryOpened===id){ line+=' It came in the mystery parcel!'; delete S.mysteryOpened; save(); }
   toast(wordOf(id).kana, line + (note?`<br><small>${note}</small>`:''));
   // わたし: let her see herself move in (the arrival line fades at 3.2 s), then open the look creator,
   // unless she is busy placing herself, in which case it waits for that.
@@ -2140,7 +2150,8 @@ function mailTick(activeMs){
   if(away>0) c.active=0;
   c.active+=activeMs; while(c.active>=MAIL_ACTIVE_MS){ c.active-=MAIL_ACTIVE_MS; if(newRequest()) got++; }
   c.seen=t; save();
-  if(got){ if(!sheet.classList.contains('open')) render(); toast('',got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`); }
+  const mp=got&&maybeMystery();
+  if(got){ if(!sheet.classList.contains('open')) render(); toast('',(got===1?'A letter came to your mailbox!':`${got} letters came to your mailbox!`)+(mp?' And a mystery parcel!':'')); }
 }
 
 /* ============ PLACING THINGS (Amelia: she puts new things where she wants them) ============ */
@@ -3259,7 +3270,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
 const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
 function helpTranslate(text){
@@ -3464,6 +3475,86 @@ function guideTick(){
 }
 setInterval(guideTick,600);
 
+
+/* ============ RESIDENTS USE THE NEW WORDS (Lia's pick from the professor's read, P2) ============ */
+// 10 to 25 minutes after she learns a thing, a resident asks what it is called: 「これ、なに？」. She picks or types the name
+// (both doors), the resident cheers, and it counts as an encounter. Stuck? "Tell me" and the resident just says it.
+// Never a test: nothing wears, nothing is lost, and closing the card is fine. Each word is asked about once.
+let pendingAsk=null;
+const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!!ART[id]; };
+function askTick(){
+  if(!S||pendingAsk||document.hidden||sheet.classList.contains('open')||placing) return;
+  const t=now(), asked=S.asked||(S.asked={});
+  const id=Object.keys(S.words).find(x=>{ const r=S.words[x]; return askable(x)&&!asked[x]&&!isDue(x)&&t-r.learnedAt>=10*60000&&t-r.learnedAt<=25*60000&&V.querySelector(`.thing[data-id="${x}"] .art`); });
+  if(!id) return;
+  const who=[...new Set([...SENDERS,'hachi','chouchou','koi','sakana','ki','hana'])].filter(x=>x!==id&&learned(x)&&!isDue(x)&&V.querySelector(`.thing[data-id="${x}"] .art`)).sort(()=>Math.random()-.5)[0];
+  if(!who) return;
+  asked[id]=1; save(); pendingAsk={who,id,at:Date.now()};
+  render(); speak('これ、なに？');
+  setTimeout(()=>{ if(pendingAsk&&pendingAsk.who===who&&pendingAsk.id===id){ pendingAsk=null; if(!sheet.classList.contains('open')) render(); } },5*60000);
+}
+setInterval(askTick,30000);
+function askBubble(){
+  const {who}=pendingAsk, g=V.querySelector(`.thing[data-id="${who}"]`); if(!g) return;
+  const art=g.querySelector('.art'), host=g.querySelector('.walk,.swim')||g; let top=-80; try{ top=art.getBBox().y; }catch(e){}
+  const s=placeOf(who).s||1, line='これ、なに？', wd=[...line].length*15+26;
+  host.insertAdjacentHTML('beforeend',`<g class="say askme" transform="translate(0 ${Math.max(top-34,(40-placeOf(who).y)/s)}) scale(${(1/s).toFixed(3)})"><g class="sayin">
+    <rect x="${-wd/2}" y="-30" width="${wd}" height="27" rx="13.5" fill="#fff4c7" stroke="${L}" stroke-width="2.6"/>
+    <path d="M-6 -3.5 L-1 6 L5 -3.5" fill="#fff4c7" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-5" y="-6" width="9" height="3.5" fill="#fff4c7"/>
+    <text x="0" y="-11" text-anchor="middle" font-size="15" font-weight="800" fill="#4a382c" lang="ja">${line}</text></g></g>`);
+}
+// the question card, for one word or for several in a row (the next-day welcome back)
+function openAsk(who,ids,i=0){
+  const id=ids[i], w=wordOf(id); if(!w||!learned(who)) { pendingAsk=null; return; }
+  currentWord=w; kata=false;
+  const kset=new Set([...toHira(w.kana)]), near=x=>[...toHira(x.kana)].filter(c=>kset.has(c)).length*2+(learned(x.id)?2:0);
+  const opts=[w,...WORDS.filter(x=>x.id!==id&&x.kana!==w.kana&&!x.num).sort(()=>Math.random()-.5).sort((a,b)=>near(b)-near(a)).slice(0,2)].sort(()=>Math.random()-.5);
+  let told=false, tries=0;
+  openSheet(`<div class="ctop"><span class="step">${ids.length>1?`A question · ${i+1} of ${ids.length}`:'A question'}</span>${closeBtn}</div>
+    <div class="row" style="align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap"><span class="wbpic">${pictureSVG(who)}</span><span class="askbub" lang="ja">これ、なに？</span><button class="hear" id="askTell">Tell me</button></div>
+    <div class="pic">${pictureSVG(id)}</div>
+    <div class="row" style="gap:6px">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o.id}" style="padding:6px 12px">${o.kana}</button>`).join('')}</div>
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="note" id="note"></div>`,!phoneKb);
+  wireField(); autoW=w; hintTarget=w.kana;
+  const done=()=>{ onSubmit=null; enc(id,'resident'); if(pendingAsk&&pendingAsk.id===id) pendingAsk=null;
+    setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana);
+    setTimeout(()=>{ if(i+1<ids.length) return openAsk(who,ids,i+1); closeSheet(); render(); scrollToThing(who); setTimeout(()=>sayBubble(who,`そうそう！ ${w.kana}！`),500); },900); };
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===id){ b.classList.add('yes'); done(); }
+    else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o); speak(o.kana); setNote(`That one is ${o.kana}. Try another.`,''); }
+  });
+  onSubmit=(text)=>{ const r=check(w,text); if(r.ok) return done(); tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries); };
+  $('askTell').onclick=()=>{ told=true; speak(w.kana); setNote(`It's ${w.kana}. Pick it or type it.`,'warm'); hintLevel=2; paintHints(); };
+}
+
+/* ============ MYSTERY PARCELS (Lia's pick, P4) ============ */
+// Now and then, with the mail, a parcel by the mailbox is labelled only in kana: a word she has not learned, spelled only with
+// kana she already knows. She sounds it out; tapping it opens it: the thing pops out, its word plays, and its lesson starts.
+const mysteryNow=()=>!!(S&&S.mystery&&!learned(S.mystery.id)&&wordOf(S.mystery.id)&&learned('mailbox'));
+function maybeMystery(){
+  if(mysteryNow()||now()-(S.mysteryAt||0)<12*3600e3||Math.random()>.35) return false;
+  const held=new Set([...WANTS.map(r=>r.want),...COUNTERS]);
+  const ok=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!w.num&&!held.has(w.id)&&askable(w.id)&&readable(w.id)&&!(S.rumor&&S.rumor.id===w.id));
+  if(!ok.length) return false;
+  S.mystery={id:ok[Math.floor(Math.random()*ok.length)].id,at:Date.now()}; S.mysteryAt=now(); save(); return true;
+}
+function mysteryBox(){
+  if(!mysteryNow()) return '';
+  const m=placeOf('mailbox'), k=wordOf(S.mystery.id).kana, wd=[...k].length*16+18;
+  return `<g class="mystery" transform="translate(${m.x+44} ${m.y+4})" stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-label="A mystery parcel"><g class="mbox">
+    <path d="M-17 0 V-24 H17 V0 Z" fill="#e7c9a0"/><path d="M-19 -24 H19 V-31 H-19 Z" fill="#d9b48a"/>
+    <path d="M0 -31 V0" stroke="#e9776a" stroke-width="5"/><path d="M0 -31 q-9 -10 -12 -2 q4 4 12 2 q9 -10 12 -2 q-4 4 -12 2" fill="#f4a6a0" stroke-width="2.2"/>
+    <path d="M0 -31 L0 -40" stroke-width="1.6"/>
+    <rect x="${-wd/2}" y="-64" width="${wd}" height="24" rx="6" fill="#fff" stroke-width="2.4"/>
+    <text x="0" y="-46" text-anchor="middle" font-size="16" font-weight="800" fill="#4a382c" stroke="none" lang="ja">${k}</text></g></g>`;
+}
+function openMystery(){
+  if(!mysteryNow()) return;
+  const id=S.mystery.id; delete S.mystery; S.mysteryOpened=id; save(); render();
+  speak(wordOf(id).kana); startLesson(id,'meet');
+}
+
 /* ============ WELCOME BACK (Lia, Dec 19) ============ */
 // After six hours or more away, a few residents tell her what they noticed: each line from a different living thing,
 // and every line checked against the village as it is now. Now and then one of them has heard a rumor of something new.
@@ -3486,9 +3577,16 @@ function rumorPick(){
   if(!ok.length) return null;
   const score=id=>RUMORS[id].filter(learned).length, best=Math.max(...ok.map(score)), pool=ok.filter(id=>score(id)===best);
   const id=pool[Math.floor(Math.random()*pool.length)], clues=RUMORS[id].filter(learned);
-  return {id, clues: clues.length>=Math.min(2,RUMORS[id].length)?clues:[]};
+  const words=clues.length>=Math.min(2,RUMORS[id].length)?clues:[];
+  // Lia (P4): some rumors come only as the written word, when she can already read every letter of it
+  const kana=readable(id)&&(Math.random()<.5||!words.length);
+  return {id, clues: kana?[]:words, kana};
 }
-const rumorHTML=r=>r.clues.length
+// every kana of the word appears in a word she has learned, so she can sound it out (ー is free)
+function readable(id){ const w=wordOf(id); if(!w) return false; const have=new Set(Object.keys(S.words).flatMap(x=>wordOf(x)?[...wordOf(x).kana]:[])); return [...w.kana].every(c=>c==='ー'||have.has(c)); }
+const rumorHTML=r=>r.kana
+  ? `<div class="rumor"><span class="kw" lang="ja">${wordOf(r.id).kana}</span></div>`
+  : r.clues.length
   ? `<div class="rumor">${r.clues.map(c=>`<span class="chip" lang="ja">${wordOf(c).kana}</span>`).join('')}</div>`
   : `<div class="rumor"><span class="rpic">${pictureSVG(r.id)}</span></div>`;
 function welcomeBack(away){
@@ -3506,12 +3604,16 @@ function welcomeBack(away){
     if(self){ used.add(self); rows.push({s:self,worn:true,t:worn.length>1?`I'm feeling a little faded, and ${worn.length-1} more ${worn.length===2?'thing is':'things are'} too. Will you say my name?`:`I'm feeling a little faded. Will you say my name?`,b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
     else { const s=who(), x=worn[0]; if(s) rows.push({s,worn:isDue(s),t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
   }
+  // Lia (P2): the next day, someone asks about what she brought last time (in the day before she left)
+  const last=Object.keys(S.words).filter(id=>{ const r=S.words[id]; return askable(id)&&!isDue(id)&&r.learnedAt>now()-away-DAY&&r.learnedAt<=now()-away+60000; }).slice(-3);
+  if(last.length&&rows.length<3){ const s=who(); if(s) rows.push({s,worn:isDue(s),recall:last,t:last.length===1?`Do you remember what you brought last time? What's this called?`:`Do you remember what you brought last time? What are these called?`,b:'Name them',go:()=>openAsk(s,last)}); }
+  if(mysteryNow()&&rows.length<3){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:`A parcel came for you! Can you read its label?`,rumor:{id:S.mystery.id,kana:true,clues:[]},b:'Open it',go:()=>{ scrollToThing('mailbox'); openMystery(); }}); }
   const lo=S.lessonOpen;
   if(lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY){ const s=who(); if(s) rows.push({s,worn:isDue(s),t:`You were learning ${k(lo.id)}. Want to finish?`,b:'Finish',go:()=>startLesson(lo.id,'meet')}); }
   if(rows.length<3&&Date.now()-(S.rumorAt||0)>20*3600e3&&Math.random()<.7){
     const r=rumorPick(), s=r&&who();
-    if(s){ S.rumor={id:r.id,from:s,clues:r.clues,at:Date.now()}; S.rumorAt=Date.now(); save();
-      rows.push({s,worn:isDue(s),rumor:r,t:r.clues.length?`While you were away, I heard a rumor about something new. It goes with these…`:`While you were away, I heard a rumor about something new. It looks like this!`,b:'Find out',go:()=>startLesson(r.id,'meet')}); }
+    if(s){ S.rumor={id:r.id,from:s,clues:r.clues,kana:r.kana,at:Date.now()}; S.rumorAt=Date.now(); save();
+      rows.push({s,worn:isDue(s),rumor:r,t:r.kana?`While you were away, I heard a rumor about a… Can you read it?`:r.clues.length?`While you were away, I heard a rumor about something new. It goes with these…`:`While you were away, I heard a rumor about something new. It looks like this!`,b:'Find out',go:()=>startLesson(r.id,'meet')}); }
   }
   const n=Object.keys(S.words).length;
   if(rows.length<3&&learned('mise')&&wallet()>0&&wallet()!==S.wbWallet){ S.wbWallet=wallet(); save(); const s=who(); if(s) rows.push({s,t:`You've saved ¥${wallet().toLocaleString('en-US')}. Nice!`}); }
@@ -3521,7 +3623,7 @@ function welcomeBack(away){
   openSheet(`<div class="ctop"><span class="step">${esc(S.name)}</span>${closeBtn}</div>
     <div class="word" lang="ja" style="font-size:38px">おかえり！</div>
     <div class="en">${days>=2?`It's been ${days} days. We missed you!`:'Welcome back!'}</div>
-    ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.rumor?rumorHTML(r.rumor):''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
+    ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.rumor?rumorHTML(r.rumor):''}${r.recall?`<div class="rumor">${r.recall.map(x=>`<span class="rpic">${pictureSVG(x)}</span>`).join('')}</div>`:''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
     <button class="big go" id="wbOk">Let's go</button>`,false);
   fitPics(card);
   card.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.wb]; closeSheet(); r.go(); });
