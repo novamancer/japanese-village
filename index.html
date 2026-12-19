@@ -263,6 +263,10 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 #toast.show{display:block;animation:up .3s ease-out}
 #placebar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;z-index:19;display:none;width:min(92vw,420px);box-shadow:0 4px 0 var(--line);gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
 #placebar.show{display:flex;animation:up .3s ease-out}
+body:has(#sheet.open) #placebar{display:none!important}
+.ctoast{background:#fff8e6;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700;text-align:center;flex:none;overflow:hidden;max-height:260px;animation:up .3s ease-out;transition:max-height .35s,opacity .3s,padding .35s,margin .35s,border-width .35s}
+.ctoast .jp{font-size:24px;display:block}
+.ctoast.out{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-12px}
 #placebar span{flex:1 1 100%}
 /* build 6: the guided opening's bouncing pointer and one-line tips (question 10) */
 #guide{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:none}
@@ -1985,8 +1989,9 @@ function hud(){
   else if(pondDue()){st.textContent='Your water friends would love a pond. Tap here to make one.';st.className='due'}
   else if(unreadLetters().length){st.textContent='There is a letter in your mailbox.';st.className='due'}
   else if(pendingAsk){st.textContent=`${wordOf(pendingAsk.who).kana} has a question for you. Tap here.`;st.className='due'}
+  // playtest (7.5): a waiting parcel hid worn things for days. Mending comes first; the parcel is mentioned beside it.
+  else if(due.length){st.textContent=(due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`)+(mysteryNow()?' A mystery parcel waits by the mailbox too.':'');st.className='due'}
   else if(mysteryNow()){st.textContent='A mystery parcel is by the mailbox. Can you read its label?';st.className='due'}
-  else if(due.length){st.textContent=due.length===1?'Something is wearing down. Tap it to mend it.':`${due.length} things are wearing down. Tap one to mend it.`;st.className='due'}
   else {st.textContent='Everything is in good shape.';st.className=''}
   const b=$('learnBtn');
   b.disabled=!learned('ido');
@@ -2006,7 +2011,19 @@ function render(){capWear();drawVillage();hud()}
 $('walletPill').onclick=()=>walletInfo();
 $('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const ds=Object.keys(S.words).filter(isDue), d=ds.find(x=>!indoor(x))||ds[0]; if(d){ if(indoor(d)) openRepair(d); else scrollToThing(d); } }; // things inside the cafe are mended from here
 let toastT;
-function toast(jp,msg,ja){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg+(ja?`<span class="ja2" lang="ja">${ja}</span>`:'');t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',ja?4800:3200)}
+// playtest (7.5): toasts floated over open cards and hid Help!, ✕ and the card's first button. When a card is open, the
+// toast now sits inside it, under its top row, and moves to the village view if the card closes before it is done.
+let toastHTML='', toastEnd=0;
+function toast(jp,msg,ja){ toastHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg+(ja?`<span class="ja2" lang="ja">${ja}</span>`:''); toastEnd=Date.now()+(ja?4800:3200); showToast(); }
+function showToast(){
+  const t=$('toast'), left=toastEnd-Date.now(); clearTimeout(toastT); card.querySelectorAll('.ctoast').forEach(e=>e.remove());
+  if(left<300){ t.className=''; return; }
+  if(sheet.classList.contains('open')){
+    t.className=''; const d=document.createElement('div'); d.className='ctoast'; d.setAttribute('role','status'); d.innerHTML=toastHTML;
+    const top=card.querySelector('.ctop'); if(top&&top.parentNode===card) top.after(d); else card.prepend(d);
+    toastT=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),400); toastEnd=0; },left);
+  } else { t.innerHTML=toastHTML; t.className='show'; toastT=setTimeout(()=>{ t.className=''; toastEnd=0; },left); }
+}
 
 /* ============ SHEET + KEYBOARD ============ */
 const sheet=$('sheet'), card=$('card');
@@ -2025,8 +2042,8 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){endPlacing();unpoint();noBackdrop=keepIn;keepIn=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable);}
-function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
+function openSheet(html,kb){endPlacing();unpoint();noBackdrop=keepIn;keepIn=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable); if(toastEnd>Date.now()) showToast();}
+function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false;if(toastEnd>Date.now()) showToast();}
 let lastKeyAt=0;
 let noBackdrop=false;
 // Inside the café (Amelia's bug, Dec 19: after テーブル arrived she was suddenly outside): the café, its menu, its customers and
@@ -2332,6 +2349,11 @@ function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
   if(indoor(id)){
     if(S.lessonOpen&&S.lessonOpen.id===id) delete S.lessonOpen;
+    // playtest (7.5): a letter or Write a word could teach a café or menu word before there was any café, and the
+    // empty café menu opened. With no café yet, the word is learned and waits for it.
+    if(!learned('kafe')){ closeSheet(); learn(id); render(); speak(wordOf(id).kana);
+      toast(wordOf(id).kana,(ARRIVE[id]?ARRIVE[id]+'<br>':'')+'<small>It will wait for the café.</small>'+(note?`<br><small>${note}</small>`:''),'カフェが できるまで、まって います。');
+      answerLetters(id); return; }
     closeSheet(); learn(id); if(wordOf(id).home==='cafe') openCafe(id); else openFoodMenu(id); speak(wordOf(id).kana);
     toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]);
     answerLetters(id); return;
@@ -2352,7 +2374,7 @@ function arrive(id,note){
   toast(wordOf(id).kana, line + (note?`<br><small>${note}</small>`:''), ja);
   // わたし: let her see herself move in (the arrival line fades at 3.2 s), then open the look creator,
   // unless she is busy placing herself, in which case it waits for that.
-  if(id==='watashi'){ const me=()=>{ if(placing) return setTimeout(me,600); if(sheet.classList.contains('open')) return; endPlacing(); $('toast').className=''; openMe(true); }; setTimeout(me,3400); }
+  if(id==='watashi'){ const me=()=>{ if(placing) return setTimeout(me,600); if(sheet.classList.contains('open')) return; endPlacing(); $('toast').className=''; toastEnd=0; openMe(true); }; setTimeout(me,3400); }
   if(POND_LIFE.includes(id)&&!learned('ike')&&!S.pondOffered){ S.pondOffered=true; save(); setTimeout(()=>{ if(!sheet.classList.contains('open')&&!placing) offerPond(); },3800); }
   speak(wordOf(id).kana);
   if(id==='mailbox') firstLetter();
@@ -2491,7 +2513,9 @@ function newRequest(){
   const froms=SENDERS.filter(learned), asked=new Set(letters().filter(l=>!l.done).map(l=>l.want));
   // playtest (81ced44): random letters asked for wish-web words before their strand (the frog wanting のうか) and for numbers
   // out of their order (よん). Those wait for their own moment; random letters ask for everything else.
-  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,...COLOR_IDS,...CAFE_NEEDS,'watashi']);
+  // playtest (7.5): letters asked for meat words and café dishes before there was a café. Café, menu and food words
+  // are learned inside the café, in its own order, so random letters never ask for them.
+  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,...COLOR_IDS,...CAFE_NEEDS,...WORDS.filter(w=>indoor(w.id)).map(w=>w.id),'watashi']);
   const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id)&&!held.has(w.id)&&!w.num);
   if(!froms.length||!wants.length) return false;
   const from=froms[Math.floor(Math.random()*froms.length)], want=wants[Math.floor(Math.random()*wants.length)].id;
@@ -2660,6 +2684,9 @@ function promptFor(w,text,tries){
     speak(w.kana);
     if(p>=want.length) return {html:`Listen. <span lang="ja" style="font-size:22px">${w.kana}</span> One letter too many?`};
     const rest=want.length-p-1;
+    // Amelia's hint ladder (Dec 19): the second miss lights the next key and gives no written tip, never both at once.
+    // Only with a phone keyboard, where no key can light up, does the written tip stay as the second aid.
+    if(sheet.classList.contains('kb')) return {html:'Listen again, then try the glowing key.'};
     return {html:`Listen. <span lang="ja" style="font-size:22px">${head}${MARK(shown(want[p]))}${'＿'.repeat(rest)}</span> ${p?`After ${head} comes ${shown(want[p])}.`:`It starts with ${shown(want[p])}.`}`};
   }
   speak(w.kana);
@@ -2693,7 +2720,7 @@ function openRepair(id){
     if(r.ok){
       review(id,!miss); closeSheet(); mendId=id; render();
       praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
-      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(indoor(w.id)) setTimeout(()=>w.home==='cafe'?openCafe():openFoodMenu(),700); return;
+      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(indoor(w.id)&&learned('kafe')) setTimeout(()=>w.home==='cafe'?openCafe():openFoodMenu(),700); return;
     }
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
@@ -4133,11 +4160,15 @@ function openMenu(){
       `Keep ${t.name}`, 'Delete it for good',
       ()=>{ delete ALL.towns[id]; save(); openMenu(); setNote(`${t.name} was deleted.`,''); });
   });
+  // playtest (7.5): one tap dropped a new player into an empty town with no word on how to get back. Now it asks first.
   $('newTownBtn').onclick=()=>{
-    const id=newTownId(); let k=Object.keys(ALL.towns).length+1; const names=new Set(Object.values(ALL.towns).map(t=>t.name));
+    let k=Object.keys(ALL.towns).length+1; const names=new Set(Object.values(ALL.towns).map(t=>t.name));
     while(names.has('Town '+k)) k++;
-    ALL.towns[id]=Object.assign(fresh(),{name:'Town '+k,created:Date.now()}); switchTown(id);
-    closeSheet(); render(); scrollHome(); welcome();
+    const here=S.name, n=Object.keys(S.words).length;
+    confirmIt(`Start Town ${k}?`, `Town ${k} starts empty, with no words yet. ${here} and its ${n} ${n===1?'word':'words'} stay safe and wait just as you left them. To go back, open the menu and tap ${here}.`,
+      `Stay in ${here}`, `Start Town ${k}`,
+      ()=>{ const id=newTownId(); ALL.towns[id]=Object.assign(fresh(),{name:'Town '+k,created:Date.now()}); switchTown(id);
+        closeSheet(); render(); scrollHome(); welcome(); }, true);
   };
   let framed=false; try{framed=window.top!==window.self}catch(e){framed=true}
   if(framed){ $('backupBtn').style.display='none'; $('backupBtn').nextElementSibling.textContent='Backups work once the village has its own web home.'; }
@@ -4168,12 +4199,12 @@ function openMenu(){
     ()=>{ const keep={name:S.name,created:S.created}; ALL.towns[ALL.current]=Object.assign(fresh(),keep); S=ALL.towns[ALL.current]; save(); closeSheet(); render(); welcome(); });
 }
 // build 6 (playtest): a real confirmation screen for anything that cannot be undone. "Keep" is the big friendly button.
-function confirmIt(title,body,keepTxt,goTxt,onGo){
+function confirmIt(title,body,keepTxt,goTxt,onGo,calm){
   openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')}</span>${closeBtn}</div>
     <div class="ccenter"><div class="cq" style="font-size:22px;font-weight:800">${esc(title)}</div>
     <div class="note" style="margin:10px 0 16px">${esc(body)}</div></div>
     <button class="big go" id="cfKeep">${esc(keepTxt)}</button>
-    <button class="big alt" id="cfGo" style="margin-top:10px;background:#f7d3cf">${esc(goTxt)}</button>`,false);
+    <button class="big alt" id="cfGo" style="margin-top:10px;${calm?'':'background:#f7d3cf'}">${esc(goTxt)}</button>`,false);
   $('cfKeep').onclick=()=>openMenu();
   $('cfGo').onclick=()=>{ $('cfGo').disabled=true; onGo(); };
 }

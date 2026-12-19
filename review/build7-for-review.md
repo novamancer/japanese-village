@@ -213,3 +213,13 @@ Amelia: zoomed all the way out, the top of the view is empty sky; the sun is as 
 - Framing: zoomed out, a little less empty grass shows under the village (20% of the extra height instead of 30%), and the rest is the now-usable sky.
 - Saves are unchanged: a sky thing's saved height is still 84 to 260, read against the current view.
 - Sheet: C27 (before on live 7.5, after, the sun moved into the middle sky, closest zoom unchanged).
+
+### Round 11 (Dec 19): fixes from the five-tester playtest of 7.5 (Lia: "Yes please")
+
+- Food and café words with no café: a letter or Write a word could teach とりにく or ミルクティー in a village with no café, and the empty café menu opened. Now the word is learned and waits: 「カフェが できるまで、まって います。」 ("It will wait for the café."). Mending one no longer opens the café either. (Myriad: please check the Japanese line.)
+- Random letters never ask for café, menu or food words (35 words), so no meat requests and no dishes before the café's own order. Checked over 200 random letters: none.
+- Start a new town asks first: "Town 2 starts empty, with no words yet. Town 1 and its 9 words stay safe and wait just as you left them. To go back, open the menu and tap Town 1." Buttons: Stay in Town 1 (big) and Start Town 2 (calm, not the red delete colour).
+- Toasts never cover an open card: while a card is open, the toast sits inside it under the top row (Help! and ✕ stay clear), then folds away. If the card closes first, the rest of the toast shows over the village. The arrival bar hides while a card is open.
+- Status line: worn things come first, and a waiting mystery parcel is mentioned beside them ("2 things are wearing down. Tap one to mend it. A mystery parcel waits by the mailbox too.").
+- Hint ladder (Amelia's ruling, report bug 6): on the second miss the note no longer names the next kana; it says "Listen again, then try the glowing key." and only the key lights. With a phone keyboard, where no key can light, the written tip stays as the second aid.
+- Sheet: C28.
