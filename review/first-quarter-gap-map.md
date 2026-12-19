@@ -7,7 +7,7 @@
 ## Rulings and answers so far (19 Dec, from Myriad)
 
 **Amelia's rulings**
-- **Kanji:** option (b). The opt-in "signs" layer comes at **build 9**, with the clock and calendar (§6).
+- **Kanji:** option (b). The opt-in "signs" layer comes at **build 9**, with the clock and calendar (§6). After Lia moved verbs to build 9, the clock is build 10, so the layer moves with it.
 - **Meat cards link to the farm animals** (ぶたにく ↔ ぶた, とりにく ↔ とり). Amelia: it will help memory. Open question 8 closed.
 - **Genki order not locked yet.** Genki is the standard, but Amelia wants evidence before the village follows its lesson order exclusively. Myriad is comparing Genki with other beginner curricula for a self-taught adult learning for a trip. The word and grammar lists here stand as a target; the build order may move.
 
@@ -21,7 +21,12 @@
 
 **Seafood, for Myriad's record:** Myriad's record says vegetarian. Lia's own messages in the project on 19 Dec say otherwise: "I am a pescatarian, i do not eat beef/chicken/pork/lamb/duck, i do eat tuna, tofu, eggs, milk, cheese" (03:30 UTC) and "I do eat shrimp, squid, octopus, and shellfish. I don't like salmon, but that's incidental" (04:03 UTC). The diet strand follows those. **Settled 19 Dec:** Amelia confirmed to Myriad that she is pescatarian, eats fish and seafood, and loves tuna. The diet strand stands as written, meat words included (she needs the words for what she asks not to have). Salmon stays a preference. Build 7's seafood words are unblocked.
 
-**Still open:** Q2 (Genki student-life words vs trip words, which ties to the curriculum research), Q3 (build order), Q10 (salmon chunk in build 7 or later).
+**Lia's answers (19 Dec, 9:09 PM PT) to the last three:**
+- **Q2, travel over campus:** "we really want more focus on travel and lifestyle and food than student stuff other than like I'm sorry I'm learning Japanese". Campus words (majors, year in school, high school, university, phone numbers, international student) are dropped. Travel, lifestyle and food words take their slots, with Genki's grammar order kept. The one student-ish set kept on purpose is "sorry, I'm learning Japanese" (§3, build 8). This matches the first amendment in Myriad's Genki comparison.
+- **Q3, verbs first:** verbs move up to **build 9**. New order: 7 cafe and diet, 8 greetings and self-introduction, 9 first verbs, 10 clock and calendar, 11 out on the town, 12 location and the past. The kanji signs layer moves with the clock to build 10 (Myriad, please confirm).
+- **Q10, salmon:** waits until the game teaches likes and dislikes, and Lia asks that likes and dislikes be taught for sure. They are now in build 11 (すき, きらい, だいすき, すきじゃないです), with サーモンは すきじゃないです there.
+
+Myriad's other four Genki-comparison amendments (front-loading request chunks, staff-script listening, kanji recognition vs writing sets, borrowed settings) are still with Amelia and Myriad.
 
 ## The short version
 
@@ -77,8 +82,15 @@ Words the village already has are left out. Items marked ★ already appear some
 
 ### Lesson 1: meeting people
 
-- **Vocabulary:** だいがく, こうこう, がくせい, だいがくせい, りゅうがくせい, せんせい, 〜ねんせい, せんこう, 〜さん, 〜じん (アメリカじん, にほんじん), 〜ご (にほんご, えいご), いま, ごぜん, ごご, 〜じ, はん, でんわ, ばんごう, なまえ, なん / なに, にほん, アメリカ, 〜さい, ゼロ / れい.
+- **Vocabulary:** ~~だいがく, こうこう, がくせい, だいがくせい, りゅうがくせい, せんせい, 〜ねんせい, せんこう~~ (campus words, dropped per Lia 19 Dec; see the swap list below), 〜さん, 〜じん (アメリカじん, にほんじん), 〜ご (にほんご, えいご), いま, ごぜん, ごご, 〜じ, はん, でんわ, ばんごう, なまえ, なん / なに, にほん, アメリカ, 〜さい, ゼロ / れい.
 - **Grammar:** X は Y です (わたしは 〜です); questions with か (がくせいですか); noun の noun (わたしの なまえ, にほんごの せんせい); telling time (〜じ, 〜じはん); phone numbers; ages.
+
+**Travel and lifestyle swap-ins for the dropped campus words** (proposed; Myriad and Amelia may adjust):
+- *Sorry, I'm learning Japanese* (the one set Lia kept): すみません、にほんごを べんきょうしています (chunk; 〜ています is Genki L7), にほんごが すこし わかります, わかりません, もう いちど おねがいします, ゆっくり おねがいします, えいごが わかりますか.
+- *Where I'm from and why I'm here:* アメリカじん, りょこう (trip), しんこんりょこう (honeymoon), 〜から きました (chunk).
+- *Getting around:* くうこう (airport), ちず (map), パスポート, 〜は どこですか, まっすぐ, えき ✓, きっぷ ✓.
+- *Staying:* よやく (reservation), チェックイン, チェックアウト, へや (room), ホテル ✓.
+- *Seeing things:* じんじゃ (shrine), おてら, おんせん (hot spring), しゃしん, おみやげ, コンビニ.
 
 ### Lesson 2: shopping
 
@@ -193,24 +205,17 @@ Lia's next-build idea is building interiors, starting with the cafe as a spawned
 - **Greetings as chunks, at the real time of day.** Residents greet her with おはよう in the morning, こんにちは by day, こんばんは in the evening and おやすみ at night, using the clock the game already reads. いってきます / ただいま when she leaves and comes back to the game. Each greeting becomes a card the first time she hears it.
 - **わたし introduces herself** (build 6's わたし is the hook). The first time わたし meets a resident: はじめまして. わたしは ＿＿ です. よろしく おねがいします. Her name is typed in kana once. Residents then call her 〜さん.
 - **Residents ask, she answers** (the first back-and-forth): おなまえは？, 〜ですか？ → はい / いいえ. Both doors.
-- **People words**: ひと, おとこのひと, おとこのこ, こども, ともだち, せんせい, がくせい, あなた.
+- **People words**: ひと, おとこのひと (closes Myriad's Q6), おとこのこ, こども, ともだち, あなた, てんいん (shop or cafe staff). せんせい and がくせい dropped per Lia.
+- **"Sorry, I'm learning Japanese"** (Lia's one kept student line): residents who speak fast get すみません、にほんごを べんきょうしています and ゆっくり おねがいします; they slow down and repeat. Also もう いちど おねがいします, わかりません, にほんごが すこし わかります. Her self-introduction can add アメリカから きました and しんこんりょこうです.
 - **Numbers**: ゼロ, 11 to 99 as words; 〜さい (residents tell their ages, which is cute: the baby is ゼロさい).
 - **Encounter engine** lands here: it is what spreads greetings and little words across three contexts (letters, bubbles, cafe).
 - **Grammar covered:** X は Y です (frame), か questions, の (わたしの いえ, ねこの なまえ), も (わたしも！).
 
-### Build 9: "What time is it?" (clock and calendar) · Genki L1 time + L3 time words
-
-- **A clock (とけい) in the village**, a placeable word, that shows the real time. Tapping it: いま なんじですか → 〜じ / 〜じはん, with ごぜん / ごご. Residents ask her the time; she answers.
-- **Day and night words** tied to the real sky: あさ, ばん, こんばん, まいにち, まいばん.
-- **Days of the week**: the mail already arrives one letter per day while she is away. Each day's letter is dated in kana (きょうは もくようびです), so げつようび to にちようび are met naturally, seven contexts a week. きょう, あした, きのう, しゅうまつ, せんしゅう.
-- **Daily-life nouns** for the schedule: あさごはん, ひるごはん, ばんごはん, がっこう, だいがく, うち.
-- **Grammar covered:** telling time, time nouns with and without に (prepared for verbs in build 10).
-
-### Build 10: "The village does what you say" (first verbs) · Genki L3, part 1
+### Build 9: "The village does what you say" (first verbs) · Genki L3, part 1
 
 - **Tell the village** (grammar proposal Step 3), starting with およぎます as proposed, then the L3 verbs in their scenes:
   - たべます / のみます: the cafe from build 7, where customers already eat and drink; the diet chunk にくは たべません becomes a full verb she can use on anyone (ねこは さかなを たべます).
-  - ねます / おきます: residents sleep at night and wake in the morning, using build 9's clock.
+  - ねます / おきます: residents sleep at night and wake in the morning, using the real device time the game already reads (the clock build follows next).
   - みます: テレビ and えいが (a little cinema or a TV in a house).
   - よみます: ほん, ざっし, しんぶん, and てがみ, since her letters are exactly this.
   - ききます: おんがく (the beat game's music can be what residents listen to).
@@ -219,14 +224,24 @@ Lia's next-build idea is building interiors, starting with the cafe as a spawned
 - **を with two nouns** (grammar proposal Step 4): うさぎが にんじんを たべます, from residents' needs in the request web, with silly swaps performed literally.
 - **Grammar covered:** ます / ません, verb groups (implicitly: she meets る-verbs and う-verbs; no tables), を.
 
+### Build 10: "What time is it?" (clock and calendar) · Genki L1 time + L3 time words
+
+- **A clock (とけい) in the village**, a placeable word, that shows the real time. Tapping it: いま なんじですか → 〜じ / 〜じはん, with ごぜん / ごご. Residents ask her the time; she answers.
+- **Day and night words** tied to the real sky: あさ, ばん, こんばん, まいにち, まいばん.
+- **Days of the week**: the mail already arrives one letter per day while she is away. Each day's letter is dated in kana (きょうは もくようびです), so げつようび to にちようび are met naturally, seven contexts a week. きょう, あした, きのう, しゅうまつ, せんしゅう.
+- **Daily-life nouns** for the schedule: あさごはん, ひるごはん, ばんごはん, うち, and trip-day words: よやく (reservation), チェックイン, チェックアウト.
+- **Grammar covered:** telling time, time nouns with and without に, now attached to the verbs from build 9 (まいにち 7じに おきます).
+- **Kanji signs layer** (Amelia's ruling, opt-in, recognition only) starts here with the clock and calendar: 時 半 and the weekday kanji. Amelia ruled it "at build 9, with the clock and calendar build"; since the clock is now build 10, it moves with the clock. Myriad, please confirm.
+
 ### Build 11: "Out on the town" (places, things, pointing, going) · Genki L2 + L3, part 2
 
-- **More street buildings** on build 6's scrolling map: きっさてん (an old-style coffee shop, next to her カフェ), こうえん, としょかん, ゆうびんきょく (where ポスト letters go), スーパー, デパート, レストラン (the diet exchange from build 7 moves here, with ramen and curry as the hidden-meat dishes), ほんや, びょういん, がっこう, だいがく, おてら, トイレ. まち for the whole street.
+- **More street buildings** on build 6's scrolling map: きっさてん (an old-style coffee shop, next to her カフェ), こうえん, としょかん, ゆうびんきょく (where ポスト letters go), スーパー, デパート, レストラン (the diet exchange from build 7 moves here, with ramen and curry as the hidden-meat dishes), ほんや, びょういん, おてら, じんじゃ, おんせん, コンビニ, トイレ. まち for the whole street. (がっこう and だいがく dropped per Lia.)
 - **Going places:** いきます / きます / かえります with に / へ, and で for what happens there (としょかんで ほんを よみます). Residents walk where she sends them. This is the grammar proposal's "later" に / で step, now that the map exists.
 - **Pointing words by distance**, which zoom and scroll make physical: これ / それ / あれ, ここ / そこ / あそこ, どれ / どこ. In the shop: これを ください, あれは いくらですか.
-- **Things to buy and wear**: shop goods (ほん, ペン, ノート, えんぴつ, かさ, かばん, さいふ, とけい, じしょ, じてんしゃ, しんぶん), and わたし's look creator gets worded clothes (ぼうし, くつ, Tシャツ, ジーンズ). だれの かさですか with residents' belongings.
+- **Things to buy and wear**: shop goods (ほん, かさ, かばん, さいふ, とけい, じてんしゃ, しんぶん, ちず, おみやげ; Genki's classroom items ペン, ノート, えんぴつ, じしょ drop down to optional), and わたし's look creator gets worded clothes (ぼうし, くつ, Tシャツ, ジーンズ). だれの かさですか with residents' belongings.
 - **Shop phrases**: 〜を おねがいします, たかい, おいしい, じゃあ, どうぞ, どうも; noun negative じゃないです (これは ねこじゃないです).
 - **Invitations** (〜ませんか): residents invite her (いっしょに えいがを みませんか). She can accept (いいですね！) or decline (ちょっと…). Both are fine; each sets a small storyline going, which suits "accidentally immersive".
+- **Likes and dislikes** (Genki L5, pulled in because Lia wants them taught for sure): すき, きらい, だいすき (already heard in heart letters), すきじゃないです. Residents tell her what they like at the cafe and on the street (ねこは さかなが だいすきです), and she says her own: まぐろが すきです, サーモンは すきじゃないです (her salmon line, waiting since build 7).
 - **Frequency adverbs** through the cafe hearts: a resident with many hearts is one who よく きます; a rare visitor ときどき.
 
 ### Build 12: "Where is it? What happened?" (location and the past) · Genki L4
@@ -241,7 +256,7 @@ Lia's next-build idea is building interiors, starting with the cafe as a spawned
 ### Running alongside every build
 
 - **Dictogloss** (next in the feature order after the encounter engine) is the natural listening and grammar check for builds 10 to 12: she hears a three-line village story and rebuilds it from tiles.
-- **Story scrolls** at ≥98% known words become possible around build 10, when there are enough verbs for a story. They carry は vs が later, as the report says.
+- **Story scrolls** at ≥98% known words become possible around build 9 or 10, when there are enough verbs for a story. They carry は vs が later, as the report says.
 - **Second reading** fits build 12's past-tense letters.
 - **Speaking** stays optional and gentle: every sentence she builds is spoken back; the "say it aloud" invite extends from words to sentences. Voice input (Japanese speech recognition) is a possible later door for the oral side, but browser support varies, so it's an idea, not a proposal.
 
@@ -256,25 +271,25 @@ A first quarter expects about 30 kanji. The village rule is kana only. Every one
 | Kanji | Where it would live |
 |---|---|
 | 一 二 三 四 五 六 七 八 九 十 百 千 万 円 | Price tags in the shop and the ¥ coins (already built) |
-| 時 半 | The clock (build 9) |
-| 日 月 火 水 木 金 土 曜 | The date on each day's letter (build 9) |
+| 時 半 | The clock (build 10) |
+| 日 月 火 水 木 金 土 曜 | The date on each day's letter (build 10) |
 | 上 下 中 | Placing by sentence (build 12) |
 | 日 本 人 | にほんじん in self-introductions (build 8) |
 
-**Ruled 19 Dec: (b), from build 9.** Options as offered: (a) keep kana only for now and revisit after build 12 (was recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 9 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
+**Ruled 19 Dec: (b), with the clock build (now build 10).** Options as offered: (a) keep kana only for now and revisit after build 12 (was recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 9 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
 
 ## 7. Open questions for Myriad
 
 1. **は on day one:** allow は only inside fixed frames (the diet sentences in build 7; わたしは 〜です and これは 〜です in build 8), with the contrast still held for stories? (§4)
-2. **Vocabulary lists:** please verify §3 against Genki I 3rd ed. Should the target follow Genki exactly, or swap Genki's student-life words (せんこう, りゅうがくせい, 〜ねんせい, アルバイト, クラス) for village equivalents, since Amelia is learning for a honeymoon trip, not a university?
-3. **Build order:** is cafe and diet → greetings → clock → verbs → town → past the right order, or should verbs (build 10) come straight after build 8 because they are the north-star moment?
+2. *(Swap answered by Lia: travel, lifestyle and food over campus words.)* **Vocabulary lists:** please verify §3 against Genki I 3rd ed. Should the target follow Genki exactly, or swap Genki's student-life words (せんこう, りゅうがくせい, 〜ねんせい, アルバイト, クラス) for village equivalents, since Amelia is learning for a honeymoon trip, not a university?
+3. **Build order:** *answered by Lia: verbs move up to build 9.*
 4. **Clock:** real device time, or a village clock she can set? Real time ties to mail and greetings; a settable one lets her practise any hour.
 5. **Verb groups:** no conjugation tables, as the grammar proposal says. Is meeting only ます / ません / ました / ませんでした enough for this stage, with dictionary form left for later? (Genki itself waits until L6 to L8 for te-form and plain form.)
 6. **おとこのひと:** notes mention a "man" resident, but WORDS has no おとこのひと. Intended gap or an oversight?
 7. **Coverage check:** should budget.html gain a "Genki L1 to 4" target list, so the gap can be measured as builds land?
 8. **Meat words and the farm animals:** the village's うし, ぶた, にわとり and あひる are cute residents. Should the menu and word cards link ぶたにく to ぶた (words inside words, honest and memorable), or show only food pictures and leave the link to the kana?
 9. **たべません or たべられません:** which should she produce first? たべません is the Genki L3 form and simpler; たべられません ("can't eat") is what guides recommend in restaurants because staff take it more seriously. Proposed: たべません in village sentences, たべられません as the restaurant chunk.
-10. **Seafood (answered by Lia, 19 Dec):** she eats shrimp, squid, octopus and shellfish, so えび, いか, たこ and かい are "eats" words. She doesn't like salmon (incidental), so サーモンは すきじゃないです is an optional chunk. Myriad: should it come in build 7 or wait for Genki L5's すき?
+10. *(Salmon timing answered by Lia: wait for likes and dislikes, build 11.)* **Seafood (answered by Lia, 19 Dec):** she eats shrimp, squid, octopus and shellfish, so えび, いか, たこ and かい are "eats" words. She doesn't like salmon (incidental), so サーモンは すきじゃないです is an optional chunk. Myriad: should it come in build 7 or wait for Genki L5's すき?
 
 ## 8. Rulings for Amelia (after Myriad's review)
 
