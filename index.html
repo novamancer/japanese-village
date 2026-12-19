@@ -1450,11 +1450,17 @@ ART.ike=()=>G(`
   ${dust(60,-70)}`);
 /* ---------- build 6: わたし, her own character. Amelia's bounded set: 9 hair styles, 6 outfits, hair colour, skin,
    2 cute hats and 3 pairs of sunglasses. Don't grow it past that without asking her. ---------- */
-const ME_HAIR=['bob','long','ponytail','two buns','curly','pixie','braids','top bun','wavy'], ME_OUTFIT=['yukata','dress','overalls','hoodie','sailor top','raincoat'];
+const ME_HAIR=['bob','long','ponytail','two buns','short curls','pixie','braids','top bun','wavy','long curls','curly puff'], ME_OUTFIT=['yukata','dress','overalls','hoodie','sailor top','raincoat'];
 const ME_HC=[['dark brown','#6b4a3a'],['black','#3b2b22'],['light brown','#b07a4f'],['blonde','#e6c27a']];
 const ME_SKIN=[['','#ffe0c7'],['','#f3c9a3'],['','#d9a074'],['','#9c6a48']];
-const ME_HAT=['no hat','straw hat','pom-pom beanie'], ME_SHADES=['no sunglasses','cool shades','heart shades','star shades'];
+const ME_HAT=['no hat','sun hat','pom-pom beanie','pink bandana','blue bandana'], ME_SHADES=['no sunglasses','cool shades','heart shades','star shades'];
 const meLook=()=>Object.assign({hair:0,outfit:0,hc:0,skin:0,hat:0,shades:0},(typeof S!=='undefined'&&S&&S.me)||{});
+const curlArc=(cx,cy,R,a0,a1,n,r)=>[...Array(n)].map((_,i)=>{const a=(a0+(a1-a0)*i/(n-1))*Math.PI/180;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R,r]});
+function curls(pts,hc){
+  return pts.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${hc}" stroke-width="2.2"/>`).join('')+
+    pts.map(([x,y,r])=>{const k=(r*.38).toFixed(1);return `<path d="M${(x-r*.38).toFixed(1)} ${(y+r*.05).toFixed(1)} a${k} ${k} 0 1 1 ${k} ${k}" fill="none" stroke-width="1.3"/>`}).join('');
+}
+const CURL_BANGS=[[-19,-53,6],[-13,-59,5.5],[-6,-61,5.5],[1,-60,5.5],[8,-61,5.5],[14,-58,5.5],[19,-53,6]];
 function meArt(o){
   const lk=Object.assign(meLook(),o||{}), hc=ME_HC[lk.hc][1], sk=ME_SKIN[lk.skin][1];
   const back=[
@@ -1462,25 +1468,28 @@ function meArt(o){
     `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 L25 -10 Q12 -6 0 -7 Q-12 -6 -25 -10 Z" fill="${hc}"/>`,
     `<path d="M18 -58 Q36 -58 34 -36 Q33 -22 26 -16 Q28 -30 20 -40 Z" fill="${hc}"/><circle cx="21" cy="-58" r="4" fill="#f47c95" stroke-width="2"/>`,
     `<circle cx="-17" cy="-64" r="9" fill="${hc}"/><circle cx="17" cy="-64" r="9" fill="${hc}"/>`,
-    `<path d="M-24 -40 ${[...Array(9)].map((_,i)=>{const a=Math.PI*(1+i/8), r=25; return `Q${(Math.cos(a-.17)*r*1.25).toFixed(1)} ${(-44+Math.sin(a-.17)*r*1.25).toFixed(1)} ${(Math.cos(a)*r).toFixed(1)} ${(-44+Math.sin(a)*r).toFixed(1)}`}).join(' ')} Z" fill="${hc}"/>`,
+    curls(curlArc(0,-46,22,150,390,11,8.5),hc),
     `<path d="M-22 -44 Q-24 -69 0 -68 Q24 -69 22 -44 L21 -37 Q12 -41 0 -41 Q-12 -41 -21 -37 Z" fill="${hc}"/>`,
     `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 L23 -34 Q12 -30 0 -31 Q-12 -30 -23 -34 Z" fill="${hc}"/>${[-1,1].map(d=>`${[-31,-23,-15].map(y=>`<ellipse cx="${23*d}" cy="${y}" rx="5.5" ry="5" fill="${hc}"/>`).join('')}<path d="M${23*d-4} -8 l4 7 l4 -7 z" fill="${hc}"/><circle cx="${23*d}" cy="-10" r="3" fill="#f47c95" stroke-width="2"/>`).join('')}`,
     `<circle cx="0" cy="-70" r="10" fill="${hc}"/><path d="M-7 -63 q7 3 14 0" fill="none" stroke="#f47c95" stroke-width="3"/><path d="M-22 -44 Q-24 -69 0 -68 Q24 -69 22 -44 L21 -37 Q12 -41 0 -41 Q-12 -41 -21 -37 Z" fill="${hc}"/>`,
-    `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 Q29 -35 23 -27 Q29 -18 23 -9 Q12 -5 0 -6 Q-12 -5 -23 -9 Q-29 -18 -23 -27 Q-29 -35 -23 -44 Z" fill="${hc}"/>`][lk.hair];
+    `<path d="M-23 -44 Q-25 -70 0 -69 Q25 -70 23 -44 Q29 -35 23 -27 Q29 -18 23 -9 Q12 -5 0 -6 Q-12 -5 -23 -9 Q-29 -18 -23 -27 Q-29 -35 -23 -44 Z" fill="${hc}"/>`,
+    curls([...curlArc(0,-46,22,180,360,9,8.5),...[-1,1].flatMap(d=>[[24*d,-38,7.5],[25*d,-29,7.5],[24*d,-20,7.5],[22*d,-11,7]])],hc),
+    `<circle cx="0" cy="-49" r="24" fill="${hc}" stroke="none"/>`+curls(curlArc(0,-49,25,135,405,14,8.8),hc)][lk.hair];
   const bangs=[
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q16 -54 4 -54 Q-6 -50 -10 -54 Q-16 -54 -20 -44 Z" fill="${hc}"/>`,
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q10 -50 2 -58 Q-8 -50 -20 -44 Z" fill="${hc}"/>`,
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q14 -56 0 -56 Q-14 -56 -20 -44 Z" fill="${hc}"/>`,
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q12 -52 6 -52 Q0 -58 -6 -52 Q-12 -52 -20 -44 Z" fill="${hc}"/>`,
-    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q16 -50 12 -50 Q8 -56 2 -52 Q-4 -58 -8 -52 Q-14 -54 -20 -44 Z" fill="${hc}"/>`,
+    curls(CURL_BANGS,hc),
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q19 -58 6 -60 Q-8 -58 -14 -52 Q-18 -50 -20 -44 Z" fill="${hc}"/><path d="M-2 -64 q4 -9 11 -6 q-5 1 -5 7" fill="${hc}" stroke-width="2.4"/>`,
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q18 -53 0 -63 Q-18 -53 -20 -44 Z" fill="${hc}"/>`,
     `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q20 -52 14 -53 L-14 -53 Q-20 -52 -20 -44 Z" fill="${hc}"/>`,
-    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q14 -50 10 -57 Q-2 -61 -20 -44 Z" fill="${hc}"/>`][lk.hair];
+    `<path d="M-20 -44 Q-22 -66 0 -65 Q22 -66 20 -44 Q14 -50 10 -57 Q-2 -61 -20 -44 Z" fill="${hc}"/>`,
+    curls(CURL_BANGS,hc), curls(CURL_BANGS,hc)][lk.hair];
   const body=[
     `<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#9fc6ec"/><path d="M-7 -24 L0 -14 L7 -24" fill="none" stroke-width="2"/><rect x="-14" y="-14" width="28" height="5" fill="#f47c95" stroke-width="2"/>${[-8,0,8].map(x=>`<circle cx="${x}" cy="-19" r="1.6" fill="#fff" stroke="none"/>`).join('')}`,
     `<path d="M-10 -24 L-19 -4 Q0 0 19 -4 L10 -24 Z" fill="#f7a8c0"/><path d="M-17 -8 Q0 -4 17 -8" fill="none" stroke="#fff" stroke-width="2"/>`,
-    `<path d="M-12 -24 L-14 -4 L14 -4 L12 -24 Z" fill="#fff3dc"/><path d="M-9 -16 h18 v12 h-18 z" fill="#7fa8d8" stroke-width="2.2"/><path d="M-9 -16 L-11 -24 M9 -16 L11 -24" fill="none" stroke="#7fa8d8" stroke-width="3"/>`,
+    `<path d="M-12 -24 L-14 -4 L14 -4 L12 -24 Z" fill="#fff"/><path d="M-13 -20 h26 M-13.5 -15 h27 M-14 -10 h28" stroke="#f7a8c0" stroke-width="2.6"/><path d="M-12 -24 L-18 -17 L-14 -14 M12 -24 L18 -17 L14 -14" fill="#fff" stroke-width="2"/><path d="M-12 -24 L-14 -4 L14 -4 L12 -24 Z" fill="none"/><path d="M-5 -24 q5 4 10 0" fill="none" stroke-width="1.8"/><path d="M-9 -15 h18 v11 h-18 z" fill="#7fa8d8" stroke-width="2.2"/><path d="M-9 -15 L-10 -24 M9 -15 L10 -24" fill="none" stroke="#7fa8d8" stroke-width="3.4"/><circle cx="-8" cy="-15" r="1.8" fill="#ffd96b" stroke-width="1.2"/><circle cx="8" cy="-15" r="1.8" fill="#ffd96b" stroke-width="1.2"/>`,
     `<path d="M-13 -24 Q-17 -14 -15 -4 L15 -4 Q17 -14 13 -24 Z" fill="#a8e0c0"/><path d="M-8 -12 h16 v6 h-16 z" fill="none" stroke-width="2"/><path d="M-3 -24 v6 M3 -24 v6" fill="none" stroke-width="1.6"/>`,
     `<path d="M-12 -24 L-15 -4 L15 -4 L12 -24 Z" fill="#fff"/><path d="M-12 -24 L0 -14 L12 -24 L9 -26 H-9 Z" fill="#4f6fa8" stroke-width="2"/><path d="M-4 -15 l4 3 l4 -3 l-1 6 l-3 -2 l-3 2 z" fill="#e9776a" stroke-width="1.6"/>`,
     `<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#ffd96b"/><path d="M0 -24 v20" fill="none" stroke-width="2"/>${[-18,-12,-6].map(y=>`<circle cx="3" cy="${y}" r="1.6" fill="${L}" stroke="none"/>`).join('')}`][lk.outfit];
@@ -1491,8 +1500,10 @@ function meArt(o){
     `${heart(-7.5)}${heart(7.5)}<path d="M-2 -42.5 h4 M-14 -43 l-5 -2 M14 -43 l5 -2" fill="none" stroke-width="2.4"/><path d="M-10 -43 l1.5 -1.5" stroke="#fff" stroke-width="1.6"/>`,
     `${star(-7.5)}${star(7.5)}<path d="M-1 -42 h2 M-15 -43 l-4 -2 M15 -43 l4 -2" fill="none" stroke-width="2.4"/>`][lk.shades];
   const hat=['',
-    `<ellipse cx="0" cy="-59" rx="33" ry="7" fill="#f6d98a"/><path d="M-17 -60 Q-18 -81 0 -81 Q18 -81 17 -60 Z" fill="#f6d98a"/><path d="M-17 -66 Q0 -62 17 -66 L17 -61 Q0 -57 -17 -61 Z" fill="#f47c95" stroke-width="2"/><circle cx="10" cy="-64" r="3.2" fill="#fff" stroke-width="1.6"/>`,
-    `<path d="M-21 -52 Q-22 -79 0 -79 Q22 -79 21 -52 Z" fill="#9fc6ec"/><path d="M-7 -76 v20 M7 -76 v20 M-15 -70 v14 M15 -70 v14" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><rect x="-23" y="-57" width="46" height="10" rx="5" fill="#fff3dc"/><circle cx="0" cy="-82" r="6.5" fill="#fff"/>`][lk.hat];
+    `<path d="M-34 -55 Q-30 -66 0 -65 Q30 -66 34 -55 Q30 -51 24 -54 Q12 -57 0 -57 Q-12 -57 -24 -54 Q-30 -51 -34 -55 Z" fill="#f6d98a"/><path d="M-16 -61 Q-17 -80 0 -80 Q17 -80 16 -61 Z" fill="#f6d98a"/><path d="M-16 -66 Q0 -62 16 -66 L16 -61 Q0 -57 -16 -61 Z" fill="#9fc6ec" stroke-width="2"/><path d="M-15 -63 l-8 9 l5 1 M-15 -63 l-3 11" fill="none" stroke="#9fc6ec" stroke-width="3"/><path d="M-15 -63 l-8 9 M-15 -63 l-3 11" fill="none" stroke-width="1"/>${[0,1,2,3,4].map(i=>{const a=i*Math.PI*2/5-Math.PI/2;return `<circle cx="${(10+Math.cos(a)*3.4).toFixed(1)}" cy="${(-65+Math.sin(a)*3.4).toFixed(1)}" r="2.6" fill="#f7a8c0" stroke-width="1.2"/>`}).join('')}<circle cx="10" cy="-65" r="1.8" fill="#ffd96b" stroke-width="1"/>`,
+    `<path d="M-21 -52 Q-22 -79 0 -79 Q22 -79 21 -52 Z" fill="#9fc6ec"/><path d="M-7 -76 v20 M7 -76 v20 M-15 -70 v14 M15 -70 v14" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><rect x="-23" y="-57" width="46" height="10" rx="5" fill="#fff3dc"/><circle cx="0" cy="-82" r="6.5" fill="#fff"/>`,
+    `<path d="M-23 -50 Q-25 -72 0 -72 Q25 -72 23 -50 Q0 -57 -23 -50 Z" fill="#f7a8c0"/>${[[-12,-62],[0,-66],[12,-62],[-6,-56],[7,-57],[17,-55],[-17,-55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7" fill="#fff" stroke="none"/>`).join('')}<path d="M21 -52 l11 -7 l-1 9 z M21 -51 l10 7 l-7 3 z" fill="#f7a8c0" stroke-width="2"/><circle cx="22" cy="-51" r="3.4" fill="#f7a8c0" stroke-width="2"/>`,
+    `<path d="M-22 -55 Q0 -64 22 -55 L22 -48 Q0 -57 -22 -48 Z" fill="#7fa8d8"/>${[-15,-7,1,9,16].map((x,i)=>`<circle cx="${x}" cy="${(-55.5-Math.cos(x/14)*2.6).toFixed(1)}" r="1.5" fill="#fff" stroke="none"/>`).join('')}<path d="M-21 -53 l-10 -6 l1 9 z M-21 -51 l-9 7 l7 3 z" fill="#7fa8d8" stroke-width="2"/><circle cx="-22" cy="-52" r="3.2" fill="#7fa8d8" stroke-width="2"/>`][lk.hat];
   return G(`${back}${body}${feet(-6,6,-1,'#8a6a55')}<circle cx="0" cy="-44" r="20" fill="${sk}"/>${bangs}${face(0,-40,7.5)}${shades}${hat}${dust(18,-68)}`);
 }
 ART.watashi=()=>meArt();
@@ -1504,10 +1515,10 @@ function openMe(first){
   const dot=c=>`<span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:3px solid ${L}"></span>`;
   openSheet(`<div class="ctop"><span class="step">${first?'Welcome home!':'Change my look'}</span>${closeBtn}</div>
     <div class="pic" style="width:min(34vw,140px)">${pictureSVG('watashi')}</div>
-    <div class="note" style="margin:2px 0">Hair</div>${pick('hair',ME_HAIR,i=>mini({hair:i,hat:0}),5)}
+    <div class="note" style="margin:2px 0">Hair</div>${pick('hair',ME_HAIR,i=>mini({hair:i,hat:0}),6)}
     <div class="note" style="margin:6px 0 2px">Clothes</div>${pick('outfit',ME_OUTFIT,i=>mini({outfit:i}))}
-    <div class="row" style="gap:16px;margin:6px 0 0;align-items:flex-start"><div style="flex:3"><div class="note" style="margin:0 0 2px">Hat</div>${pick('hat',ME_HAT,i=>head({hat:i}))}</div>
-      <div style="flex:4"><div class="note" style="margin:0 0 2px">Sunglasses</div>${pick('shades',ME_SHADES,i=>head({shades:i}))}</div></div>
+    <div class="note" style="margin:6px 0 2px">Hat</div>${pick('hat',ME_HAT,i=>head({hat:i}))}
+    <div class="note" style="margin:6px 0 2px">Sunglasses</div>${pick('shades',ME_SHADES,i=>head({shades:i}),5)}
     <div class="row" style="gap:16px;margin:6px 0 0;align-items:flex-start"><div style="flex:1"><div class="note" style="margin:0 0 2px">Hair color</div>${pick('hc',ME_HC,(i,x)=>dot(x[1]))}</div>
       <div style="flex:1"><div class="note" style="margin:0 0 2px">Skin</div>${pick('skin',ME_SKIN,(i,x)=>dot(x[1]))}</div></div>
     <button class="big go" id="meDone">Done</button>`,false);
