@@ -117,3 +117,23 @@ The other thread's share (English fade, Help!, mailbox list, beat Done, answer b
 - **Gentler wear** (T2, T8): one day of wear greys every word at once. A staggered wear with a warning and a mending list is a design change.
 - **Welcome back** for returning players (T8) and a **My words** list from the word-count pill (T7). Both would sit with the guided opening (question 10).
 - **Wear only in the open town** (T8): towns she is not in never wear down. Intended or not?
+
+## Round 3b (Dec 19): fixes from the three-tester playtest of round 3 (81ced44)
+
+| Sheet | What it shows |
+|---|---|
+| [R9 playtest fixes](build6-sheetR9-playtest-round3.png) | Zoom buttons in a row along the top; zoomed out shows more meadow; the header at 320, 360 and 400 px; the butterfly above the flower; the cat and the mailbox each opening their own card. |
+
+### Readings taken in round 3b (each one can be overruled)
+
+1. **Taps (H1, M1)**: every thing has a generous invisible tap pad, and the pads overlapped (the cat's covered the mailbox, which is also why the house could open the well). Now a tap on a drawing opens that drawing; the drawing on top wins, unless a much smaller thing is tucked underneath at that spot (the bee behind the flower). A tap on empty pads opens the nearest thing. The round 3 "mailbox always wins" rule is gone. In a village with every word, every thing can be tapped somewhere on its drawing.
+2. **The butterfly** moved a little up and left (78, 322 from 92, 340), so it flutters above the flower instead of behind it.
+3. **Random letters (M2)** never ask for a word from a wish strand before its moment (はちのす, のうか, はちみつ, トースト, こおり, れいとうこ, ほしくさ), for numbers (they come two at a time), for counting words or for わたし. Five-hearts wishes are still fair game, as in version 5.
+4. **Move it (M3)**: opening any card ends "Tap a spot"; the thing stays where it is.
+5. **Toasts (M4)** let taps through to the card underneath.
+6. **First-time How to play (L1)**: a tap outside it no longer closes it (it has no close button; Let's go finishes it).
+7. **Phone (L2 to L4)**: the zoom buttons sit in a row along the very top, clear of the sun and clouds. On narrow screens the header pills slim down (and below 350 px the word "words" hides), so Help! and the menu always fit. Zoomed out, about a third of the extra room goes below the village as meadow, so it is less of a sky.
+
+### For Amelia (design)
+
+- **Pacing (M5)**: nothing paces new words. A tester learned all 92 in under five minutes, so all 92 wore down the next day and their labels piled up. A daily new-word allowance, or wear that only starts after a word's first good mend, are options. Nothing built.

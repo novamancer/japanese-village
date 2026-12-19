@@ -24,20 +24,24 @@ body{background:var(--cream);color:var(--ink);font:17px/1.45 "Hiragino Maru Goth
 button{font:inherit;color:inherit;cursor:pointer}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
-.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 14px 4px 6px;font-weight:700}
+.pill{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 14px 4px 6px;font-weight:700}
 .pill .dot{width:30px;height:30px;border-radius:50%;background:var(--butter);border:2.5px solid var(--line);display:grid;place-items:center;font-size:15px}
 .pill b{font-size:20px}
 header h1{flex:1;font-size:17px;margin:0;text-align:center;color:var(--soft);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill.wallet{font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:4px 12px 4px 6px}.pill.wallet .dot{background:#f3e3b0}.pill.wallet b{font-size:18px}
 .pill.wallet.bump{animation:pop .5s}
 .pill[hidden]{display:none}
-@media (max-width:420px){header h1{font-size:15px}}
+@media (max-width:420px){header h1{font-size:15px}
+  /* playtest (81ced44): with the wallet pill the header wrapped; narrow screens get slimmer pills instead */
+  header{gap:6px;padding:8px 8px 4px}.pill{gap:5px;padding:3px 10px 3px 4px}.pill .dot{width:24px;height:24px;font-size:13px}.pill b,.pill.wallet b{font-size:16px}#countlbl{font-size:14px}
+  header .helpbtn{height:40px;padding:0 9px;font-size:14px}header .iconbtn{width:40px;height:40px}}
+@media (max-width:350px){#countlbl{display:none}header{gap:5px}}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
 #stagewrap{flex:1;position:relative;min-height:0}
 #stage{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #stage::-webkit-scrollbar{display:none}
 .pw .wall{fill:var(--wall)}.pr .roof{fill:var(--roof)}
-#zoom{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#zoom{position:absolute;right:10px;top:6px;display:flex;flex-direction:row;gap:8px;z-index:2}
 #zoom button{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 var(--line);opacity:.94}
 #zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 #zoom button[disabled]{opacity:.35;box-shadow:none}
@@ -252,7 +256,7 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 .kc.sel{background:var(--sky)}
 .bighear{align-self:center;width:96px;height:96px;border-radius:50%;border:3px solid var(--line);background:var(--sky);display:grid;place-items:center;box-shadow:0 4px 0 var(--line)}
 /* toast */
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 18px;font-weight:700;text-align:center;z-index:20;display:none;max-width:90vw;box-shadow:0 4px 0 var(--line)}
+#toast{pointer-events:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 18px;font-weight:700;text-align:center;z-index:20;display:none;max-width:90vw;box-shadow:0 4px 0 var(--line)}
 #toast.show{display:block;animation:up .3s ease-out}
 #placebar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;z-index:19;display:none;width:min(92vw,420px);box-shadow:0 4px 0 var(--line);gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
 #placebar.show{display:flex;animation:up .3s ease-out}
@@ -494,7 +498,7 @@ const PLACE = {
   kitsune:{x:-320,y:440,s:.85,wx:18,wd:'13s'}, usagi:{x:-232,y:452,s:.8,wx:14,wd:'9s'}, nezumi:{x:-176,y:530,s:.6,wx:20,wd:'8s'},
   uma:{x:-110,y:440,s:1,wx:16,wd:'18s'}, ushi:{x:-40,y:460,s:.95}, buta:{x:-300,y:526,s:.85,wx:12,wd:'14s'},
   niwatori:{x:-80,y:530,s:.75,wx:22,wd:'10s'}, koneko:{x:204,y:538,s:.6,wx:14,wd:'9s'}, koinu:{x:258,y:548,s:.6,wx:16,wd:'8s'}, tamago:{x:40,y:404,s:.7}, ninjin:{x:-262,y:494,s:.75}, gyuunyuu:{x:340,y:440,s:.7}, akachan:{x:70,y:522,s:.8}, candy:{x:132,y:546,s:.65},
-  tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:92,y:340,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
+  tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:78,y:322,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
 const ORDER = WORDS.map(w=>w.id);
@@ -1543,7 +1547,7 @@ const hMax=()=>Math.max(560, Math.min(1600, VW*stage.clientHeight/Math.max(1,sta
 function sizeStage(){
   const h=stage.clientHeight, w=stage.clientWidth;
   VH=Math.min(Math.max(VH,560),hMax());
-  V.setAttribute('viewBox',`${VX0} ${560-VH} ${VW} ${VH}`);
+  V.setAttribute('viewBox',`${VX0} ${560-VH+Math.round((VH-560)*.3)} ${VW} ${VH}`);   // playtest: zoomed out on a phone it was mostly sky
   V.style.width=Math.max(w, Math.round(h*VW/VH))+'px';
   const zi=document.getElementById('zoomIn'), zo=document.getElementById('zoomOut'); if(zi){ zi.disabled=VH<=560.5; zo.disabled=VH>=hMax()-0.5; }
 }
@@ -1565,16 +1569,20 @@ function scrollToThing(id){
   stage.scrollTo({left:Math.max(0,px),behavior:'smooth'});
 }
 new ResizeObserver(sizeStage).observe(stage);
-// build 6 playtest: small things that sit on or beside bigger ones (the bee on the flower, the cat by the mailbox, the puppy by the dog)
-// could not be tapped. When a tap lands on more than one drawing, the clearly smaller one wins. A label always names its own thing.
+// build 6 playtest: every thing has a generous invisible tap pad, and the pads overlapped (the cat's pad covered the mailbox,
+// the well's covered the house). Now a tap on a drawing opens that drawing; the one on top wins, unless a much smaller thing is
+// tucked underneath at that spot (the bee behind the flower). A tap on empty pads opens the nearest thing. A label opens its own thing.
 function pickThing(e){
   const top=e.target.closest('.thing'); if(!top) return null;
   if(e.target.closest('.tagspot')) return top;
-  const hits=[]; for(const el of document.elementsFromPoint(e.clientX,e.clientY)){ const t=el.closest&&el.closest('#village .thing'); if(t&&!hits.includes(t)) hits.push(t); if(hits.length>=4) break; }
-  if(hits.length<2) return top;
-  const mb=hits.find(t=>t.dataset.id==='mailbox'); if(mb) return mb;   // the mailbox stays easy to open even when someone walks past it
-  const area=t=>{ const r=(t.querySelector('.art')||t).getBoundingClientRect(); return r.width*r.height; };
-  return hits.reduce((a,b)=>area(b)<area(a)*.6?b:a, top);
+  const art=[], pad=[];
+  for(const el of document.elementsFromPoint(e.clientX,e.clientY)){ const t=el.closest&&el.closest('#village .thing'); if(!t) continue;
+    const list=el.closest('.art')?art:pad; if(!list.includes(t)) list.push(t); }
+  const box=t=>(t.querySelector('.art')||t).getBoundingClientRect(), area=t=>{ const r=box(t); return r.width*r.height; };
+  if(art.length){ const a0=area(art[0]), tucked=art.slice(1).filter(t=>area(t)<a0*.3).sort((x,y)=>area(x)-area(y)); return tucked[0]||art[0]; }
+  if(!pad.length) return top;
+  const d=t=>{ const r=box(t); return Math.hypot(r.left+r.width/2-e.clientX, r.top+r.height/2-e.clientY); };
+  return pad.sort((x,y)=>d(x)-d(y))[0];
 }
 V.addEventListener('click',e=>{
   if(placing){ const t=e.target.closest('.thing'); if(t&&t.dataset.id==='mailbox'&&!posOf(placing)){ endPlacing(); openMail(); return; } placeAt(e); return; }
@@ -1630,10 +1638,11 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){if(!placing) endPlacing();autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
+function openSheet(html,kb){endPlacing();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
 function closeSheet(){autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
-sheet.addEventListener('click',e=>{if(e.target===sheet&&Date.now()-lastKeyAt>700)closeSheet()});
+let noBackdrop=false;
+sheet.addEventListener('click',e=>{if(e.target===sheet&&!noBackdrop&&Date.now()-lastKeyAt>700)closeSheet()});
 const hearBtn=w=>synth?`<button class="hear" data-say="${w.kana}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
 const helpBtn=`<button class="helpbtn" data-help aria-label="Help: pause and tap any Japanese for English">Help!</button>`;
 const closeBtn=helpBtn+`<button class="iconbtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
@@ -2038,7 +2047,10 @@ function newRequest(){
   if(!learned('mailbox')||letters().filter(l=>!l.done).length>=MAIL_CAP) return false;
   if(askWish()) return true;
   const froms=SENDERS.filter(learned), asked=new Set(letters().filter(l=>!l.done).map(l=>l.want));
-  const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id));
+  // playtest (81ced44): random letters asked for wish-web words before their strand (the frog wanting のうか) and for numbers
+  // out of their order (よん). Those wait for their own moment; random letters ask for everything else.
+  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,'watashi']);
+  const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id)&&!held.has(w.id)&&!w.num);
   if(!froms.length||!wants.length) return false;
   const from=froms[Math.floor(Math.random()*froms.length)], want=wants[Math.floor(Math.random()*wants.length)].id;
   letters().push({kind:'want',want,from,read:false,done:false,at:now()}); return true;
@@ -3223,6 +3235,7 @@ function openIntro(i=0,fromMenu=false){
     <div class="note" style="font-size:17px;color:var(--ink);line-height:1.45">${c.b}</div>
     ${last&&!fromMenu?'<div class="note" style="font-size:17px;color:var(--ink)"><b>To begin, tap the old well to learn its name.</b></div>':''}
     <div class="row">${i?'<button class="big alt" id="backBtn">Back</button>':''}<button class="big go" id="okBtn">${last?(fromMenu?'Done':"Let's go"):'Next'}</button></div>`,false);
+  if(!fromMenu) noBackdrop=true;   // playtest: the first-time guide has no close button, so a stray tap outside it no longer closes it
   if(i) $('backBtn').onclick=()=>openIntro(i-1,fromMenu);
   $('okBtn').onclick=()=>{ if(!last) return openIntro(i+1,fromMenu); ALL.introSeen=true; S.welcomed=true; save(); closeSheet(); };
 }
