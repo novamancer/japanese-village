@@ -313,7 +313,8 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .ings{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 4px;justify-content:center}.mrow .ings{justify-content:flex-start}
 .ing{display:flex;flex-direction:column;align-items:center;gap:0;background:var(--cream);border:2px solid var(--line);border-radius:10px;padding:2px 5px 3px;min-width:50px;font-size:13px;font-weight:800;line-height:1.2}
 .ing .ipic{width:34px;height:34px;display:grid;place-items:center}.ing .ipic svg{width:34px;height:34px}
-.ing.new{border-style:dashed;background:#fff}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
+.ing.new{border-style:dashed;background:#fff}
+.mpic.new{border:2.5px dashed var(--line);border-radius:14px;background:#fffaf0;width:66px;height:66px}.mnew{background:#fffdf7}.men{font-weight:800;font-size:15px}.msec{font-weight:800;font-size:13px;color:var(--soft);margin:8px 2px -2px;text-align:left}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
 .ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
 .ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
 #sheet.hold #kbd{opacity:.6} #sheet.hold #kbd>*{pointer-events:none} /* the keys go quiet, but a tap on them no longer falls through to the backdrop and closes the card (Amelia's テーブル bug) */
@@ -488,6 +489,11 @@ const WORDS = [
   {id:'hanbaagu',    kana:'ハンバーグ',     alt:['はんばーぐ'], kanji:[], en:'hamburger steak', home:'dish'},
   {id:'purin',       kana:'プリン',         alt:['ぷりん'], kanji:[], en:'custard pudding', home:'dish'},
   {id:'kuriimusooda',kana:'クリームソーダ', alt:['くりーむそーだ'], kanji:[], en:'cream soda (melon soda float)', home:'dish'},
+  // Amelia's pick for the server's menu (Dec 19)
+  {id:'kaferate',    kana:'カフェラテ',     alt:['かふぇらて'], kanji:[], en:'cafe latte', home:'dish'},
+  {id:'shootokeeki', kana:'ショートケーキ', alt:['しょーとけーき'], kanji:[], en:'strawberry shortcake', home:'dish'},
+  {id:'pafe',        kana:'パフェ',         alt:['ぱふぇ'], kanji:[], en:'parfait', home:'dish'},
+  {id:'mirukutii',   kana:'ミルクティー',   alt:['みるくてぃー','みるくてぃ'], kanji:[], en:'milk tea', home:'dish'},
   {id:'niku',      kana:'にく',     alt:['おにく'], kanji:['肉'],   en:'meat', home:'food'},
   {id:'hamu',      kana:'ハム',     alt:['はむ'], kanji:[],       en:'ham', home:'food'},
   {id:'beekon',    kana:'ベーコン', alt:['べーこん'], kanji:[],   en:'bacon', home:'food'},
@@ -576,6 +582,7 @@ const ARRIVE = {
   sandoicchi:'Sandwiches on the menu! Egg and ham, crusts off.', tsunasando:'A tuna sandwich: no meat in this one.',
   naporitan:'Napolitan spaghetti, red with ketchup.', kareeraisu:'Curry and rice! The curry has pork in it.', omuraisu:'Omelette rice, with a ketchup heart. There is chicken in the rice.',
   ebipirafu:'Shrimp pilaf: no meat, just shrimp and vegetables.', pizatoosuto:'Pizza toast, with cheese and bacon.', hanbaagu:'A hamburger steak, beef and pork.',
+  kaferate:'A cafe latte with a heart in the foam!', shootokeeki:'Strawberry shortcake, the classic Japanese cake!', pafe:'A tall parfait, layer on layer!', mirukutii:'A warm milk tea.',
   purin:'Custard pudding with a cherry on top!', kuriimusooda:'A green cream soda with a scoop of ice cream!',
   niku:'Meat. Now you can spot it on a menu.', hamu:'A slice of ham. Ham is meat.', beekon:'Bacon. Bacon is meat.', soosseeji:'Sausages. Sausage is meat.',
   butaniku:'Pork: pig meat.', toriniku:'Chicken: bird meat.', gyuuniku:'Beef: cow meat.',
@@ -677,6 +684,7 @@ const ARRIVE_JA={
   sandoicchi:"メニューに サンドイッチ！ たまごと ハムです。", tsunasando:"ツナサンド。にくは はいっていません。",
   naporitan:"ケチャップで あかい ナポリタン。", kareeraisu:"カレーライス！ ぶたにくが はいっています。", omuraisu:"ハートの オムライス。ごはんに とりにくが はいっています。",
   ebipirafu:"えびピラフ。にくは はいっていません。", pizatoosuto:"チーズと ベーコンの ピザトースト。", hanbaagu:"ハンバーグ。ぎゅうにくと ぶたにくです。",
+  kaferate:"ハートの カフェラテ！", shootokeeki:"いちごの ショートケーキ！", pafe:"たかい パフェ！", mirukutii:"あたたかい ミルクティー。",
   purin:"さくらんぼの のった プリン！", kuriimusooda:"みどりの クリームソーダ！",
   niku:"にく。メニューで みつけられます。", hamu:"ハム。ハムは にくです。", beekon:"ベーコン。ベーコンは にくです。", soosseeji:"ソーセージ。ソーセージは にくです。",
   butaniku:"ぶたにく：ぶたの にく。", toriniku:"とりにく：とりの にく。", gyuuniku:"ぎゅうにく：うしの にく。",
@@ -2572,6 +2580,8 @@ const INSIDE={
   pizatoosuto:{parts:[['ピザ','pizza'],['トースト','toast','toosuto']], gist:'Pizza toast.'},
   kareeraisu:{parts:[['カレー','curry'],['ライス','rice (on a menu)']], gist:'Curry and rice.'},
   omuraisu:{parts:[['オム','omelette'],['ライス','rice (on a menu)']], gist:'Rice wrapped in an omelette.'},
+  kaferate:{parts:[['カフェ','cafe','kafe'],['ラテ','latte: coffee with lots of milk']], gist:'A cafe latte.'},
+  mirukutii:{parts:[['ミルク','milk (another word for ぎゅうにゅう)','gyuunyuu'],['ティー','tea']], gist:'Tea with milk.'},
 };
 function insideHTML(id){
   const w=wordOf(id); let parts=null, gist='';
@@ -2855,6 +2865,47 @@ ART.kuriimusooda=()=>G(`
   <circle cx="4" cy="-68" r="5" fill="#e9576a"/><path d="M5 -73 q2 -6 7 -7" fill="none" stroke-width="2"/>
   <path d="M8 -58 L18 -82" stroke="#f47c95" stroke-width="5"/><path d="M8 -58 L18 -82" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
   ${face(0,-28,5.5)}${crack(-10,-44)}${dust(22,-30)}`);
+ART.kaferate=()=>G(`
+  <path d="M-6 -46 q-5 -7 0 -14 q5 -7 0 -14 M8 -46 q-5 -7 0 -14" fill="none" stroke="#cdbfae" stroke-width="2.6"/>
+  <ellipse cx="0" cy="-4" rx="31" ry="6" fill="#fffaf0"/>
+  <path d="M20 -31 q12 0 12 8 q0 8 -12 7" fill="none" stroke-width="3.4"/>
+  <path d="M-23 -36 h46 q0 30 -23 30 q-23 0 -23 -30 z" fill="#fffaf0"/>
+  <ellipse cx="0" cy="-36" rx="23" ry="5.4" fill="#d9a878"/>
+  <path d="M0 -32.4 q-7 -3 -6.4 -6 q.8 -2.6 6.4 -.6 q5.6 -2 6.4 .6 q.6 3 -6.4 6 z" fill="#fffaf0" stroke="#a86b3c" stroke-width="1.4"/>
+  ${face(0,-21,6.5)}${dust(27,-50)}`);
+ART.shootokeeki=()=>G(`<ellipse cx="0" cy="-3" rx="30" ry="6" fill="#fff"/>
+  <path d="M-22 -36 L6 -52 L22 -36 Z" fill="#fffaf0"/>
+  <path d="M-22 -36 h44 v30 h-44 z" fill="#ffe3a0"/>
+  <path d="M-22 -36 h44 v6 h-44 z" fill="#fffaf0" stroke-width="2.2"/>
+  <path d="M-22 -25 h44 v6 h-44 z" fill="#fffaf0" stroke-width="2.2"/>
+  <path d="M-15 -19 a4 4 0 0 1 8 0 z M-4 -19 a4 4 0 0 1 8 0 z M7 -19 a4 4 0 0 1 8 0 z" fill="#e9576a" stroke-width="1.6"/>
+  <path d="M-6 -42 q0 -5 6 -5 q6 0 6 5 z" fill="#fffaf0" stroke-width="2"/>
+  <path d="M0 -44 q-7 -3 -7 -9 q1 -5 7 -3 q6 -2 7 3 q0 6 -7 9 z" fill="#e9576a"/>
+  <path d="M-4 -56 l4 2.4 l4 -2.4" fill="none" stroke="#5aa55a" stroke-width="2.2"/>
+  <circle cx="-3" cy="-51" r=".8" fill="#ffe9a8" stroke="none"/><circle cx="3" cy="-49" r=".8" fill="#ffe9a8" stroke="none"/>
+  ${face(0,-11,6)}${dust(26,-46)}`);
+ART.pafe=()=>G(`
+  <ellipse cx="0" cy="-2" rx="14" ry="3.4" fill="#eaf6fb"/><path d="M0 -4 v-10" fill="none" stroke-width="4"/><path d="M0 -4 v-10" fill="none" stroke="#eaf6fb" stroke-width="1.6"/>
+  <path d="M-16 -54 L-8 -14 h16 L16 -54 Z" fill="#eaf6fb"/>
+  <path d="M-8 -14 L-10 -24 H10 L8 -14 Z" fill="#e2b46a" stroke-width="2"/>
+  <path d="M-10 -24 L-12 -34 H12 L10 -24 Z" fill="#f7a8c0" stroke-width="2"/>
+  <path d="M-12 -34 L-14 -44 H14 L12 -34 Z" fill="#fffaf0" stroke-width="2"/>
+  <path d="M-14 -44 L-16 -54 H16 L14 -44 Z" fill="#fff1bf" stroke-width="2"/>
+  <path d="M-16 -54 L-8 -14 h16 L16 -54" fill="none"/>
+  <path d="M-17 -54 q0 -12 17 -12 q17 0 17 12 z" fill="#fffaf0"/><path d="M-6 -66 q6 -8 12 0" fill="#fffaf0"/>
+  <path d="M7 -60 L15 -82" stroke="#d9a45a" stroke-width="6"/><path d="M7 -60 L15 -82" stroke="#f3cf8e" stroke-width="2.6"/>
+  <path d="M-7 -64 q-7 -3 -7 -9 q1 -5 7 -3 q6 -2 7 3 q0 6 -7 9 z" fill="#e9576a"/><path d="M-11 -76 l4 2.4 l4 -2.4" fill="none" stroke="#5aa55a" stroke-width="2.2"/>
+  ${face(0,-29,4.8)}${dust(-24,-40)}`);
+ART.mirukutii=()=>G(`
+  <path d="M-4 -48 q-5 -7 0 -14 q5 -7 0 -14" fill="none" stroke="#cdbfae" stroke-width="2.6"/>
+  <ellipse cx="0" cy="-4" rx="27" ry="5" fill="#fffaf0"/>
+  <path d="M15 -34 q12 0 12 9 q0 9 -12 8" fill="none" stroke-width="3.4"/>
+  <path d="M-16 -40 h32 l-3 30 q-1 5 -6 5 h-14 q-5 0 -6 -5 z" fill="#e8c49c"/>
+  <ellipse cx="0" cy="-40" rx="16" ry="3.6" fill="#f3d9b6"/>
+  <path d="M-9 -40 q-6 4 -11 12" fill="none" stroke="#a88a6a" stroke-width="1.4"/>
+  <rect x="-27" y="-29" width="10" height="10" rx="1.6" fill="#f3c66a" stroke-width="2"/>
+  <path d="M-9 -16 q-2 -8 0 -16" fill="none" stroke="#f6dcbd" stroke-width="3"/>
+  ${face(2,-23,5.5)}${dust(23,-52)}`);
 // ---------- what is in them ----------
 ART.niku=()=>G(`
   <path d="M-30 -32 a6 6 0 1 1 6 -10 a6 6 0 1 1 8 8 L-10 -30 Z" fill="#fff8ea"/>
@@ -2964,7 +3015,14 @@ const DISHES={
   omuraisu:{ing:['tamago','gohan','toriniku'],yen:900}, ebipirafu:{ing:['gohan','ebi','yasai'],yen:900},
   pizatoosuto:{ing:['pan','chiizu','beekon'],yen:700}, hanbaagu:{ing:['gyuuniku','butaniku'],yen:1000},
   purin:{ing:['tamago','gyuunyuu'],yen:450}, kuriimusooda:{ing:[],yen:600},
+  kaferate:{ing:['koohii','gyuunyuu'],yen:500}, shootokeeki:{ing:['tamago','gyuunyuu'],yen:550},
+  pafe:{ing:['gyuunyuu'],yen:850}, mirukutii:{ing:['gyuunyuu'],yen:450},
 };
+// The server's menu (Amelia, Dec 19): her four first, then the drinks and sweets, then the food. Every picture is tap-to-learn.
+const MENU_SWEET=['kaferate','shootokeeki','pafe','mirukutii','purin','kuriimusooda'];
+const MENU_FOOD=['sandoicchi','tsunasando','naporitan','kareeraisu','omuraisu','ebipirafu','pizatoosuto','hanbaagu'];
+const SERVE=['いらっしゃいませ！ メニューです。',"Welcome! Here's the menu."];
+const furnished=()=>CAFE_NEEDS.every(learned);
 const MEAT=new Set(['niku','hamu','beekon','soosseeji','butaniku','toriniku','gyuuniku']);
 const hasMeat=d=>DISHES[d].ing.some(i=>MEAT.has(i));
 const MENU_NEEDS=['sandoicchi','hamu','niku','tsunasando','naporitan','kareeraisu','omuraisu','ebipirafu','pizatoosuto','hanbaagu','purin','kuriimusooda'];
@@ -2995,18 +3053,24 @@ function inDishesHTML(i){
   return ds.length?`<div class="note" style="margin:0">On your ${ui('menu','menyuu')}, it's in: <span lang="ja">${ds.map(d=>wordOf(d).kana).join('、')}</span></div>`:''; }
 function wireIngs(){ card.querySelectorAll('[data-ing]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=b.dataset.ing; if(!learned(i)) startLesson(i,'meet'); else if(isDue(i)) openRepair(i); else openInfo(i); }); }
 function openFoodMenu(pop){
-  const ds=dishesKnown(), need=MENU_NEEDS.find(id=>!learned(id));
-  const row=d=>`<div class="mrow${pop===d||(pop&&DISHES[d].ing.includes(pop))?' mpop':''}"><button class="mpic" data-dish="${d}" aria-label="${wordOf(d).en}">${pictureSVG(d,isDue(d))}</button>
-    <div class="mtxt"><div class="mname"><span lang="ja">${wordOf(d).kana}</span><span class="myen">¥${DISHES[d].yen.toLocaleString('en-US')}</span></div>${ingsHTML(d)}</div></div>`;
+  const ds=dishesKnown(), yen=d=>`<span class="myen">¥${DISHES[d].yen.toLocaleString('en-US')}</span>`;
+  // Amelia (Dec 19): the owner, now her server, hands her the menu. A picture she hasn't learned has a dashed edge: tap it to learn it.
+  const row=d=>{ const w=wordOf(d);
+    if(learned(d)) return `<div class="mrow${pop===d||(pop&&DISHES[d].ing.includes(pop))?' mpop':''}"><button class="mpic" data-dish="${d}" aria-label="${w.en}">${pictureSVG(d,isDue(d))}</button>
+    <div class="mtxt"><div class="mname"><span lang="ja">${w.kana}</span>${yen(d)}</div>${ingsHTML(d)}</div></div>`;
+    return `<div class="mrow mnew"><button class="mpic new" data-learn="${d}" aria-label="Learn: ${w.en}">${pictureSVG(d)}</button>
+    <div class="mtxt"><div class="mname"><span class="men">${w.en}</span>${yen(d)}</div><div class="note" style="margin:2px 0 0;text-align:left">Tap the picture to learn it.</div></div></div>`; };
+  // にく, the word the no-meat customers need, sits at the top of the food once a dish with meat is known
+  const meat=ds.some(hasMeat)?`<div class="ings" style="margin:2px 0 4px;align-items:center"><span class="note" style="margin:0 4px 0 2px">All the meat here is</span>${ingChip('niku')}</div>`:'';
   keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')} · ${ds.length} of ${Object.keys(DISHES).length}</span>${closeBtn}</div>
-    ${ds.length?ds.map(row).join(''):'<div class="note">Nothing on the menu yet.</div>'}
-    <div class="note" style="margin:4px 0">Tap a picture with a dashed edge to learn that word.</div>
-    ${need&&CAFE_NEEDS.every(learned)?`<button class="big go" id="mNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
+    <div class="note" style="margin:0">Tap a picture with a dashed edge to learn that word.</div>
+    <div class="msec">Drinks and sweets</div>${MENU_SWEET.map(row).join('')}
+    <div class="msec">Food</div>${meat}${MENU_FOOD.map(row).join('')}
     ${dietReady()?`<button class="big go" id="mDiet" style="background:#f7d6e4">A customer has a question</button>`:''}
     <button class="big alt" id="mBack">Back inside the cafe</button>`,false);
   fitPics(card); wireIngs();
   card.querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>{ const d=b.dataset.dish; enc(d,'menu'); if(isDue(d)) openRepair(d); else openInfo(d); });
-  const n=$('mNeed'); if(n) n.onclick=()=>startLesson(need,'meet');
+  card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
   const dd=$('mDiet'); if(dd) dd.onclick=()=>openDiet();
   $('mBack').onclick=()=>openCafe();
   const m=card.querySelector('.mpop'); if(m) setTimeout(()=>m.scrollIntoView({block:'center',behavior:'smooth'}),150);
@@ -3097,20 +3161,21 @@ function cafeRoom(pop){
   </svg>`;
 }
 function openCafe(pop){
-  const need=CAFE_NEEDS.find(id=>!learned(id))||MENU_NEEDS.find(id=>!learned(id)), ask=need?(CAFE_ASK[need]||MENU_ASK[need]):MENU_DONE;
+  // Amelia (Dec 19): once the room is furnished the owner stops asking and becomes her server; the menu is where words are learned now
+  const need=CAFE_NEEDS.find(id=>!learned(id)), ask=need?CAFE_ASK[need]:SERVE;
   keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
     <div class="roomwrap">${cafeRoom(pop)}</div>
     <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
     ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
     ${dietReady()?`<button class="big go" id="cDiet" style="background:#f7d6e4">A customer has a question</button>`:''}
-    ${dishesKnown().length?`<button class="big alt" id="cMenu">${learned('menyuu')?'<span lang="ja">メニュー</span>':'The menu'} · ${dishesKnown().length} of ${Object.keys(DISHES).length}</button>`:''}
+    ${!need||dishesKnown().length?`<button class="big ${need?'alt':'go'}" id="cMenu">${learned('menyuu')?'<span lang="ja">メニュー</span>':'The menu'} · ${dishesKnown().length} of ${Object.keys(DISHES).length}</button>`:''}
     <button class="big alt" id="cKana">${learned('kauntaa')?'The kana counter':'Kana refresher'}</button>`,false);
   fitPics(card);
   if(need) $('cNeed').onclick=()=>startLesson(need,'meet');
   $('cKana').onclick=()=>openKana();
   { const m=$('cMenu'); if(m) m.onclick=()=>openFoodMenu(); const dq=$('cDiet'); if(dq) dq.onclick=()=>openDiet(); }
   { const c=card.querySelector('[data-cust]'); if(c) c.onclick=()=>openDiet(); }
-  card.querySelectorAll('[data-cin]').forEach(g=>g.onclick=()=>{ const id=g.dataset.cin; if(isDue(id)) openRepair(id); else if(id==='menyuu'&&dishesKnown().length) openFoodMenu(); else openInfo(id); });
+  card.querySelectorAll('[data-cin]').forEach(g=>g.onclick=()=>{ const id=g.dataset.cin; if(isDue(id)) openRepair(id); else if(id==='menyuu'&&(dishesKnown().length||furnished())) openFoodMenu(); else openInfo(id); });
   if(!pop) speak(ask[0]);
 }
 

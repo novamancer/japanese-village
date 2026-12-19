@@ -177,3 +177,19 @@ Bug: after テーブル arrived, she was suddenly outside the café. Reproduced 
 - The café, its menu, the customers with a question, and the lessons for café words now close only with ✕. A tap beside the card does nothing there. Outdoor cards still close with a tap outside, as before.
 - During the ✓ hold the keys still do nothing, but a tap on them no longer reaches the backdrop.
 - No text or art changed, so there's no sheet.
+
+## Round 8: build 7.4, the owner becomes her server (Amelia, Dec 19)
+
+Amelia's design: "once the owner has the things he needs... he stops asking for furniture and becomes her server. He shows her the menu. The menu is a mini-game inside the cafe: four items with pictures... She taps the menu, taps an item's picture, and the learn-it screen opens for that word." Sheets **C24** (flow) and **C25** (art).
+
+- Once all 9 furnishings are in, the owner stops asking. His line becomes 「いらっしゃいませ！ メニューです。」 ("Welcome! Here's the menu."), and the big button opens the menu. Tapping the menu on the wall opens it too.
+- **The menu** shows every item as a picture. One she hasn't learned has a dashed edge, its English name and its price, plus "Tap the picture to learn it." Tapping opens the lesson right there in the café, and afterwards she's back on the menu with the new item highlighted, in kana, with its price and what's in it. The lessons for café words close only with ✕ (fix 7.3).
+- **Order:** "Drinks and sweets" comes first, starting with her four (カフェラテ, ショートケーキ, パフェ, ミルクティー), then プリン and クリームソーダ. "Food" follows, with the 8 dishes already in the game.
+- **New words** (home: menu): カフェラテ ¥500 (coffee and milk), ショートケーキ ¥550 (egg and milk), パフェ ¥850 (milk), ミルクティー ¥450 (milk). Arrival lines: "A cafe latte with a heart in the foam!" 「ハートの カフェラテ！」, "Strawberry shortcake, the classic Japanese cake!" 「いちごの ショートケーキ！」, "A tall parfait, layer on layer!" 「たかい パフェ！」, "A warm milk tea." 「あたたかい ミルクティー。」. Inside-words: カフェ + ラテ, ミルク + ティー (ミルク is another word for ぎゅうにゅう, which she knows).
+- **にく** used to be one of the owner's asks. It now sits as a tap-to-learn chip at the top of the Food section ("All the meat here is にく"), once she knows a dish with meat in it. So the no-meat customers can still unlock.
+- The owner's old one-at-a-time dish asks (MENU_ASK) are no longer used. Dishes and ingredients she has already learned stay learned.
+
+### Questions for Myriad
+9. Are the arrival lines all right? They use untaught いちご, たかい and あたたかい as exposure (your Q2 rule).
+10. Ingredients: should parfait list more than milk? The game has no words yet for cream, fruit or cornflakes.
+11. Section titles stay in English for now ("Drinks and sweets", "Food"). Should they become interface words later (のみもの, たべもの)?
