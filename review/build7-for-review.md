@@ -132,3 +132,4 @@ Sheets: **C18** (residents go to what they love; clip **build7-sheetC18-loves-cl
 ### Questions for Myriad
 7. One line for every pair, 「〜、だいすき！」, so it's predictable and reusable. Or should some get their own lines (the bee: 「はちのす！ おうちだ！」)?
 8. Are any of the added pairs wrong for the village? For example, is a cat trotting to a kitten fine?
+- **Who is asking 「これ、なに？」 (Lia: it wasn't clear who was asking, so she spent time searching).** When a resident asks, the view now pans gently to them. They get a pink arrow bouncing above the bubble (Lia's ask) and a soft glow at their feet. If she scrolls away, a small pill at the edge of the village shows the asker's face and 「これ、なに？」 with an arrow pointing the way; tapping it scrolls back to them. Sheet **C20**.

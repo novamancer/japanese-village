@@ -295,6 +295,13 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 .askbub{background:#fff;border:3px solid var(--line);border-radius:16px;padding:4px 14px;font-size:22px;font-weight:800;position:relative}
 #village .mystery{cursor:pointer}#village .mystery .mbox{animation:qb 1.8s ease-in-out infinite}
 #village .askme .sayin{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both,qb 1.6s ease-in-out .5s infinite}
+#village .askarr{animation:askbounce .8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes askbounce{0%,100%{transform:translateY(-6px)}50%{transform:translateY(4px)}}
+#village .askglow{animation:askpulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes askpulse{0%,100%{transform:scale(.85);opacity:.55}50%{transform:scale(1.2);opacity:1}}
+.askarrow{position:absolute;z-index:6;display:flex;align-items:center;gap:4px;background:#fff4c7;border:3px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--line);animation:qb 1.2s ease-in-out infinite}
+.askarrow.l{left:6px}.askarrow.r{right:6px}.askarrow b{color:var(--accent);font-size:16px}.askarrow .apic{width:30px;height:30px;display:grid;place-items:center}.askarrow .apic svg{width:30px;height:30px}
+.askarrow[hidden]{display:none}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
 .tsay{cursor:pointer;border-radius:5px;transition:background .2s}.tsay.said{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}
@@ -336,6 +343,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
   <div id="stagewrap">
     <div id="stage"><svg id="village" viewBox="-1500 0 2220 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
     <div id="zoom"><button id="zoomIn" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6M10 7v6"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6"/></svg></button></div>
+    <button id="askArrow" class="askarrow" hidden aria-label="Someone has a question"></button>
   </div>
   <footer>
     <div id="status"></div>
@@ -1889,7 +1897,7 @@ function setZoom(H,fx){ // fx: the screen x (inside the stage) that should stay 
 function scrollHome(){ stage.scrollTo({left:Math.max(0,(180-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 // build 6 playtest: a reload comes back to where she was looking, in this town
 let panT=null;
-stage.addEventListener('scroll',()=>{ clearTimeout(panT); panT=setTimeout(()=>{ if(!V.clientWidth) return; S.panX=Math.round((stage.scrollLeft+stage.clientWidth/2)/V.clientWidth*VW+VX0); save(); },500); },{passive:true});
+stage.addEventListener('scroll',()=>{ if(pendingAsk) askArrow(); clearTimeout(panT); panT=setTimeout(()=>{ if(!V.clientWidth) return; S.panX=Math.round((stage.scrollLeft+stage.clientWidth/2)/V.clientWidth*VW+VX0); save(); },500); },{passive:true});
 function scrollBack(){ if(typeof S.panX!=='number') return scrollHome(); stage.scrollTo({left:Math.max(0,(S.panX-VX0)/VW*V.clientWidth - stage.clientWidth/2)}); }
 function scrollToThing(id){
   if(!placeOf(id)) id='mailbox';
@@ -4282,7 +4290,7 @@ function askTick(){
   const who=[...new Set([...SENDERS,'hachi','chouchou','koi','sakana','ki','hana'])].filter(x=>x!==id&&learned(x)&&!isDue(x)&&V.querySelector(`.thing[data-id="${x}"] .art`)).sort(()=>Math.random()-.5)[0];
   if(!who) return;
   asked[id]=1; save(); pendingAsk={who,id,at:Date.now()};
-  render(); speak('これ、なに？');
+  render(); speak('これ、なに？'); scrollToThing(who); // gently pan to whoever is asking
   setTimeout(()=>{ if(pendingAsk&&pendingAsk.who===who&&pendingAsk.id===id){ pendingAsk=null; if(!sheet.classList.contains('open')) render(); } },5*60000);
 }
 setInterval(askTick,30000);
@@ -4293,8 +4301,27 @@ function askBubble(){
   host.insertAdjacentHTML('beforeend',`<g class="say askme" transform="translate(0 ${Math.max(top-34,(40-placeOf(who).y)/s)}) scale(${(1/s).toFixed(3)})"><g class="sayin">
     <rect x="${-wd/2}" y="-30" width="${wd}" height="27" rx="13.5" fill="#fff4c7" stroke="${L}" stroke-width="2.6"/>
     <path d="M-6 -3.5 L-1 6 L5 -3.5" fill="#fff4c7" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-5" y="-6" width="9" height="3.5" fill="#fff4c7"/>
-    <text x="0" y="-11" text-anchor="middle" font-size="15" font-weight="800" fill="#4a382c" lang="ja">${line}</text></g></g>`);
+    <text x="0" y="-11" text-anchor="middle" font-size="15" font-weight="800" fill="#4a382c" lang="ja">${line}</text></g>
+    <g class="askarr"><path d="M-9 -58 h18 v10 h8 l-17 16 l-17 -16 h8 z" fill="#f47c95" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/></g></g>`);
+  // Lia: it wasn't apparent who was asking, so the asker glows and has a bouncing arrow above them
+  host.insertAdjacentHTML('afterbegin',`<ellipse class="askglow" cx="0" cy="-2" rx="34" ry="10" fill="#ffe29a" stroke="#f4b740" stroke-width="2"/>`);
+  askArrow();
 }
+// off screen? an arrow at the edge of the village, with the asker's face, points the way (tap it to go there)
+function askArrow(){
+  const a=$('askArrow'); if(!a) return;
+  const g=pendingAsk&&!sheet.classList.contains('open')&&V.querySelector(`.thing[data-id="${pendingAsk.who}"] .art`);
+  if(!g){ a.hidden=true; return; }
+  const r=g.getBoundingClientRect(), st=stage.getBoundingClientRect(), cx=r.x+r.width/2;
+  if(cx>=st.left+12&&cx<=st.right-12){ a.hidden=true; return; }
+  const left=cx<st.left;
+  if(a.dataset.who!==pendingAsk.who||a.dataset.side!==(left?'l':'r')){ a.dataset.who=pendingAsk.who; a.dataset.side=left?'l':'r';
+    a.innerHTML=`${left?'<b>◀</b>':''}<span class="apic">${pictureSVG(pendingAsk.who)}</span><span lang="ja">これ、なに？</span>${left?'':'<b>▶</b>'}`; }
+  a.className='askarrow '+(left?'l':'r'); a.hidden=false;
+  a.style.top=Math.round(Math.min(st.height-64,Math.max(56,r.y+r.height/2-st.top-26)))+'px';
+}
+setInterval(askArrow,700);
+$('askArrow').onclick=()=>{ if(pendingAsk) scrollToThing(pendingAsk.who); };
 // the question card, for one word or for several in a row (the next-day welcome back)
 function openAsk(who,ids,i=0){
   const id=ids[i], w=wordOf(id); if(!w||!learned(who)) { pendingAsk=null; return; }
