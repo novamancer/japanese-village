@@ -48,3 +48,18 @@ Amelia's buildings keep any colours already painted. Recolor itself waits until 
 - All 23 animals get Recolor (once いろ is learned), with one "Color" row. The main colour follows the swatch, and darker markings (ears, stripes, mane, shell) follow a darker shade of it. Eyes, blush, beaks and collars keep their own colours.
 - The mailbox gets Move it and Recolor at the bottom of its mail screen, plus "Put it back in the middle of town". **Note:** Amelia earlier asked for the mailbox back at the centre of the screen. Moving it is Lia's call now, and the default spot is unchanged.
 - New colour words くろ, はいいろ, ちゃいろ (for fur), with their own paint pots.
+
+## Round 3 (Dec 18, about 11 PM): inside the cafe (Lia: "start rolling up the next iteration")
+
+Built from Amelia's interiors direction ("a building starts mostly empty inside; she spawns its things by their words; a note or staff member names what the shop needs") and Myriad's interiors research (kissaten section). Sheets C8 (art) and C9 (in play).
+
+- **Go inside the cafe** (on the カフェ card) now opens the room: back wall, window, door with a bell, wainscot and wood floor. At first it holds only the owner.
+- **The owner asks for one thing at a time**, in Japanese with the English under it. Every ask ends 〜が ほしいです (grammar step 1's ほしい, met over and over in one frame): カウンター → コーヒー → いす → テーブル → メニュー → ランプ → レジ → ショーケース → おしぼり. A button under the ask starts that word's lesson, and the thing pops into its spot in the room when she learns it. Finishing all nine: 「すてきな カフェに なりました！ ありがとう！」
+- **Nine new words**, home "cafe". They live in the room, not the village. Tapping one opens its card ("In your cafe", with no Move it and a Back inside the cafe button), and a worn one fades in the room and is mended there. They also appear in a new "In the cafe" section of Learn a new word once カフェ exists. Letters and residents don't ask for them.
+- **Style: kissaten** (dark wood, red velour seats, amber glass lamp, food-sample case and register by the door), following the research's advice to pick one style per room. The modern-chain loop could be a second room later.
+- **Nothing is lost:** the kana counter, rhyme game and beat game are one tap away from the room ("Kana refresher" until the counter exists, then "The kana counter").
+- The owner isn't a word yet. マスター could become one when customers start calling him.
+
+Questions for Myriad:
+- Is the order of asks right? I put the counter and coffee first, since that's what a kissaten is.
+- メニュー is also on your interface-word list. Learning it here could switch the Menu button's label to kana once it's known.

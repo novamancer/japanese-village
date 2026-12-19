@@ -297,6 +297,9 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 #village .askme .sayin{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both,qb 1.6s ease-in-out .5s infinite}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
+.roomwrap{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#f7ead2;margin:2px 0}
+.room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
+.room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 #toast .ja2,.wbtxt .ja2,.ja2{display:block;word-break:keep-all;overflow-wrap:anywhere;font-size:15px;font-weight:600;color:var(--soft);margin-top:3px;line-height:1.4}
 .env{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px}
 .env.new{animation:qb 1.4s ease-in-out infinite;background:#fff3dc}
@@ -444,6 +447,15 @@ const WORDS = [
   {id:'watashi', kana:'わたし', alt:[], kanji:['私'], en:'I, me', home:'land'},
   // Amelia, Dec 18: the mailbox is a prompted spawn, the first one the game suggests (word pending her choice: ポスト)
   // build 7: colours are words (Lia, Dec 19). いろ opens Recolor; each colour joins Recolor once she learns it.
+  {id:'kauntaa',  kana:'カウンター', alt:['かうんたー'], kanji:[], en:'counter', home:'cafe'},
+  {id:'koohii',   kana:'コーヒー', alt:['こーひー'], kanji:['珈琲'], en:'coffee', home:'cafe'},
+  {id:'isu',      kana:'いす',     alt:[],         kanji:['椅子'], en:'chair', home:'cafe'},
+  {id:'teeburu',  kana:'テーブル', alt:['てーぶる'], kanji:[], en:'table', home:'cafe'},
+  {id:'menyuu',   kana:'メニュー', alt:['めにゅー'], kanji:[], en:'menu', home:'cafe'},
+  {id:'ranpu',    kana:'ランプ',   alt:['らんぷ'], kanji:[], en:'lamp', home:'cafe'},
+  {id:'reji',     kana:'レジ',     alt:['れじ'], kanji:[], en:'register (till)', home:'cafe'},
+  {id:'shookeesu',kana:'ショーケース', alt:['しょーけーす'], kanji:[], en:'display case', home:'cafe'},
+  {id:'oshibori', kana:'おしぼり', alt:[],         kanji:[], en:'hand towel (at a cafe)', home:'cafe'},
   {id:'iro',      kana:'いろ',     alt:[],         kanji:['色'],   en:'color',      home:'color'},
   {id:'shiro',    kana:'しろ',     alt:[],         kanji:['白'],   en:'white',      home:'color', hex:'#ffffff'},
   {id:'pinku',    kana:'ピンク',   alt:['ぴんく'], kanji:[],       en:'pink',       home:'color', hex:'#f7a8c0'},
@@ -512,6 +524,9 @@ const ARRIVE = {
   koneko:'A kitten moved in next to the cat!', koinu:'A puppy tumbled in after the dog!', tamago:'An egg turned up under the tree!', ninjin:'A carrot popped up on the farm!', gyuunyuu:'Fresh milk, by the bakery!', akachan:'A baby came home!', candy:'A sweet candy, just for the girl!', chouchou:'A butterfly fluttered over the flowers!', hachi:'A bee buzzed over the flowers!',
   saru:'A monkey swung in!', zou:'An elephant moved in!', pengin:'A penguin waddled in from the sea!',
   watashi:'You moved into your village!',
+  kauntaa:'A wooden counter, right where the owner wanted it!', koohii:'Fresh coffee! The cafe smells wonderful.', isu:'Chairs for the customers, with soft red seats.',
+  teeburu:'A little round table.', menyuu:'A menu went up on the wall.', ranpu:'A warm lamp glows over the table.',
+  reji:'A register by the door, for paying.', shookeesu:'A display case by the door, full of plastic food.', oshibori:'Warm hand towels, rolled up on a tray.',
   panya:'A bakery opened on the town street! It smells like fresh bread.', ginkou:'A bank opened on the town street!',
   hoteru:'A hotel opened on the town street!', kapuseru:'A capsule hotel opened on the town street!',
   mise:'A little shop opened past the station!', kudasai:'A friendly sign went up at the shop.', en:'A shiny coin rolled into the shop!',
@@ -604,6 +619,15 @@ const ARRIVE_JA={
   zou:"ぞうが ひっこして きました！",
   pengin:"ペンギンが うみから よちよち きました！",
   watashi:"わたしも この むらに ひっこして きました！",
+  kauntaa:"マスターの ほしかった ところに カウンターが できました！",
+  koohii:"いれたての コーヒー！ カフェが いい においです。",
+  isu:"おきゃくさんの いす。あかくて ふかふかです。",
+  teeburu:"ちいさな まるい テーブル。",
+  menyuu:"かべに メニューが かかりました。",
+  ranpu:"テーブルの うえで ランプが あたたかく ひかります。",
+  reji:"いりぐちに レジが できました。ここで はらいます。",
+  shookeesu:"いりぐちに ショーケース。プラスチックの たべものが いっぱい。",
+  oshibori:"あたたかい おしぼりが トレーに ならんで います。",
   panya:"まちの とおりに パンやが できました！ やきたての パンの においが します。",
   ginkou:"まちの とおりに ぎんこうが できました！",
   hoteru:"まちの とおりに ホテルが できました！",
@@ -669,7 +693,7 @@ const PLACE = {
   tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:78,y:322,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
-const ORDER = WORDS.map(w=>w.id);
+const ORDER = WORDS.filter(w=>w.home!=='cafe').map(w=>w.id); // cafe things live inside the cafe, not in the village
 const VX0 = -1500, VW = 2220; // village spans x -1500 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
@@ -2057,7 +2081,7 @@ const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color']];
+  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color'],['In the cafe',w=>w.home==='cafe'&&learned('kafe')]];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
   const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
@@ -2137,6 +2161,12 @@ function startLesson(id,step,practice){
 }
 function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
+  if(wordOf(id).home==='cafe'){
+    if(S.lessonOpen&&S.lessonOpen.id===id) delete S.lessonOpen;
+    closeSheet(); learn(id); openCafe(id); speak(wordOf(id).kana);
+    toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]);
+    answerLetters(id); return;
+  }
   if(id==='ido'&&ALL.guide==='well'){ ALL.guide='learn'; save(); }
   if(S.lessonOpen&&S.lessonOpen.id===id){ delete S.lessonOpen; }
   const lostPurse=id==='okane'&&!S.purse&&!S.words.okane; // only the very first おかね is a dropped purse
@@ -2292,7 +2322,7 @@ function newRequest(){
   const froms=SENDERS.filter(learned), asked=new Set(letters().filter(l=>!l.done).map(l=>l.want));
   // playtest (81ced44): random letters asked for wish-web words before their strand (the frog wanting のうか) and for numbers
   // out of their order (よん). Those wait for their own moment; random letters ask for everything else.
-  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,...COLOR_IDS,'watashi']);
+  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,...COLOR_IDS,...CAFE_NEEDS,'watashi']);
   const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id)&&!held.has(w.id)&&!w.num);
   if(!froms.length||!wants.length) return false;
   const from=froms[Math.floor(Math.random()*froms.length)], want=wants[Math.floor(Math.random()*wants.length)].id;
@@ -2451,19 +2481,19 @@ function openRepair(id){
     if(r.ok){
       review(id,!miss); closeSheet(); mendId=id; render();
       praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
-      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); return;
+      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(w.home==='cafe') setTimeout(()=>openCafe(),700); return;
     }
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
 }
 function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the word is not said again (Lia, Dec 19)
   const w=wordOf(id); currentWord=w;
-  openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">${w.home==='cafe'?'In your cafe':'In your village'}</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
     <div class="word" lang="ja">${w.kana}</div>
     ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
     ${insideHTML(id)}
-    <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    <div class="row">${hearBtn(w)}${w.home==='cafe'?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
     ${id==='okane'&&S.purse==='lost'?'<div class="note" style="margin:-4px 0 0">Someone dropped it. Move it to the middle of town, by the <b lang="ja">いど</b>, to give it back.<span class="ja2" lang="ja" style="display:block">まちの まんなか、いどの そばに とどけて ください。</span></div>':''}
     ${(BUILDINGS.includes(id)||COAT[id])&&!learned('iro')?'<div class="note" style="margin:-4px 0 0">Learn <b lang="ja">いろ</b> (color) to recolor it.</div>':''}
     ${RESIZABLE.includes(id)?sizeRow(id):''}
@@ -2471,16 +2501,17 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
+    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}
     ${posOf(id)&&!(id==='okane'&&S.purse==='lost')?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   if(!quiet) speak(w.kana);
-  $('moveBtn').onclick=()=>{closeSheet();startPlacing(id,false)};
+  { const mv=$('moveBtn'); if(mv) mv.onclick=()=>{closeSheet();startPlacing(id,false)}; const bc=$('backCafe'); if(bc) bc.onclick=()=>openCafe(); }
   $('practiceBtn').onclick=()=>startPractice(id);
   const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
   const bb=$('buyBtn'); if(bb) bb.onclick=()=>shopGame(true);
   const hb=$('homeBtn'); if(hb) hb.onclick=()=>{delete S.pos[id];save();closeSheet();render();scrollToThing(id)};
   const cb=$('colorBtn'); if(cb) cb.onclick=()=>openRecolor(id);
   const mb=$('meBtn'); if(mb) mb.onclick=()=>openMe(false);
-  const cfb=$('cafeBtn'); if(cfb) cfb.onclick=()=>openKana();
+  const cfb=$('cafeBtn'); if(cfb) cfb.onclick=()=>openCafe();
   wireSize(id,()=>openInfo(id,true));
 }
 // Build 6: size buttons (smaller ... bigger) for buildings, the well and the pond
@@ -2503,6 +2534,135 @@ function openRecolor(id){
   $('colorDone').onclick=()=>id==='mailbox'?openMail():openInfo(id,true);
 }
 
+
+
+/* ============ BUILD 7: INSIDE THE CAFE (Amelia: a building starts mostly empty; staff name what it needs) ============ */
+ART.kauntaa=()=>G(`
+  <rect x="-44" y="-40" width="88" height="40" rx="3" fill="#a0683f"/>
+  <path d="M-22 -36 v32 M0 -36 v32 M22 -36 v32" fill="none" stroke="#7d4f2e" stroke-width="2"/>
+  <rect x="-49" y="-47" width="98" height="9" rx="3" fill="#c98f5e"/>
+  ${face(0,-20,8)}
+  ${dust(30,-56)}`);
+ART.koohii=()=>G(`
+  <path d="M-6 -40 q-5 -7 0 -14 q5 -7 0 -14 M7 -40 q-5 -7 0 -14" fill="none" stroke="#cdbfae" stroke-width="2.6"/>
+  <ellipse cx="0" cy="-4" rx="25" ry="5" fill="#fffaf0"/>
+  <path d="M15 -27 q11 0 11 7 q0 7 -11 7" fill="none" stroke-width="3.4"/>
+  <path d="M-16 -32 h32 v15 q0 12 -16 12 q-16 0 -16 -12 z" fill="#fffaf0"/>
+  <ellipse cx="0" cy="-32" rx="16" ry="3.6" fill="#7a4a2a"/>
+  ${face(0,-18,6)}
+  ${dust(20,-46)}`);
+ART.isu=()=>G(`
+  <path d="M-16 -26 v26 M16 -26 v26" fill="none" stroke-width="5"/><path d="M-16 -26 v26 M16 -26 v26" fill="none" stroke="#7d4f2e" stroke-width="2.4"/>
+  <path d="M-15 -68 h30 q4 0 4 4 v28 h-38 v-28 q0 -4 4 -4 z" fill="#b5523f"/>
+  <rect x="-21" y="-38" width="42" height="11" rx="5" fill="#c4614d"/>
+  ${face(0,-53,6)}
+  ${dust(18,-70)}`);
+ART.teeburu=()=>G(`
+  <ellipse cx="0" cy="-3" rx="17" ry="4" fill="#7d4f2e"/>
+  <path d="M-4 -34 v30 h8 v-30 z" fill="#7d4f2e"/>
+  <path d="M-38 -44 v8 q38 13 76 0 v-8" fill="#8a5534"/>
+  <ellipse cx="0" cy="-44" rx="38" ry="9" fill="#a0683f"/>
+  ${face(0,-37,7)}
+  ${dust(24,-56)}`);
+ART.menyuu=()=>G(`
+  <rect x="-28" y="-74" width="56" height="66" rx="5" fill="#a0683f"/>
+  <rect x="-22" y="-68" width="44" height="54" rx="3" fill="#fff8ea"/>
+  <path d="M-15 -60 h20 M-15 -53 h26 M-15 -46 h16" fill="none" stroke="#c9b49a" stroke-width="2.4"/>
+  <circle cx="13" cy="-59" r="2" fill="#c9b49a" stroke="none"/><circle cx="13" cy="-46" r="2" fill="#c9b49a" stroke="none"/>
+  ${face(0,-27,6)}
+  ${dust(24,-78)}`);
+ART.ranpu=()=>G(`
+  <path d="M0 -84 V-58" fill="none" stroke-width="2.4"/>
+  <path d="M-11 -24 q11 10 22 0" fill="#fff3b0" stroke="none" opacity=".8"/>
+  <path d="M-23 -32 Q-21 -60 0 -60 Q21 -60 23 -32 Z" fill="#f2b84b"/>
+  <path d="M-8 -59 L-12 -33 M8 -59 L12 -33" fill="none" stroke="#c97f2b" stroke-width="2"/>
+  <path d="M-23 -32 h46" fill="none" stroke-width="3"/>
+  ${face(0,-44,6)}
+  ${dust(22,-62)}`);
+ART.reji=()=>G(`
+  <rect x="-10" y="-60" width="24" height="13" rx="2" fill="#fff8ea"/><text x="2" y="-50" text-anchor="middle" font-size="10" font-weight="800" fill="#5b4636" stroke="none">¥</text>
+  <path d="M-21 -26 l4 -21 h34 l4 21 z" fill="#c7d6e2"/>
+  <circle cx="-8" cy="-38" r="2" fill="#fff" stroke-width="1.4"/><circle cx="1" cy="-38" r="2" fill="#fff" stroke-width="1.4"/><circle cx="10" cy="-38" r="2" fill="#fff" stroke-width="1.4"/>
+  <rect x="-26" y="-27" width="52" height="25" rx="3" fill="#9fb7c9"/>
+  <path d="M-26 -9 h52" fill="none" stroke-width="2"/>
+  ${face(0,-18,6)}
+  ${dust(22,-62)}`);
+ART.shookeesu=()=>G(`
+  <rect x="-38" y="-66" width="76" height="34" rx="4" fill="#e6f5fc"/>
+  <path d="M-30 -60 h9 l-2 16 h-5 z" fill="#8fd18c"/><circle cx="-25.5" cy="-61" r="5" fill="#fffaf0"/><circle cx="-25.5" cy="-66" r="2" fill="#e9776a" stroke-width="1.4"/>
+  <ellipse cx="1" cy="-38" rx="12" ry="3" fill="#fffaf0"/><path d="M-8 -40 q9 -10 18 0 z" fill="#e9776a"/>
+  <path d="M19 -36 l2 -10 h9 l2 10 z" fill="#ffe29a"/><path d="M21 -46 h9 l-1 3 h-7 z" fill="#a0683f"/>
+  <path d="M-30 -60 l60 0" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/>
+  <rect x="-40" y="-33" width="80" height="31" rx="3" fill="#a0683f"/>
+  ${face(0,-17,7)}
+  ${dust(30,-70)}`);
+ART.oshibori=()=>G(`
+  <path d="M-24 -7 h48 l-5 6 h-38 z" fill="#d9b07a"/>
+  <rect x="-19" y="-24" width="38" height="17" rx="8.5" fill="#fffaf0"/>
+  <path d="M-9 -23 q-4 8 0 15" fill="none" stroke="#cfe3ec" stroke-width="2"/>
+  <path d="M-6 -30 q-3 -4 0 -8 M4 -30 q-3 -4 0 -8" fill="none" stroke="#cdbfae" stroke-width="2"/>
+  ${face(5,-15,5)}
+  ${dust(20,-30)}`);
+// the owner (マスター) is there from the start; he is not a word yet
+const MASTER=()=>G(`
+  <path d="M-20 -14 Q-22 -40 0 -40 Q22 -40 20 -14 Z" fill="#fffaf0"/>
+  <path d="M-12 -40 L-8 -14 L8 -14 L12 -40 Q0 -36 -12 -40 Z" fill="#5b4636"/>
+  <path d="M-6 -39 l6 3 l6 -3 l0 6 l-6 -3 l-6 3 z" fill="#e9776a" stroke-width="1.6"/>
+  <circle cx="0" cy="-58" r="16" fill="#ffe0c7"/>
+  <path d="M-16 -60 Q-16 -76 0 -76 Q16 -76 16 -60 Q12 -68 0 -68 Q-12 -68 -16 -60 Z" fill="#9b8d84"/>
+  ${eye(-6,-60)}${eye(6,-60)}
+  <path d="M-7 -51 q3.5 3 7 0 q3.5 3 7 0" fill="none" stroke-width="2.6"/>
+  <ellipse cx="-11" cy="-54" rx="3" ry="1.8" fill="#f4a6a0" opacity=".75" stroke="none"/><ellipse cx="11" cy="-54" rx="3" ry="1.8" fill="#f4a6a0" opacity=".75" stroke="none"/>`);
+// where each thing goes in the room (viewBox 0 0 400 290)
+const CAFE_IN={ kauntaa:{x:330,y:226,s:1.35}, koohii:{x:294,y:166,s:.6}, isu:[{x:132,y:256,s:.9},{x:246,y:256,s:.9}], teeburu:{x:188,y:250,s:1.25},
+  menyuu:{x:250,y:132,s:.8}, ranpu:{x:188,y:150,s:1}, reji:{x:90,y:212,s:.74}, shookeesu:{x:56,y:286,s:1}, oshibori:{x:176,y:195,s:.5} };
+const CAFE_Z=['menyuu','reji','kauntaa','koohii','ranpu','isu','teeburu','oshibori','shookeesu'];
+// what the owner asks for, in order: each line is 〜が ほしいです (grammar step 1's ほしい)
+const CAFE_NEEDS=['kauntaa','koohii','isu','teeburu','menyuu','ranpu','reji','shookeesu','oshibori'];
+const CAFE_ASK={
+  kauntaa:['いらっしゃいませ！ でも、まだ なにも ありません。カウンターが ほしいです。',"Welcome! But there's nothing here yet. I'd like a counter."],
+  koohii:['カウンター、ありがとう！ つぎは コーヒーが ほしいです。',"Thank you for the counter! Next, I'd like coffee."],
+  isu:['おきゃくさんが すわる いすが ほしいです。',"I'd like chairs for the customers to sit on."],
+  teeburu:['テーブルが ほしいです。',"I'd like a table."],
+  menyuu:['メニューが ほしいです。なにが あるか、みんな わかります。',"I'd like a menu, so everyone knows what we have."],
+  ranpu:['ちょっと くらいですね。ランプが ほしいです。',"It's a little dark. I'd like a lamp."],
+  reji:['おかねを もらう レジが ほしいです。',"I'd like a register, for taking money."],
+  shookeesu:['いりぐちに ショーケースが ほしいです。',"I'd like a display case by the door."],
+  oshibori:['さいごに、おしぼりが ほしいです。',"Last of all, I'd like hand towels."],
+};
+const CAFE_DONE=['すてきな カフェに なりました！ ありがとう！',"It's a lovely cafe now! Thank you!"];
+function cafeRoom(pop){
+  const at=(id,p,i)=>`<g class="cin${isDue(id)?' worn':''}${pop===id?' cpop':''}" data-cin="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})" style="${pop===id?`animation-delay:${i*.12}s`:''}"><g class="art">${artOf(id)}</g></g>`;
+  const items=CAFE_Z.filter(learned).map(id=>{ const p=CAFE_IN[id]; return (id==='ranpu'?`<path d="M${p.x} 0 V${p.y-84*p.s}" stroke="${L}" stroke-width="2"/>`:'')+(Array.isArray(p)?p.map((q,i)=>at(id,q,i)).join(''):at(id,p,0)); });
+  // the owner stands behind the counter, so he is drawn just before it
+  const master=`<g transform="translate(346 178)">${MASTER()}</g>`, html=[...items], idx=CAFE_Z.filter(learned).indexOf('kauntaa');
+  if(idx<0) html.push(master); else html.splice(idx,0,master);
+  return `<svg viewBox="0 0 400 290" class="room" role="img" aria-label="Inside the cafe">
+    <rect width="400" height="290" fill="#f7ead2"/>
+    <path d="M0 0 H400" stroke="#e8d5b5" stroke-width="10"/>
+    <rect x="96" y="40" width="82" height="78" rx="6" fill="#cfe8f3" stroke="${L}" stroke-width="3"/><path d="M137 40 V118 M96 79 H178" stroke="${L}" stroke-width="2.4"/>
+    <path d="M92 36 q10 40 0 86 h12 q-6 -44 0 -86 z M182 36 q-10 40 0 86 h-12 q6 -44 0 -86 z" fill="#e9a3a0" stroke="${L}" stroke-width="2"/>
+    <rect x="0" y="150" width="400" height="60" fill="#c99a6b"/><path d="M0 150 H400 M0 210 H400" stroke="${L}" stroke-width="3"/>
+    <path d="M40 150 V210 M120 150 V210 M200 150 V210 M280 150 V210 M360 150 V210" stroke="#a87a50" stroke-width="2"/>
+    <rect x="0" y="210" width="400" height="80" fill="#b8875a"/><path d="M0 236 H400 M0 262 H400" stroke="#a37249" stroke-width="2"/>
+    <rect x="14" y="92" width="50" height="118" rx="4" fill="#8a5534" stroke="${L}" stroke-width="3"/><rect x="22" y="102" width="34" height="40" rx="3" fill="#cfe8f3" stroke="${L}" stroke-width="2.4"/><circle cx="56" cy="156" r="3.4" fill="#ffd54d" stroke="${L}" stroke-width="2"/>
+    <path d="M56 92 v6" stroke="${L}" stroke-width="2"/><path d="M50 98 q6 -6 12 0 v4 h-12 z" fill="#ffd54d" stroke="${L}" stroke-width="2"/>
+    ${html.join('')}
+  </svg>`;
+}
+function openCafe(pop){
+  const need=CAFE_NEEDS.find(id=>!learned(id)), ask=need?CAFE_ASK[need]:CAFE_DONE;
+  openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
+    <div class="roomwrap">${cafeRoom(pop)}</div>
+    <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
+    ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
+    <button class="big alt" id="cKana">${learned('kauntaa')?'The kana counter':'Kana refresher'}</button>`,false);
+  fitPics(card);
+  if(need) $('cNeed').onclick=()=>startLesson(need,'meet');
+  $('cKana').onclick=()=>openKana();
+  card.querySelectorAll('[data-cin]').forEach(g=>g.onclick=()=>{ const id=g.dataset.cin; if(isDue(id)) openRepair(id); else openInfo(id); });
+  if(!pop) speak(ask[0]);
+}
 
 /* ============ KANA REFRESHER ============ */
 const KROWS = {
@@ -3664,7 +3824,7 @@ setInterval(guideTick,600);
 // (both doors), the resident cheers, and it counts as an encounter. Stuck? "Tell me" and the resident just says it.
 // Never a test: nothing wears, nothing is lost, and closing the card is fine. Each word is asked about once.
 let pendingAsk=null;
-const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!COLOR_IDS.includes(id)&&!!ART[id]; };
+const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!COLOR_IDS.includes(id)&&w.home!=='cafe'&&!!ART[id]; };
 function askTick(){
   if(!S||pendingAsk||document.hidden||sheet.classList.contains('open')||placing) return;
   const t=now(), asked=S.asked||(S.asked={});
