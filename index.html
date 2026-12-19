@@ -3541,8 +3541,12 @@ function maybeMystery(){
 }
 function mysteryBox(){
   if(!mysteryNow()) return '';
+  // playtest (702a07f): beside the mailbox on whichever side is clearest, never on top of the cat or anyone else
   const m=placeOf('mailbox'), k=wordOf(S.mystery.id).kana, wd=[...k].length*16+18;
-  return `<g class="mystery" transform="translate(${m.x+44} ${m.y+4})" stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-label="A mystery parcel"><g class="mbox">
+  const others=Object.keys(S.words).filter(id=>id!=='mailbox'&&placeOf(id)).map(placeOf).filter(p=>p!==m&&(p.x!==m.x||p.y!==m.y));
+  const room=dx=>Math.min(999,...others.map(p=>Math.hypot(p.x-(m.x+dx),(p.y-(m.y+4))*1.4)));
+  const dx=[-46,46,-84,84,-120,120].reduce((best,d)=>room(d)>room(best)+8?d:best,-46);
+  return `<g class="mystery" transform="translate(${m.x+dx} ${m.y+4})" stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-label="A mystery parcel"><g class="mbox">
     <path d="M-17 0 V-24 H17 V0 Z" fill="#e7c9a0"/><path d="M-19 -24 H19 V-31 H-19 Z" fill="#d9b48a"/>
     <path d="M0 -31 V0" stroke="#e9776a" stroke-width="5"/><path d="M0 -31 q-9 -10 -12 -2 q4 4 12 2 q9 -10 12 -2 q-4 4 -12 2" fill="#f4a6a0" stroke-width="2.2"/>
     <path d="M0 -31 L0 -40" stroke-width="1.6"/>
