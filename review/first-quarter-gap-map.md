@@ -4,6 +4,25 @@
 
 *No game code changes with this file. Written 19 Dec 2026 from build 6 (branch `claude/project-thread-wr5njl`, head 066af58; main/live is version 5 at d5d8f03). It builds on `review/grammar-proposal.md` (branch `claude/project-thread-0ny9fe`, cited below as "the grammar proposal") and the research report `english-to-japanese-learning-research.md` ("the report").*
 
+## Rulings and answers so far (19 Dec, from Myriad)
+
+**Amelia's rulings**
+- **Kanji:** option (b). The opt-in "signs" layer comes at **build 9**, with the clock and calendar (§6).
+- **Meat cards link to the farm animals** (ぶたにく ↔ ぶた, とりにく ↔ とり). Amelia: it will help memory. Open question 8 closed.
+- **Genki order not locked yet.** Genki is the standard, but Amelia wants evidence before the village follows its lesson order exclusively. Myriad is comparing Genki with other beginner curricula for a self-taught adult learning for a trip. The word and grammar lists here stand as a target; the build order may move.
+
+**Myriad's answers to §7**
+- Q1: yes. は only inside fixed frames for now (diet chunks in build 7; わたしは and これは frames in build 8); contrast held for stories.
+- Q4: the clock is real device time (mail and greetings already use it).
+- Q5: yes, verbs stay in the ます family at this stage.
+- Q6: おとこのひと is an oversight. The man resident exists; build 8's people words close the gap.
+- Q7: yes, the budget checker gains the Genki list as a target.
+- Q9: endorsed. たべません in village sentences, たべられません as the restaurant chunk.
+
+**Seafood, for Myriad's record:** Myriad's record says vegetarian. Lia's own messages in the project on 19 Dec say otherwise: "I am a pescatarian, i do not eat beef/chicken/pork/lamb/duck, i do eat tuna, tofu, eggs, milk, cheese" (03:30 UTC) and "I do eat shrimp, squid, octopus, and shellfish. I don't like salmon, but that's incidental" (04:03 UTC). The diet strand follows those. Myriad has also asked Amelia directly, and build 7's seafood words wait on that answer per Myriad.
+
+**Still open:** Q2 (Genki student-life words vs trip words, which ties to the curriculum research), Q3 (build order), Q10 (salmon chunk in build 7 or later).
+
 ## The short version
 
 **Not yet.** Measured against a real first-quarter course (Genki I lessons 1 to 4), the village today covers kana, a strong set of picture nouns, numbers and money, and a few shop phrases. It covers roughly **one word in sixteen** of the course's core vocabulary and **almost none of its grammar**, because the village has no verbs, no time, no self-introduction and no sentence the player builds herself beyond the shop line.
@@ -242,7 +261,7 @@ A first quarter expects about 30 kanji. The village rule is kana only. Every one
 | 上 下 中 | Placing by sentence (build 12) |
 | 日 本 人 | にほんじん in self-introductions (build 8) |
 
-**Options:** (a) keep kana only for now and revisit after build 12 (recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 9 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
+**Ruled 19 Dec: (b), from build 9.** Options as offered: (a) keep kana only for now and revisit after build 12 (was recommended, since kana and grammar are the bigger gaps and the report puts literacy load first); (b) add an opt-in "signs" layer from build 9 that shows these kanji above the kana on tags, the clock and letters, recognition only, never required; (c) keep kana only permanently.
 
 ## 7. Open questions for Myriad
 
