@@ -13,10 +13,7 @@ The design questions are in [build6-questions.md](build6-questions.md). Until My
 | [B2 town street](build6-sheetB2-town-street.png) | カプセルホテル, ホテル, ぎんこう and パンや on a cobbled street left of the market. Animations stopped at 1.2 s. |
 | [B3 word cards](build6-sheetB3-word-cards.png) | The six new word cards: パンや, ぎんこう, ホテル, カプセルホテル, いけ, わたし. Buildings get Recolor; the pond and わたし do not. |
 | [B4 recolor and resize](build6-sheetB4-recolor-resize.png) | A building card with Move, Recolor and the Size row; the Recolor panel (walls and roof, 9 colours each); size set to biggest; the result in the village. |
-| [B5 the pond is いけ](build6-sheetB5-pond.png) | The unnamed pond with a ？ (like the well); after learning いけ; moved and made bigger, with the fish, duck, frog and turtle following it. |
-| [B6 わたし](build6-sheetB6-watashi.png) | The わたし card with "Change my look", and the look creator in two different looks. |
 | [B6b わたし moves in](build6-sheetB6b-watashi-arrives.png) | She arrives with the line "You moved into your village!" and the bar "That's you, わたし!"; once the line fades, the look creator opens ("Welcome home!"). |
-| [B7 all 30 looks](build6-sheetB7-all-looks.png) | Every hair style × outfit (5 × 6 = 30). Hair colour and skin vary across the grid only to show them. |
 
 ## Readings I took (each one can be overruled)
 
@@ -26,9 +23,9 @@ The design questions are in [build6-questions.md](build6-questions.md). Until My
 4. **The street** (question 2): a cobbled road appears under the town street once the first town building is learned.
 5. **Recolor** (questions 3 and 4) is on the cards for いえ, なや, えき, みせ and the four new buildings. Walls and roof each pick from the same 9 colours: cream, white, pink, red, orange, yellow, mint, sky blue, lavender. "Back to its own colors" undoes both. For みせ, the awning counts as the roof and the counter as the walls.
 6. **Resize** (question 5): five sizes (70%, 85%, 100%, 120%, 140%) on the cards for the buildings, the well (いど) and the pond (いけ).
-7. **The pond** (question 6) is always drawn. Until いけ is learned it looks faded with a ？, and tapping it starts the いけ lesson. The first time a water creature moves in while the pond is unnamed, a one-line tip points to it. Once named, it can be moved and resized, and the koi, fish, duck, frog and turtle stay in it wherever it goes (unless she has moved one of them herself).
+7. **The pond**: superseded in round 2 (Amelia: the pond spawns when she learns いけ). See below.
 8. **わたし** (question 7): typing it, or picking it from "Around the village". It means "I, me". When she moves in, the line is "You moved into your village!" and the bar says "That's you, わたし!" (other things say "… is in its spot"). The look creator opens once that line fades (about 3 seconds), so she sees herself arrive first; if she taps Move it, the creator waits until she has placed herself. Tapping her character gives the わたし card with "Change my look". She walks around the village plot like the other people.
-9. **The look creator** (question 8): 5 hair styles (bob, long, ponytail, two buns, curly) × 6 outfits (yukata, dress, overalls, hoodie, sailor top, raincoat) = 30 looks. **Added beyond Amelia's "hair and clothes":** 4 hair colours and 4 skin tones, so she can make the character look like herself. If Amelia wants hair and clothes only, the two extra rows come out.
+9. **The look creator**: round 2 adds Amelia's bounded set. See below.
 10. **Spelling:** the buttons say "Recolor" and "colors" (US spelling, matching "Change my look" and the rest of the game's buttons).
 11. **Saves:** older saves load unchanged. New fields are the per-town colours, sizes and look, plus the remembered zoom.
 
@@ -36,3 +33,48 @@ The design questions are in [build6-questions.md](build6-questions.md). Until My
 
 - Question 10, the guided opening: waits for Myriad's ruling. The four-page guide stays in the menu as "How to play" either way (Lia, Dec 18).
 - Separate cities with their own looks (question 9): a later build.
+
+## Round 2 (Dec 18, evening): Amelia's rulings, the v5 playtest, the wallet and the wish web
+
+Round 1 passed Myriad's review. These sheets cover what changed since.
+
+| Sheet | What it shows |
+|---|---|
+| [B5 v2 the pond](build6-sheetB5-pond-v2.png) | No pond until いけ is learned. Water friends wait in a little tub (or in the river, if かわ is there); tapping the tub or the red line offers いけ; after learning it, the pond appears and they jump in; a big pond moved toward the sea stays inside the village. |
+| [B6 v2 the look creator](build6-sheetB6-watashi-v2.png) | The creator with 9 hair styles, hats and sunglasses, in three looks. |
+| [B7 v2 all 54 looks](build6-sheetB7-all-looks-v2.png) | Every hair style × outfit (9 × 6). Hair colour and skin vary only to show them. |
+| [B7b hats and sunglasses](build6-sheetB7b-hats-sunglasses.png) | The 2 hats and 3 pairs of sunglasses, each with "none", on three looks. |
+| [B8 shop fixes](build6-sheetB8-shop-fixes.png) | Hearts that fill and explain themselves; always three price choices; a near-miss that explains itself; the hearts after serving. |
+| [B9 more fixes](build6-sheetB9-more-fixes.png) | A useful first hint in Go shopping; "Show the order" at the kana counter; envelopes and letters that say who sent them; カフェ's everyday meaning and its own picture. |
+| [B10 the wallet](build6-sheetB10-wallet.png) | Earning at the shop, the wallet by the Pay button, what she bought and spent, and the "work the shop" nudge when the wallet is too light. |
+| [B11 wishes in the village](build6-sheetB11-wishes-village.png) | カフェ on the town street; のうか and ほしくさ on the farm; はちのす, はちみつ and トースト; こおり and れいとうこ by the penguin; the cafe card's "Go inside". |
+| [B12 how a wish is asked](build6-sheetB12-wishes-letters.png) | The penguin's iced-drink moment at the cafe; wish letters in the mailbox; the farmer asking for トースト; the penguin asking for れいとうこ. |
+| [B13 new word cards](build6-sheetB13-new-cards.png) | カフェ, はちのす, のうか, はちみつ, こおり, ほしくさ (with their words-inside-words). |
+
+### Readings taken in round 2 (each one can be overruled)
+
+1. **Before the pond exists** (Myriad asked me to choose and note it): water friends wait **in the river** if かわ is in the village, otherwise **in a little wooden tub** where the pond will go. The tub is a placeholder, not a word. The status line says "Your water friends would love a pond. Tap here to make one."; tapping it, or the tub, offers the いけ lesson, which also opens once by itself when her first water friend moves in. When いけ is learned the pond appears and they jump in ("Your water friends jumped in!"). The turtle stays still while it waits.
+2. **A big pond stays inside**: its edge (and the turtle on its bank) keeps clear of the sea, or of the village edge if there is no sea yet, the left edge and the bottom.
+3. **The look creator** (Amelia's bounded set, nothing more): 9 hair styles (bob, long, ponytail, two buns, curly, pixie, braids, top bun, wavy), 6 outfits, 4 hair colours, 4 skin tones, hats (none, straw hat, pom-pom beanie) and sunglasses (none, cool shades, heart shades, star shades). Hair thumbnails are drawn without the hat so the styles can be told apart.
+4. **No skipped customers**: once an answer is right, that screen's buttons stop answering, so a double tap counts once. That covers the shop's Hand it over and price chips, Pay, and the beat and pitch games. Nothing delays the next screen's buttons. I could not find any "500 coins earned" or "0 coins" text in the game, so the only summary bug was the double count.
+5. **Written fallbacks**: "Can't listen right now? Show the price" in Go shopping, and "Show the order" at the kana counter. Using them is never a miss. In Go shopping the price is also written out after the first wrong payment (it used to be the second).
+6. **First-miss hints**: the shop says how the price is built ("さん + びゃく, then えん"); Go shopping names what to start with; the count step says the number ("ふたつ: that's 2"); the kana counter points to the glowing key.
+7. **Price chips**: always three. Other prices she can say come first; if there are not enough, near-misses that teach fill in: the price without えん, the unjoined sound (さんひゃくえん), and いち before ひゃく or せん. Picking one explains why it is not right.
+8. **Hearts**: the next heart fills from the bottom with every serve; the first known customer explains hearts once; tapping the hearts explains again; after serving, the note shows that customer's hearts.
+9. **Letters**: the header says "A letter from ねこ" (or "A special letter from …" for five-hearts wishes), and each envelope shows the sender's little picture as a stamp with "ねこより".
+10. **Dictionary meanings**: the everyday (first) meaning, plus the meaning she searched for if it is a different one. カフェ no longer shows its prewar "hostess bar" sense.
+11. **The wallet** (Amelia): starts at ¥0 for everyone. The shop pays the price she rings up; each kana counter order pays ¥100. The ¥ pill sits in the header once the shop exists (or she has any yen), and tapping it explains the wallet. Go shopping only asks prices she can afford; if she cannot afford anything, it sends her to work the shop. Summaries say what she earned or spent, what she bought, and her wallet.
+12. **The wish web** (Amelia: "If you give a mouse a cookie"): one list of rules instead of a pairing table. A wish is asked when one of its residents lives here, everything it needs is here, its moment has happened, and the wished-for thing is not here yet. The five-hearts pairing list is the first rules; the strands so far:
+    - the bee: a flower (five hearts), then a hive (はちのす) right after the flower is here, no extra hearts (Amelia's timing ruling);
+    - any barn animal (chicken, cow, horse, pig), once the barn is up: a farmer (のうか, Lia's pick);
+    - the farmer, once the hive is here: honey (はちみつ); then toast (トースト) to put it on;
+    - the penguin: snow (five hearts); then, once the cafe is in the village and he has seen an iced drink there, ice (こおり); then a freezer for his home (れいとうこ);
+    - the horse, once there is grass: hay (ほしくさ, drawn as a bale).
+    New wishes are sent a few seconds after something arrives, so a fresh moment gets its letter while it is fresh.
+13. **The cafe as a building** (Lia): カフェ is a word on the town street (the street grows one lot to the left; the village now starts at x -1500). It can be moved, recoloured and resized like the other buildings, and its card has "Go inside the cafe", which opens the cafe as today. The cafe stays in the menu too. Building the inside is the next build (Lia).
+14. **The iced-drink moment**: once snow and the cafe are here, the penguin drops by the kana counter more often until he sees an iced drink there ("ペンギン can't stop looking at someone's iced drink..."); his ice letter follows a few seconds later.
+
+### Open questions for Myriad
+
+- **The freezer word**: I used れいとうこ (冷凍庫). Please confirm or pick another.
+- **Hay**: I made the horse ask once there is grass (くさ), since the word holds くさ. Is that the trigger Amelia wants, or should it be a five-hearts wish?
