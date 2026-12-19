@@ -317,6 +317,10 @@ button[lang="ja"]{overflow-wrap:normal}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
 .tsay{cursor:pointer;border-radius:5px;transition:background .2s}.tsay.said{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}
+.esign{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}
+.ecan{text-align:left;margin:6px 0 4px;padding-left:22px;font-size:16px;line-height:1.5}
+.esteps{display:grid;gap:8px;text-align:left}.estep{border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;background:#fffdf7;font-size:15px;line-height:1.4}.estep b{font-size:16px}.estep .mlink{display:inline-block;margin-top:4px}
+.ethanks{font-size:17px;line-height:1.5;text-align:center}.ethanks .esig{font-weight:800;font-size:20px;margin-top:6px}
 .roomwrap{flex-shrink:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#f7ead2;margin:2px 0}
 .mrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:6px 8px;margin:6px 0;text-align:left}
 .mrow.mpop{background:#fff6d6;animation:mend .7s}
@@ -386,6 +390,23 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .letter.heart{border-color:#e88aa3;background:#fff4f7}.letter.heart::before{content:'♥';display:block;text-align:center;color:#e86a8a;font-size:26px;line-height:1}
 .letter .sign{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:20px;font-weight:700;margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mtier{border:3px solid var(--line);border-radius:16px;background:var(--card);padding:6px 10px;margin:6px 0}
+.mtier.here{background:#fff3d6}
+.mtier summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:17px;padding:6px 0;list-style:none}
+.mtier summary::-webkit-details-marker{display:none}
+.mtier summary span{font-size:13px;color:var(--soft);font-weight:700;white-space:nowrap}
+.mtier.here summary span{color:var(--accent)}
+.mitem{border-top:2px dashed rgba(91,70,54,.35);padding:9px 2px}
+.mhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mkind{font-size:12px;font-weight:800;background:var(--sky);border:2px solid var(--line);border-radius:999px;padding:0 8px}
+.mt{font-size:19px;font-weight:800}
+.men{font-size:14px;color:var(--soft);font-weight:700}
+.md{font-size:15px;margin:2px 0}
+.mwords{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}
+.mlab{font-size:12px;color:var(--soft);width:100%}
+.mchip{font-size:15px;border:2px dashed rgba(91,70,54,.4);border-radius:10px;padding:0 7px;color:var(--soft)}
+.mchip.on{border:2px solid var(--line);background:var(--mint);color:var(--ink);font-weight:800}
+.mlink{display:inline-block;margin-top:3px;font-size:15px;font-weight:800;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -975,7 +996,7 @@ const SIGN_IDS=new Set(['en','hitotsu','futatsu','mittsu','kyou']);
 const signHTML=id=>{ const w=wordOf(id); return ALL.kanji&&w&&(w.num||SIGN_IDS.has(id)||w.home==='day')&&(w.kanji||[])[0]?`<div style="text-align:center;margin:-2px 0 2px"><span class="ksign" lang="ja">${w.kanji[0]}</span></div>`:''; };
 const ui=(en,id)=>{ const w=learned(id)&&(wordOf(id)||W[id]); return w?`<span lang="ja">${w.kana}</span>`:en; };
 const isDue=id=>learned(id)&&now()>=S.words[id].due;
-function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY+Math.floor(Math.random()*2*DAY),learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save()}
+function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY+Math.floor(Math.random()*2*DAY),learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save(); setTimeout(()=>{ try{ endingCheck(); }catch(e){} },3000)}
 // Encounters (version 5, report R4): every time she meets a word she has learned, and where. A word counts as "known" for the
 // budget checker after about 8 encounters across at least 3 different places (lesson, practice, mend, letter, shop, shopping, beat game).
 const KNOWN_N=8, KNOWN_CTX=3;
@@ -2762,7 +2783,7 @@ function openScene(){
     ${rum?`<button class="big alt" id="rumorBtn" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${S.rumor.kana?`<span style="font-size:15px;font-weight:800" lang="ja">${wordOf(rum).kana}</span>`:S.rumor.clues.length?`<span style="font-size:26px;font-weight:800">？</span>`:pictureSVG(rum)}</span>The rumor <span lang="ja">${wordOf(S.rumor.from)?wordOf(S.rumor.from).kana:''}</span> heard</button>`:''}
     <button class="big ${back?'alt':'go'}" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
     <div class="note">Look up any word you want to say, and learn that one.</div>
-    <div class="prompt">${left.length?'Or tap something to learn its name.':'You have met everything here. Write a word to find more.'}</div>${body}
+    <div class="prompt">${left.length?'Or tap something to learn its name.':(S.ending?'You have met everything here. Your next steps are in the menu.':'You have met everything here. Write a word to find more.')}</div>${body}
     ${saved?`<div class="note">${saved===1?'One word is':`${saved} words are`} saved for when a resident asks. They come here in a few days, and Write a word finds them any time.</div>`:''}`,false);
   $('writeBtn').onclick=()=>openLookup();
   if(back) $('backLesson').onclick=()=>startLesson(back,'meet');
@@ -5161,6 +5182,7 @@ function letterText(l){
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
 function openLetter(i){
+  if(letters()[i]&&letters()[i].kind==='ending') return openEnding(1,i);
   const l=letters()[i], w=wordOf(l.want), t=letterText(l); if(!l.read){ enc(l.want,'letter'); enc(l.from,'letter'); if(l.via) enc(l.via,'letter'); } l.read=true; save(); render();
   openSheet(`<div class="ctop"><span class="step">${l.kind==='heart'?'A special letter':'A letter'} from <span lang="ja">${wordOf(l.from).kana}</span></span>${closeBtn}</div>
     <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
@@ -5204,7 +5226,7 @@ function letterAnswer(l,i,mode){
   $('lWrite').onclick=()=>letterAnswer(l,i,'write');
 }
 // one envelope: the sender's little picture as the stamp, and their name
-function envHTML(l,i){ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; }
+function envHTML(l,i){ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${l.kind==='ending'?'みんな':f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; }
 /* ============ BUILD 9: TELL THE VILLAGE (grammar proposal steps 3 and 4; Lia approved the first step Dec 18, build 9 Dec 19) ============ */
 // Tap a resident, then "Tell X something": pick a doing word (a new one is learned right there), build the line from tiles or
 // write it, and the resident does it. Nothing is marked wrong: a puzzled face, a glowing tile and a short note instead.
@@ -5372,6 +5394,60 @@ function doTell(id,v,a,first){
   else if(a.bare) after(lineText([a.toks[0],'が',...a.toks.slice(1)]),`Understood! Next time, add <span lang="ja">が</span> after <span lang="ja">${a.toks[0]}</span> to say who.`);
 }
 
+/* ============ BUILD 10: THE ENDING (Lia's ask, Dec 19; text settled by Amelia Dec 19) ============ */
+// Fires once, the first time every word in the village is learned. It arrives as mail: one last letter from everyone, then
+// what she can do now (built from the save, so every line is true), six real next steps (free and official first), and the
+// thank-you page signed A & J. Keep playing always returns to the village, and Next steps stays in the menu afterward.
+const ENDING_STEPS=[
+  ['Take a class.','A course teaches the verbs and sentences this village only began. Genki I follows the same order as the village, and the Japan Foundation\u2019s Marugoto course is free online (sign-up opens in set periods). For classes near you, ask a local Japanese cultural society or consulate.','https://minato-jf.jp/CourseDetail/Index/KC25_MGKS_A101_EN02','Marugoto A1-1 on Minato (free)'],
+  ['Talk with a person.','Answering a real person helps more than anything else we found. Try a tutor, a language-exchange partner, or a conversation group near you, such as a Japan-America Society in the US. Keep your address and phone number private, and never send money.','https://www.us.emb-japan.go.jp/itpr_en/learn_japanese_language.html','Ways to learn, from the Embassy of Japan'],
+  ['Keep writing letters.','You\u2019ve read letters all along. Now write one. On LangCorrect, people who speak Japanese correct your writing for free.','https://langcorrect.com/','LangCorrect'],
+  ['Read little books.','Free beginner books from the nonprofit Tadoku Supporters. Start at the easiest level.','https://tadoku.org/japanese/en/graded-readers-en','Tadoku free books'],
+  ['Listen every day.','Three minutes a day with NHK\u2019s free Easy Japanese. The Media page has songs and shows with your village words.','https://www.nhk.or.jp/lesson/','NHK Easy Japanese'],
+  ['Go.','Read the signs, count your yen, order your coffee, find the station. You practiced all of it here.','',''],
+];
+const endingReady=()=>!!S&&!S.ending&&WORDS.every(w=>learned(w.id));
+function endingCheck(){
+  if(!endingReady()) return;
+  if(sheet.classList.contains('open')||placing){ setTimeout(endingCheck,5000); return; }
+  const from=SENDERS.find(x=>learned(x)&&placeOf(x))||'neko';
+  S.ending={at:now()}; letters().push({kind:'ending',want:'mailbox',from,read:false,done:false,at:now()}); save(); render();
+  toast('いつも ありがとう！','A letter from everyone is in the mailbox.');
+}
+function endingSign(){ const who=SENDERS.filter(learned).slice(0,14);
+  return `<div class="esign">${who.map(id=>`<span class="pic" style="width:34px">${pictureSVG(id)}</span>`).join('')}</div>`; }
+function openEnding(step,i){
+  const top=t=>`<div class="ctop"><span class="step">${t}</span>${closeBtn}</div>`;
+  if(step===1){ const l=letters()[i]; if(l&&!l.read){ l.read=true; save(); render(); }
+    openSheet(top('A letter from everyone')+`<div class="letter" lang="ja"><div class="sayline">いつも ありがとう！</div><div class="sayline">こんどは、てがみを かいてね！</div>
+      <div class="ja2" lang="en" style="margin-top:6px">Thank you, always! This time, you write a letter!</div>${endingSign()}</div>
+      <div class="row">${synth?'<button class="hear" data-say="いつも ありがとう！ こんどは、てがみを かいてね！">Hear it</button>':''}</div>
+      <button class="big go" id="eNext">Next</button>`,false);
+    $('eNext').onclick=()=>{ const l=letters()[i]; if(l){ l.done=true; save(); } openEnding(2); }; return; }
+  if(step===2){ const has=(...ids)=>ids.every(learned), meat=['butaniku','toriniku','gyuuniku'].filter(learned).map(x=>wordOf(x).kana);
+    const lines=['You can read every hiragana and katakana.',
+      has('en','ikura')&&'You can count yen and ask <span lang="ja">いくら</span>?',
+      has('koohii','kudasai')&&'You can order at a café: <span lang="ja">コーヒー ください</span>.',
+      has('niku')&&`You can say <span lang="ja">にくは たべません</span>${meat.length?`, and spot <span lang="ja">${meat.join('、')}</span> on a menu`:''}.`,
+      has('eki','kippu')&&'You can find the <span lang="ja">えき</span> and buy a <span lang="ja">きっぷ</span>.',
+      lLearned('p_ga')&&'You can tell someone what to do: <span lang="ja">ねこが たべます</span>.',
+      (S.shoesOff||0)>0&&'You can take your shoes off at the door: <span lang="ja">くつを ぬぎます</span>.',
+      WEEK.every(learned)&&'You can read the days of the week on a calendar.',
+      `You know ${WORDS.filter(w=>learned(w.id)).length} words.`].filter(Boolean);
+    openSheet(top('Look how far you\u2019ve come')+`<ul class="ecan">${lines.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="note" style="font-size:16px;color:var(--ink)">That\u2019s a real start. Next come more verbs, real sentences, and real people. Here\u2019s where to find them.</div>
+      <button class="big go" id="eNext">Next</button>`,false);
+    $('eNext').onclick=()=>openEnding(3); return; }
+  if(step===3){
+    openSheet(top('Your Japanese journey')+`<div class="esteps">${ENDING_STEPS.map(([t,d,u,lab],k)=>`<div class="estep"><b>${k+1}. ${t}</b><div>${d}</div>${u?`<a class="mlink" href="${u}" target="_blank" rel="noopener">${lab}</a>`:''}</div>`).join('')}</div>
+      <div class="note">Want a goal for later? The JLPT N5 test is held once a year.</div>
+      <button class="big go" id="eNext">Next</button>`,false);
+    $('eNext').onclick=()=>openEnding(4); return; }
+  openSheet(top('Thank you')+`<div class="letter ethanks"><p>Thank you for playing my game.</p><p>I made this village while planning my own honeymoon in Japan. I hope it helped you learn enough Japanese for your own travels.</p><p lang="ja" class="sayline">ありがとう！</p><p class="esig">A &amp; J</p></div>
+    <button class="big go" id="eKeep">Keep playing</button>`,false);
+  $('eKeep').onclick=()=>{ closeSheet(); render(); };
+}
+
 function openMail(){
   const ids=looseParcels(), ls=letters();
   // Lia (Dec 18 10:49 PM): letters can't pile up forever. New and unfinished ones stay up front; finished ones are kept in a bundle, by sender.
@@ -5468,6 +5544,8 @@ function openMenu(){
     <button class="big alt" id="myWordsBtn">My words · ${Object.keys(S.words).length}</button>
     ${Object.keys(S.little||{}).length?`<button class="big alt" id="littleBtn">Little words <span lang="ja">${LITTLE.filter(x=>lLearned(x.id)).map(x=>x.kana).join(' ')}</span></button>`:''}
     <button class="big" id="kanaBtn" lang="en">Kana refresher <span lang="ja">あ ア が ぱ きゃ</span></button>
+    ${S.ending?'<button class="big alt" id="stepsBtn">Next steps <span style="font-weight:600;font-size:15px">· your Japanese journey</span></button>':''}
+    <button class="big alt" id="mediaBtn">Media <span style="font-weight:600;font-size:15px">· songs, films, books</span></button>
     <div class="step" style="margin-top:6px">Your towns</div>
     <div class="note" style="margin-top:-4px">Tap the pencil to give a town its own name.</div>
     ${ids.map(row).join('')}
@@ -5490,13 +5568,15 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 9</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 10</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
   $('myWordsBtn').onclick=()=>openMyWords();
   $('kanjiBtn').onclick=()=>{ ALL.kanji=!ALL.kanji; save(); openMenu(); };
   { const lb=$('littleBtn'); if(lb) lb.onclick=()=>openShelf(); }
+  $('mediaBtn').onclick=()=>openMedia();
+  { const sb=$('stepsBtn'); if(sb) sb.onclick=()=>openEnding(3); }
   $('wantedBtn').onclick=()=>openWanted();
   card.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{ if(b.dataset.town!==ALL.current){ switchTown(b.dataset.town); closeSheet(); render(); scrollHome(); toast('',`Welcome back to ${esc(S.name)}. It waited just as you left it.`,'おかえりなさい。まちは そのままで まって いました。');} });
   card.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{
@@ -5563,11 +5643,69 @@ function confirmIt(title,body,keepTxt,goTxt,onGo,calm){
 }
 function setNote2(t,cls){const n=$('note2'); if(n){n.textContent=t;n.className='note '+(cls||'')}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* ============ MEDIA (Lia, Dec 18): songs, films, shows, books and games outside the app, by how many words live in her villages ============ */
+// w: village words that turn up in it (shown as chips; the ones she has learned are bright). yt: a YouTube search for songs.
+const MEDIA=[
+  {at:0, name:'First words', blurb:'Short, sing-along and picture-led. Enjoy the sound; the pictures carry the meaning.', items:[
+    {k:'Song', t:'さんぽ', en:'Sanpo (from My Neighbor Totoro)', d:'A marching song children in Japan all know. Bees, flowers, grass and a fox all pop up.', w:['hachi','hana','kusa','kitsune'], yt:'さんぽ となりのトトロ 歌詞'},
+    {k:'Song', t:'かえるの うた', en:'The Frog Song', d:'A tiny song sung as a round. You will hear かえる again and again.', w:['kaeru'], yt:'かえるのうた 童謡'},
+    {k:'Song', t:'ぞうさん', en:'Little Elephant', d:'"ぞうさん, your nose is so long." Fun fact: はな means both flower and nose.', w:['zou','hana'], yt:'ぞうさん 童謡'},
+    {k:'Song', t:'パプリカ', en:'Paprika (Foorin)', d:'A bouncy children\'s song by Kenshi Yonezu, with a dance everyone in Japan knows.', w:['hana'], yt:'パプリカ Foorin'},
+    {k:'Picture book', t:'はらぺこあおむし', en:'The Very Hungry Caterpillar', d:'You may know it in English already, so the Japanese is easy to follow. Lots of counting.', w:['tsuki','happa','tamago','hitotsu','futatsu','mittsu','chouchou'], yt:'はらぺこあおむし 読み聞かせ'},
+    {k:'Show', t:'それいけ！ アンパンマン', en:'Anpanman', d:'A gentle hero whose head is made of bread. Made for small children, so the talk is simple.', w:['pan']},
+    {k:'Film', t:'となりの トトロ', en:'My Neighbor Totoro', d:'Watch in Japanese with English subtitles. The bus stop in the rain is one scene to rewatch.', w:['ame','basu','basutei','neko','ki','kusa']},
+    {k:'Film', t:'がけの うえの ポニョ', en:'Ponyo', d:'A goldfish girl and the sea. The end song is very simple: ポーニョ ポーニョ ポニョ さかなのこ.', w:['sakana','umi','fune','akachan']},
+  ]},
+  {at:25, name:'A growing village', blurb:'Short episodes and kana-only games. Try each one twice: once for the story, once for the words.', items:[
+    {k:'Show', t:'チーズ スイートホーム', en:'Chi\'s Sweet Home', d:'A lost kitten finds a family. Each episode is only about three minutes long.', w:['koneko','neko','inu']},
+    {k:'Show', t:'しろくま カフェ', en:'Polar Bear Café', d:'The show that inspired your café\'s polar bear game. Gentle jokes between animal friends.', w:['kuma','pengin']},
+    {k:'Song', t:'いぬの おまわりさん', en:'The Dog Police Officer', d:'A lost kitten cries and a dog tries to help. Starts with まいごの まいごの こねこちゃん.', w:['inu','koneko'], yt:'いぬのおまわりさん 童謡'},
+    {k:'Game', t:'ポケットモンスター', en:'Pokémon (Sword and Shield, Scarlet and Violet)', d:'Set the game to Japanese and choose kana only, no kanji. Grass and water are types you already know.', w:['kusa','mizu','kame']},
+    {k:'Videos', t:'Comprehensible Japanese', en:'cijapanese.com', d:'A teacher tells little stories with drawings and gestures, all in Japanese. Start with Complete Beginner.', w:[], url:'https://cijapanese.com/'},
+    {k:'Books', t:'にほんご たどく', en:'Free graded readers (level 0)', d:'Free, very short stories with pictures, written for learners. Read them aloud.', w:[], url:'https://tadoku.org/japanese/en/'},
+  ]},
+  {at:60, name:'A busy village', blurb:'Real stories for Japanese kids and slow podcasts for learners. Missing words is fine: keep going.', items:[
+    {k:'Podcast', t:'にほんご con てっぺい', en:'Nihongo con Teppei for Beginners', d:'Short, slow episodes about everyday life, made for learners. Good on a walk.', w:[], url:'https://podcasts.apple.com/us/podcast/id1471500012'},
+    {k:'Manga', t:'よつばと！', en:'Yotsuba&!', d:'A curious little girl meets the world. Every kanji has its reading printed beside it.', w:['onnako']},
+    {k:'Film', t:'まじょの たっきゅうびん', en:'Kiki\'s Delivery Service', d:'A young witch works at a bakery by the sea. Try it with Japanese subtitles.', w:['pan','neko','umi','kaze']},
+    {k:'Show', t:'のんのんびより', en:'Non Non Biyori', d:'Kids in a tiny country village. Slow, quiet days, a lot like yours.', w:['kawa','yama','basutei','ki']},
+  ]},
+  {at:120, name:'Beyond the village', blurb:'For when your words grow past the village. Subtitles in Japanese, and pause whenever you like.', items:[
+    {k:'Show', t:'ふらいんぐうぃっち', en:'Flying Witch', d:'A witch moves to the countryside. Calm everyday talk about gardens, food and the seasons.', w:['neko','kaze','hana']},
+    {k:'Show', t:'しんや しょくどう', en:'Midnight Diner', d:'Stories told over food in a small late-night restaurant. Slow, clear talk.', w:[]},
+    {k:'Game', t:'あつまれ どうぶつの もり', en:'Animal Crossing: New Horizons', d:'Set the game to Japanese. Another little village to look after, with fish, trees and flowers.', w:['sakana','ki','hana','kame']},
+    {k:'News', t:'NHK NEWS WEB EASY', en:'Easy news', d:'Real news, rewritten in simple Japanese with readings over the kanji, and audio.', w:[], url:'https://www3.nhk.or.jp/news/easy/'},
+  ]},
+];
+// every word learned in any of her towns
+const allLearned=()=>{ const s=new Set(); for(const t of Object.values(ALL.towns||{})) for(const id of Object.keys(t.words||{})) s.add(id); return s; };
+function openMedia(){
+  const got=allLearned(), n=got.size, cur=MEDIA.reduce((c,tier,i)=>n>=tier.at?i:c,0);
+  const chip=id=>{const w=wordOf(id); if(!w) return ''; const on=got.has(id);
+    return `<span class="mchip ${on?'on':''}" lang="ja" ${on?'':`aria-label="not learned yet"`}>${w.kana}</span>`};
+  const item=m=>{
+    const href=m.url||(m.yt?'https://www.youtube.com/results?search_query='+encodeURIComponent(m.yt):'');
+    const chips=m.w.filter(wordOf), have=chips.filter(id=>got.has(id)).length;
+    return `<div class="mitem"><div class="mhead"><span class="mkind">${m.k}</span><span class="mt" lang="ja">${m.t}</span></div>
+      <div class="men">${esc(m.en)}</div><div class="md">${esc(m.d)}</div>
+      ${chips.length?`<div class="mwords"><span class="mlab">${have?`Words you know in it`:`Words from the village in it`}</span>${chips.map(chip).join('')}</div>`:''}
+      ${href?`<a class="mlink" href="${href}" target="_blank" rel="noopener">${m.yt?'Find it on YouTube':'Open it'}</a>`:''}</div>`};
+  const tier=(t,i)=>{const here=i===cur, ahead=i>cur;
+    return `<details class="mtier ${here?'here':''}" ${here?'open':''}><summary><b>${t.name}</b><span>${here?'You are here':ahead?`Opens at ${t.at} words`:`From ${t.at} words`}</span></summary>
+      <div class="note" style="text-align:left;margin:2px 2px 8px">${ahead?`For later, when about ${t.at} words live in your villages. Peek any time. `:''}${t.blurb}</div>
+      ${t.items.map(item).join('')}</details>`};
+  openSheet(`<div class="ctop"><span class="step">Media</span>${closeBtn}</div>
+    <div class="note" style="font-size:16px;color:var(--ink)"><b>${n} ${n===1?'word lives':'words live'}</b> in your villages. Here are songs, films, shows, books and games to enjoy at your level.</div>
+    <div class="note" style="text-align:left">You don't need to understand every word. Hearing real Japanese is how the grammar sinks in, a little at a time. Start with English subtitles, and switch to Japanese ones when you're ready.</div>
+    ${MEDIA.map(tier).join('')}
+    <button class="big go" data-close style="margin-top:4px">Done</button>`,false);
+}
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
 const HELP_PHRASES={'こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
 const HELP_LITTLE={'ほしいって':'says (they) want it','って':'(passes on what someone said)','が':'(marks who or what: “the one that…”)','なくしました':'lost (it)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
+Object.assign(HELP_PHRASES,{'いつも ありがとう！':'Thank you, always!','こんどは、てがみを かいてね！':'This time, you write a letter!'});
 // build 9: the lines the doing words, the entryway and the calendar use
 Object.assign(HELP_LITTLE,{'ません':"(doesn't, won't)",'ただいま':"I'm home!",'なにを':'what (as the thing done)','しますか':'(will you) do?','なんですか':'what is it?','なんようびですか':'what day of the week is it?','いつ':'when','いまは':'now','なんがつですか':'what month is it?','なんにちですか':'what is the date?','ますか':'(a polite question ending)'});
 const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
@@ -5967,6 +6105,7 @@ function welcomeBack(away){
 load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollBack(); welcome();
 if(S.welcomed&&awaySince&&Date.now()-awaySince>=AWAY_MS) setTimeout(()=>welcomeBack(Date.now()-awaySince),600);
 // build 9: once, point out that residents can now be told what to do
+setTimeout(()=>{ try{ endingCheck(); }catch(e){} },6000);
 setTimeout(()=>{ if(S.welcomed&&!tipSeen('tell9')&&!sheet.classList.contains('open')&&!placing&&TELLERS().some(canTell)){ markTip('tell9'); toast('','New: tap a resident, then tap <b>Tell</b>. Tell them what to do, and they do it.'); } },9000);
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
