@@ -8,11 +8,11 @@ Lia's words: "Let's have that we have to add color as a word", "color/s", and "L
 
 What's built, sheets C1 (art) and C2 (in play):
 
-1. **New words, nine in all.** いろ (color), しろ, ピンク, あか, オレンジ, きいろ, みどり, みずいろ, むらさき. ピンク and オレンジ are katakana; the hiragana spellings ぴんく and おれんじ are accepted too, like other loanwords. Glosses: color, white, pink, red, orange (the color), yellow, green, light blue (water color), purple.
+1. **New words, twelve in all.** いろ (color), しろ, くろ, はいいろ, ちゃいろ, ピンク, あか, オレンジ, きいろ, みどり, みずいろ, むらさき. (くろ, はいいろ and ちゃいろ came in round 2, for fur colours.) ピンク and オレンジ are katakana; the hiragana spellings ぴんく and おれんじ are accepted too, like other loanwords. Glosses: color, white, black, gray, brown, pink, red, orange (the color), yellow, green, light blue (water color), purple.
 2. **They live in a "Colors" section of Learn a new word**, with all nine open from the start, like any other section (C2 frame 1). Nothing is locked behind anything else.
 3. **いろ opens Recolor.** Before いろ is learned, a building's card has no Recolor button, only the line "Learn いろ (color) to recolor it." (C2 frame 3). Learning いろ places a painter's palette on the town street: "A painter's palette appeared! Tap a building to recolor it."
 4. **Each colour learned joins the Recolor swatches.** Cream (the building's own base) is always there. A colour learned before いろ still arrives as a paint pot: "A pot of red paint! Learn いろ (color) and you can paint with it." (C2 frame 2). After いろ, the line is "…Now you can recolor with it."
-5. **Swatches show kana**, five to a row so labels never touch (C2 frames 4 and 5). Using a swatch counts as an encounter with that colour word (context "recolor").
+5. **Swatches show kana**, six to a row so labels never touch (C2 frames 4 and 5). Using a swatch counts as an encounter with that colour word (context "recolor").
 6. **Paint pots line up along the town street** below the palette, each in a fixed spot so the row fills in as she learns (C2 frame 6).
 7. **Letters and residents don't ask for colours yet.** They're held out of wishes and out of これ、なに？ until colours have a natural asker.
 
@@ -23,4 +23,28 @@ Amelia's buildings keep any colours already painted. Recolor itself waits until 
 ## Questions for Myriad
 
 - Is みずいろ right for the light blue swatch, rather than あお? I used みずいろ because the swatch is a pale sky blue. あお could be added as a tenth colour with a deeper blue.
-- Should ちゃいろ (brown) and くろ (black) join? They're common in shops and on menus but would make dull wall colours.
+- くろ is a soft charcoal (#5f5b59) so faces still read; on a black cat the eyes are still a little dim (C7). Darker or lighter?
+
+## Round 2 (Dec 18, about 10:15 to 10:30 PM): Lia's newer asks
+
+**C3: おかね redrawn.** Lia: "I thought it was maybe a bowl of guacamole… it should look like a kiss lock bag with a coin above it." Now a pink kiss-lock purse (がまぐち style) with a gold ¥ coin above it.
+
+**C4: the dropped coin purse.** Lia: "someone dropped their coin purse, return it to town!" and a reward when it's moved into town.
+- Only the very first おかね does this. It lands in the meadow past the station, not at the shop. Saves that already have おかね are untouched.
+- Arrival: "Someone dropped their coin purse! Return it to town." with 「だれかが おかねを おとしました！ まちに とどけて ください。」
+- The bar says: "Take it to the middle of town, by the いど." The well is the one place every village has, so "town" means the middle of town there. (A brand-new village has no town street yet.)
+- Dropping it within a short walk of the well opens a thank-you card from おんなの ひと (or おんなの こ, or "Someone in town" if neither lives there yet): 「ありがとう！」, "You found my coin purse! Here's a little thank-you.", 「さいふを みつけて くれて ありがとう！ これは おれいです。」, +¥500 to the wallet.
+- Lia sees this as a gentle way into grammar. The Japanese lines model を, に, ください and これは, in line with the grammar proposal (は only in fixed frames). Please check the wording. さいふ is used there but isn't taught yet.
+
+**C5: Japanese under English flavour lines.** Lia: "When we say stuff like the rain cloud looks settled in, let's make sure we have those words in Japanese below as well or as close approximation as possible."
+- Every arrival line (all 102 in ARRIVE_JA), plus the add-ons (pond, rumor, mystery parcel, paint), "Settled in" (ここに おちつきました。), "Good as new!" (げんきに なりました！), "Nice practice!" (よく できました！), letters arriving, a paused town, and every welcome-back line.
+- They're shown smaller and softer, under the English, broken only at spaces. Toasts with a Japanese line stay up 4.8 s instead of 3.2 s.
+- Instructions and buttons stay English for now (that's the English-fade and interface-word work).
+- Please read the whole list in ARRIVE_JA. These are my approximations, aimed at natural, simple Japanese.
+
+**C5: katakana keyboard.** Lia: "If a word is supposed to be written in katakana then make sure that we open the keyboard in katakana." This covers the lesson, Mend, letters (write mode), residents asking, and Go shopping (by the first item). The tip now reads "This word is in katakana, so the keys are in カタカナ."
+
+**C6, C7: coats and the mailbox.** Lia: "can we have a variety of colors of dog and cat… a variety of colors of all of the animals" and "I want to be able to move and recolor the mailbox."
+- All 23 animals get Recolor (once いろ is learned), with one "Color" row. The main colour follows the swatch, and darker markings (ears, stripes, mane, shell) follow a darker shade of it. Eyes, blush, beaks and collars keep their own colours.
+- The mailbox gets Move it and Recolor at the bottom of its mail screen, plus "Put it back in the middle of town". **Note:** Amelia earlier asked for the mailbox back at the centre of the screen. Moving it is Lia's call now, and the default spot is unchanged.
+- New colour words くろ, はいいろ, ちゃいろ (for fur), with their own paint pots.
