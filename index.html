@@ -297,6 +297,7 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 #village .askme .sayin{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both,qb 1.6s ease-in-out .5s infinite}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
+.tsay{cursor:pointer;border-radius:5px;transition:background .2s}.tsay.said{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}
 .roomwrap{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#f7ead2;margin:2px 0}
 .room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
 .room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
@@ -806,6 +807,21 @@ const synth=window.speechSynthesis;
 let jaVoice=null;
 function pickVoice(){if(!synth)return;const v=synth.getVoices();jaVoice=v.find(x=>/^ja(-|_|$)/i.test(x.lang))||null}
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+// Lia (Dec 18 10:44 PM): reading a letter makes her sound words out; tapping a word now says it, so she can check herself
+function makeSayable(el){
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,.tsay,svg')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
+  for(const n of nodes){
+    if(!/[\u3040-\u30ff\u4e00-\u9faf]/.test(n.textContent)) continue;
+    const frag=document.createDocumentFragment();
+    for(const m of n.textContent.matchAll(/([^\s、。！？!?「」…,.]+)|([\s、。！？!?「」…,.]+)/g)){
+      if(m[1]&&/[\u3040-\u30ff\u4e00-\u9faf]/.test(m[1])){ const sp=document.createElement('span'); sp.className='tsay'; sp.dataset.tsay=m[1]; sp.textContent=m[1]; frag.appendChild(sp); }
+      else frag.appendChild(document.createTextNode(m[0]));
+    }
+    n.replaceWith(frag);
+  }
+}
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.tsay'); if(!t||document.body.classList.contains('helping')) return; speak(t.dataset.tsay); t.classList.add('said'); setTimeout(()=>t.classList.remove('said'),900); });
 function speak(text){
   if(!synth) return;
   try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;synth.speak(u)}catch(e){}
@@ -1669,7 +1685,7 @@ ART.mailbox=()=>G(`
   <path d="M15 -58 H21 V-78" fill="none" stroke-width="3.2"/><circle cx="15" cy="-58" r="3" fill="#ffd56b" stroke-width="2"/><path d="M21 -78 h13 l-4 5 l4 5 h-13 z" fill="#ffd56b" stroke-width="2"/>${crack(-12,-70)}${dust(-20,-80)}`);
 function parcelIds(){ return Object.keys(S.words).filter(isExtra); }
 const posOf=id=>S.pos&&S.pos[id];
-function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}, k=sizeOf(id); const p=q?Object.assign({},base,{x:q.x,y:q.y,z:base.z<0?base.z:q.y}):PLACE[id]?Object.assign({},PLACE[id]):null; if(p&&k!==1) p.s=(p.s||1)*k;
+function placeOf(id){ const q=posOf(id), base=PLACE[id]||{s:.7}, k=sizeOf(id); const p=q?Object.assign({},base,{x:q.x,y:q.y,z:q.f?1e6+q.f:base.z<0?base.z:q.y}):PLACE[id]?Object.assign({},PLACE[id]):null; if(p&&k!==1) p.s=(p.s||1)*k;
   if(p&&id==='ike') keepPondIn(p);
   if(p&&!q&&POND_LIFE.includes(id)){
     if(learned('ike')){ const pond=placeOf('ike'), pk=pond.s; if(pond.x!==478||pond.y!==486||pk!==1){ p.x=pond.x+(base.x-478)*pk; p.y=pond.y+(base.y-486)*pk; p.z=p.y; } }
@@ -1902,7 +1918,7 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){endPlacing();unpoint();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
+function openSheet(html,kb){endPlacing();unpoint();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable);}
 function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
 let noBackdrop=false;
@@ -2408,7 +2424,8 @@ function placeAt(e){
   // playtest (v5): the sun could be dropped onto the pond. Sun, moon, stars, clouds, wind, snow and rain stay up in the sky.
   const bottom=HIGH_SKY.includes(id)?260:548;
   const x=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,q.x))), y=Math.round(Math.min(bottom,Math.max(top,q.y+20)));
-  if(!S.pos) S.pos={}; S.pos[id]={x,y}; save(); endPlacing(); popId=id; render();
+  // Lia (Dec 18 10:47 PM): whatever she just placed is drawn in front of everything, and stays in front (not the ground itself: pond, river, sea, mountain)
+  if(!S.pos) S.pos={}; S.pos[id]=['ike','kawa','umi','yama'].includes(id)?{x,y}:{x,y,f:(S.frontN=(S.frontN||0)+1)}; save(); endPlacing(); popId=id; render();
   toast(wordOf(id).kana,'Settled in.','ここに おちつきました。');
   if(id==='okane'&&S.purse==='lost'&&inTownMiddle(x)) setTimeout(purseReturned,900);
 }
@@ -2681,7 +2698,7 @@ function openCafe(pop){
   const need=CAFE_NEEDS.find(id=>!learned(id)), ask=need?CAFE_ASK[need]:CAFE_DONE;
   openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
     <div class="roomwrap">${cafeRoom(pop)}</div>
-    <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
+    <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
     ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
     <button class="big alt" id="cKana">${learned('kauntaa')?'The kana counter':'Kana refresher'}</button>`,false);
   fitPics(card);
@@ -3508,14 +3525,19 @@ function letterAnswer(l,i,mode){
   });
   $('lWrite').onclick=()=>letterAnswer(l,i,'write');
 }
+// one envelope: the sender's little picture as the stamp, and their name
+function envHTML(l,i){ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; }
 function openMail(){
   const ids=looseParcels(), ls=letters();
+  // Lia (Dec 18 10:49 PM): letters can't pile up forever. New and unfinished ones stay up front; finished ones are kept in a bundle, by sender.
+  const open=ls.map((l,i)=>[l,i]).filter(([l])=>!l.done), kept=ls.map((l,i)=>[l,i]).filter(([l])=>l.done);
   const tile=id=>`<button class="choice" data-p="${id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${esc(wordOf(id).en)}">${pictureSVG(id,isDue(id))}</button>`;
   const due=ids.filter(isDue).length;
   // playtest (v5): every envelope said "A letter". Each now shows who sent it: their little picture as the stamp, and their name.
-  const env=(l,i)=>{ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; };
+  const env=envHTML;
   openSheet(`<div class="ctop"><span class="step">${ui('Your mailbox','mailbox')}</span>${closeBtn}</div>
-    ${ls.length?`<div class="prompt">${unreadLetters().length?'You have a letter! Tap it to open it.':'Letters'}</div><div class="row" style="flex-wrap:wrap">${ls.map((l,i)=>[l,i]).sort((a,b)=>(a[0].done-b[0].done)||(!!a[0].read-!!b[0].read)).map(([l,i])=>env(l,i)).join('')}</div>`:''}
+    ${open.length?`<div class="prompt">${unreadLetters().length?'You have a letter! Tap it to open it.':'Letters'}</div><div class="row" style="flex-wrap:wrap">${open.sort((a,b)=>!!a[0].read-!!b[0].read).map(([l,i])=>env(l,i)).join('')}</div>`:ls.length?'<div class="note">No new letters right now.</div>':''}
+    ${kept.length?`<button class="choice" id="keptBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin:6px 0"><svg viewBox="-30 -26 60 50" width="56" height="46"><g stroke="${L}" stroke-width="2.4" stroke-linejoin="round"><rect x="-22" y="-20" width="46" height="30" rx="4" fill="#fff3dc" transform="rotate(-8)"/><rect x="-24" y="-14" width="48" height="32" rx="4" fill="#fff3dc"/><path d="M-24 -14 l24 18 l24 -18" fill="none"/><path d="M-26 6 h52" stroke="#e9776a" stroke-width="4"/></g></svg><span style="text-align:left;flex:1"><b style="font-size:17px">Kept letters</b><br><span style="font-size:14px;color:var(--soft)">${kept.length} ${kept.length===1?'letter':'letters'}, by who sent them</span></span><span style="display:flex">${[...new Set(kept.map(([l])=>l.from))].slice(0,4).map(f=>`<svg viewBox="-50 -84 100 96" width="26" height="26" style="margin-left:-6px;background:#fff;border:2px solid ${L};border-radius:50%"><g class="art">${artOf(f)}</g></svg>`).join('')}</span></button>`:''}
     ${ids.length||!ls.length?`<div class="prompt">${due?(due===1?'One parcel is getting worn. Tap it to mend it.':`${due} parcels are getting worn. Tap one to mend it.`):'Parcels from the town, for the words you wrote.'}</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${ids.map(tile).join('')}</div>`:''}
     <div class="row" style="margin-top:8px"><button class="hear" id="mbMove" style="background:var(--butter)">Move it</button>${learned('iro')?'<button class="hear" id="mbColor" style="background:#f7d6e4">Recolor</button>':''}</div>
@@ -3523,9 +3545,27 @@ function openMail(){
     ${posOf('mailbox')?'<button class="link" id="mbHome">Put it back in the middle of town</button>':''}`,false);
   // Lia (Dec 18 10:29 PM): the mailbox can be moved and recolored like everything else
   $('mbMove').onclick=()=>{ closeSheet(); startPlacing('mailbox',false); };
+  { const kb=$('keptBtn'); if(kb) kb.onclick=()=>openKept(); }
   { const c=$('mbColor'); if(c) c.onclick=()=>openRecolor('mailbox'); const h=$('mbHome'); if(h) h.onclick=()=>{ delete S.pos.mailbox; save(); closeSheet(); render(); scrollToThing('mailbox'); }; }
   card.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openLetter(+b.dataset.l));
   card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p; if(isDue(id)) openRepair(id); else openInfo(id);});
+}
+function openKept(from){
+  const kept=letters().map((l,i)=>[l,i]).filter(([l])=>l.done);
+  if(!from){
+    const by={}; for(const [l] of kept) by[l.from]=(by[l.from]||0)+1;
+    const who=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+    openSheet(`<div class="ctop"><span class="step">Kept letters</span>${closeBtn}</div>
+      <div class="prompt">Who wrote to you</div>
+      ${who.map(f=>`<button class="wbrow choice" data-kf="${f}" style="width:100%;text-align:left;margin:4px 0"><span class="wbpic">${pictureSVG(f)}</span><span class="wbtxt"><b lang="ja">${wordOf(f).kana}</b><span>${by[f]} ${by[f]===1?'letter':'letters'}</span></span></button>`).join('')}
+      <button class="hear" id="keptBack" style="background:var(--butter)">Back to the mailbox</button>`,false);
+    fitPics(card); card.querySelectorAll('[data-kf]').forEach(b=>b.onclick=()=>openKept(b.dataset.kf)); $('keptBack').onclick=()=>openMail(); return;
+  }
+  const mine=kept.filter(([l])=>l.from===from).reverse();
+  openSheet(`<div class="ctop"><span class="step">Letters from <span lang="ja">${wordOf(from).kana}</span></span>${closeBtn}</div>
+    <div class="row" style="flex-wrap:wrap">${mine.map(([l,i])=>envHTML(l,i)).join('')}</div>
+    <button class="hear" id="keptBack" style="background:var(--butter)">All kept letters</button>`,false);
+  card.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openLetter(+b.dataset.l)); $('keptBack').onclick=()=>openKept();
 }
 function openWanted(){
   const list=ALL.wanted||[];
@@ -4000,7 +4040,7 @@ function welcomeBack(away){
   openSheet(`<div class="ctop"><span class="step">${esc(S.name)}</span>${closeBtn}</div>
     <div class="word" lang="ja" style="font-size:38px">おかえり！</div>
     <div class="en">${days>=2?`It's been ${days} days. We missed you!`:'Welcome back!'}</div>${days>=2?`<div class="note" lang="ja" style="margin:0">${days}にちぶりだね。さみしかったよ！</div>`:''}
-    ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.j?`<span class="ja2" lang="ja">${r.j}</span>`:''}${r.rumor?rumorHTML(r.rumor):''}${r.recall?`<div class="rumor">${r.recall.map(x=>`<span class="rpic">${pictureSVG(x)}</span>`).join('')}</div>`:''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
+    ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.j?`<span class="ja2 sayline" lang="ja">${r.j}</span>`:''}${r.rumor?rumorHTML(r.rumor):''}${r.recall?`<div class="rumor">${r.recall.map(x=>`<span class="rpic">${pictureSVG(x)}</span>`).join('')}</div>`:''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
     <button class="big go" id="wbOk">Let's go</button>`,false);
   fitPics(card);
   card.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.wb]; closeSheet(); r.go(); });
