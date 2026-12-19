@@ -1,8 +1,17 @@
-Next: make the house richer (more rooms and things to do inside), now that the station has its map.
+Next: a real travel scene at the station: buying a ticket to a map station (〜まで、おとな いちまい), using the lines and stations you know.
 
 # Japanese Village notes
 
 One short note per build, newest first. Live game: https://novamancer.github.io/japanese-village/
+
+## Build 12 (live Dec 19 2026): going places, writing back, and the alarm clock
+- **Tell, with places (に and で):** a new doing word, いきます. 「うさぎが カフェに いきます」 sends the rabbit walking to the cafe. 「うさぎが カフェで たべます」 has it eat there, and ホテルで ねます puts it to sleep there. Places are the buildings in your town. に and で are learned the first time you use them.
+- **Said back, never marked wrong:** leave out a little word or use the wrong one (うさぎが カフェ いきます), and the resident still does it and says the line back correctly. The same happens at the shop and in letters.
+- **Shop:** customers and you now say the full polite line: パンを ふたつ ください. Leaving out を still works, and the clerk says it back with を. On some trips the clerk asks ふくろは いりますか？ (Do you need a bag?). Any answer is fine, and the English under it fades after three times.
+- **Write back to letters:** "Write back with a sentence ♥" lets you answer たまごを どうぞ (here you go). Answering with just the word still works; the sentence fills the sender's next heart at once.
+- **Train map:** once you know two lines, **Help a traveler**: a resident says 「うえのに いきたいです。」 and you pick or write a line that stops there.
+- **A richer house:** わたし now asks for a clock (とけい) after the calendar. In the bedroom, **Set the clock** is a replayable game: hear tomorrow's plan (あした、しごと！ しちじに おきます。) and tap the hour to set the alarm, or read the clock (なんじですか？). Hours use only the numbers you know, and よじ, しちじ and くじ get a note the first time. Play again deals a new round.
+- New words: いきます, とけい, じ. New little words: に, で, どうぞ.
 
 ## Build 11 (live Dec 19 2026): the train map
 - Tap the えき, then **Look at the train map**. It's a cute version of the official maps: real line colors, real line codes, and real station numbers on the badges (JY17, G09, JR-O11…).

@@ -383,6 +383,8 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .thing.asleep .bob,.thing.asleep .walk,.thing.asleep .swim,.thing.asleep .turn{animation-play-state:paused!important}.thing.asleep .art{filter:saturate(.8) brightness(.95)}
 .zzz text{fill:#7f8ec9;font-weight:800;stroke:#fff;stroke-width:3px;paint-order:stroke;animation:zz 2.6s ease-in-out infinite}.zzz text:nth-child(2){animation-delay:.6s}.zzz text:nth-child(3){animation-delay:1.2s}
 @keyframes zz{0%{opacity:0;transform:translate(0,6px)}30%,70%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+.clockface.ring{animation:ckring .1s 8 alternate ease-in-out;transform-origin:50% 55%}
+@keyframes ckring{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .room .ktarget{animation:kpulse 1.2s ease-in-out infinite}@keyframes kpulse{50%{opacity:.3}}
 .room .kswirl{animation:kswirl 1.3s ease-in-out both;transform-box:fill-box;transform-origin:50% 50%}@keyframes kswirl{0%{transform:rotate(0) scale(.6)}60%{transform:rotate(540deg) scale(1.08)}100%{transform:rotate(720deg) scale(1)}}
 .room .ksteam{animation:ksteam 1.6s ease-in-out infinite}@keyframes ksteam{50%{transform:translateY(-5px);opacity:.55}}
@@ -639,6 +641,7 @@ const WORDS = [
   {id:'nomimasu',  kana:'のみます',   alt:['のむ'],   kanji:['飲みます'], en:'drink', home:'verb'},
   {id:'nemasu',    kana:'ねます',     alt:['ねる'],   kanji:['寝ます'],   en:'sleep, go to bed', home:'verb'},
   {id:'okimasu',   kana:'おきます',   alt:['おきる'], kanji:['起きます'], en:'wake up, get up', home:'verb'},
+  {id:'ikimasu',   kana:'いきます',   alt:['いく'],   kanji:['行きます'], en:'go', home:'verb'},   // build 12: going somewhere, with に
   {id:'nugimasu',  kana:'ぬぎます',   alt:['ぬぐ'],   kanji:['脱ぎます'], en:'take off (shoes, clothes)', home:'verb'},
   {id:'booru',     kana:'ボウル',     alt:['ぼうる'], kanji:[], en:'mixing bowl', home:'house'},
   {id:'furaipan',  kana:'フライパン', alt:['ふらいぱん'], kanji:[], en:'frying pan', home:'house'},
@@ -653,6 +656,8 @@ const WORDS = [
   {id:'shinshitsu',kana:'しんしつ',   alt:[], kanji:['寝室'], en:'bedroom', home:'house'},
   {id:'futon',     kana:'ふとん',     alt:[], kanji:['布団'], en:'futon (bedding)', home:'house'},
   {id:'karendaa',  kana:'カレンダー', alt:['かれんだー'], kanji:[], en:'calendar', home:'house'},
+  {id:'tokei',     kana:'とけい',     alt:[], kanji:['時計'], en:'clock', home:'house'},   // build 12: the alarm clock game in the bedroom
+  {id:'ji',        kana:'じ',         alt:[], kanji:['時'],   en:"o'clock (しちじ: 7 o'clock)", home:'day'},
   {id:'getsuyoubi',kana:'げつようび', alt:[], kanji:['月曜日'], en:'Monday', home:'day'},
   {id:'kayoubi',   kana:'かようび',   alt:[], kanji:['火曜日'], en:'Tuesday', home:'day'},
   {id:'suiyoubi',  kana:'すいようび', alt:[], kanji:['水曜日'], en:'Wednesday', home:'day'},
@@ -749,7 +754,7 @@ const ARRIVE = {
   daidokoro:'A kitchen! Now the house can cook.', nagashi:'A sink, with water running!', nabe:'A pot for cooking!', osara:'A stack of plates!', houchou:'A sharp kitchen knife. Careful!', reizouko:'A fridge, cool inside!', toire:'A toilet, with all its buttons!', senmendai:'A washbasin with a mirror!', ofuro:'A deep bath, warm and steamy!',
   onigiri:'A rice ball!', nori:'A sheet of nori!', shio:'A pinch of salt!', misoshiru:'Warm miso soup!', miso:'A tub of miso!', toufu:'A block of tofu!', negi:'A green onion!', wakame:'Soft seaweed!', kyuuri:'A crunchy cucumber!',
   booru:'A mixing bowl!', furaipan:'A frying pan!', mayoneezu:'A bottle of mayonnaise!', satou:'A jar of sugar!', tsunamayo:'A tuna-mayo rice ball!', tamagoyaki:'A sweet rolled omelet!',
-  shinshitsu:'A bedroom, quiet and cozy!', futon:'A soft futon to sleep on!', karendaa:'A calendar for the wall!',
+  shinshitsu:'A bedroom, quiet and cozy!', futon:'A soft futon to sleep on!', tokei:'A clock that rings in the morning!', karendaa:'A calendar for the wall!',
   genkan:'An entryway, where shoes come off!', kutsu:'A pair of shoes!', senmenjo:'A washroom, with a towel and a washing machine!',
   naya:'A little red barn went up by the farm!', fuusha:'A windmill went up by the farm! Its sails turn in the breeze.',
   hachinosu:'A beehive went up! The bee buzzed right in.', toosuto:'Warm toast, ready for honey!', koori:'Clink! Ice for an icy drink.', reitouko:'A freezer arrived: a cold home for the penguin!', hoshikusa:'A bale of hay for the horse!', kafe:'A cafe opened on the town street!', nouka:'A farmer came to look after the farm!', hachimitsu:'A jar of honey from the beehive!',
@@ -825,7 +830,7 @@ const ARRIVE_JA={
   ofuro:"あたたかい おふろが できました！",
   onigiri:"おにぎり！", nori:"のり！", shio:"しお！", misoshiru:"あたたかい みそしる！", miso:"みそ！", toufu:"とうふ！", negi:"ねぎ！", wakame:"わかめ！", kyuuri:"きゅうり！",
   booru:"ボウル！", furaipan:"フライパン！", mayoneezu:"マヨネーズ！", satou:"さとう！", tsunamayo:"ツナマヨ！", tamagoyaki:"あまい たまごやき！",
-  shinshitsu:"しんしつが できました！", futon:"ふかふかの ふとん！", karendaa:"カレンダー！",
+  shinshitsu:"しんしつが できました！", futon:"ふかふかの ふとん！", tokei:"とけい！ ジリリリ！", karendaa:"カレンダー！",
   genkan:"げんかんが できました！", kutsu:"くつ！", senmenjo:"せんめんじょが できました！",
   fuusha:"のうじょうの そばに ふうしゃが できました！ かぜで はねが まわります。",
   hachinosu:"はちのすが できました！ はちが すぐに はいりました。",
@@ -1737,6 +1742,23 @@ ART.okimasu=()=>G(`
 ART.kutsu=()=>{ const shoe=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M-24 -6 v-14 q0 -10 10 -10 h8 l6 8 q12 2 22 10 q4 4 2 6 z" fill="${c}"/>
     <rect x="-26" y="-7" width="56" height="7" rx="3" fill="#ffffff"/><path d="M-8 -24 l6 4 M-3 -27 l6 4" fill="none" stroke="#fff" stroke-width="2"/></g>`;
   return G(`${shoe(14,-12,'#7f9fd9')}${shoe(-10,0,'#4f7fc9')}${face(6,-15,5)}${dust(-30,-40)}`); };
+ART.ikimasu=()=>G(`
+  <path d="M-46 -8 q24 -2 34 -24 q8 -18 30 -24" fill="none" stroke="#c9b9a6" stroke-width="3.4" stroke-dasharray="1 8"/>
+  <path d="M22 -86 v38" fill="none" stroke-width="3"/><path d="M22 -86 l26 8 l-26 8 z" fill="#f47c95"/>
+  <ellipse cx="22" cy="-47" rx="13" ry="4" fill="#dfe3a6"/>
+  <g transform="translate(-36 -22) rotate(-30)"><path d="M0 -9 q7 0 7 9 q0 9 -7 9 q-7 0 -7 -9 q0 -9 7 -9z" fill="#7f9fd9"/></g>
+  <g transform="translate(-14 -44) rotate(-40)"><path d="M0 -9 q7 0 7 9 q0 9 -7 9 q-7 0 -7 -9 q0 -9 7 -9z" fill="#4f7fc9"/></g>${dust(30,-30)}`);
+ART.tokei=()=>G(`
+  <path d="M-24 -10 l-9 9 M24 -10 l9 9" fill="none" stroke-width="3.6"/>
+  <circle cx="-25" cy="-70" r="11" fill="#f2c94c"/><circle cx="25" cy="-70" r="11" fill="#f2c94c"/>
+  <path d="M-7 -80 h14 M0 -80 v6" fill="none" stroke-width="3"/>
+  <circle cx="0" cy="-40" r="32" fill="#f4a6a0"/><circle cx="0" cy="-40" r="25" fill="#fff"/>
+  <path d="M0 -40 V-59 M0 -40 L14 -47" fill="none" stroke-width="3.2"/>
+  ${face(0,-27,6)}${dust(28,-24)}`);
+ART.ji=()=>G(`
+  <circle cx="0" cy="-42" r="37" fill="#bfe0c2"/><circle cx="0" cy="-42" r="30" fill="#fff"/>
+  <path d="M0 -42 V-58 M0 -42 H15" fill="none" stroke-width="3.6"/><circle cx="0" cy="-42" r="3" fill="${L}"/>${dust(30,-14)}`)+
+  `<g font-size="10" font-weight="800" fill="#4a382c" text-anchor="middle" stroke="none"><text x="0" y="-61">12</text><text x="23" y="-38">3</text><text x="0" y="-16">6</text><text x="-23" y="-38">9</text></g>`;
 ART.nugimasu=()=>G(`
   <rect x="-48" y="-22" width="54" height="22" fill="#cfc6ba"/>
   <path d="M-48 -11 h54 M-30 -22 v22 M-12 -22 v22" fill="none" stroke="#b5aa9c" stroke-width="2"/>
@@ -4078,8 +4100,8 @@ function openHold(h){
 }
 
 /* ============ BUILD 8: INSIDE THE HOUSE (Lia, Dec 19: enter it like the café, furnished one thing at a time) ============ */
-const HOUSE_NEEDS=['genkan','daidokoro','nagashi','nabe','osara','houchou','reizouko','toire','senmenjo','senmendai','ofuro','shinshitsu','futon','karendaa'];
-const BED_WORDS=['shinshitsu','futon','karendaa'];
+const HOUSE_NEEDS=['genkan','daidokoro','nagashi','nabe','osara','houchou','reizouko','toire','senmenjo','senmendai','ofuro','shinshitsu','futon','karendaa','tokei'];
+const BED_WORDS=['shinshitsu','futon','karendaa','tokei'];
 const HOUSE_ASK={
   genkan:['げんかんが ほしいです。',"I'd like an entryway, where shoes come off."],
   daidokoro:['だいどころが ほしいです。',"I'd like a kitchen."],
@@ -4094,7 +4116,8 @@ const HOUSE_ASK={
   ofuro:['おふろが ほしいです。',"I'd like a bath."],
   shinshitsu:['しんしつが ほしいです。',"I'd like a bedroom."],
   futon:['ふとんが ほしいです。',"I'd like a futon to sleep on."],
-  karendaa:['さいごに、カレンダーが ほしいです。',"Last of all, I'd like a calendar."],
+  karendaa:['カレンダーが ほしいです。',"I'd like a calendar."],
+  tokei:['さいごに、とけいが ほしいです。',"Last of all, I'd like a clock."],
 };
 const HOME_DONE=['いい いえに なりました！',"It's a lovely home now!"];
 const kitchenReady=()=>['daidokoro','nabe','osara','houchou'].every(learned);
@@ -4203,7 +4226,7 @@ const MONTH_KANA=['いちがつ','にがつ','さんがつ','しがつ','ごが�
 const MONTH_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DATE_KANA=['','ついたち','ふつか','みっか','よっか','いつか','むいか','なのか','ようか','ここのか','とおか','じゅういちにち','じゅうににち','じゅうさんにち','じゅうよっか','じゅうごにち','じゅうろくにち','じゅうしちにち','じゅうはちにち','じゅうくにち','はつか','にじゅういちにち','にじゅうににち','にじゅうさんにち','にじゅうよっか','にじゅうごにち','にじゅうろくにち','にじゅうしちにち','にじゅうはちにち','にじゅうくにち','さんじゅうにち','さんじゅういちにち'];
 const CAL_EVENTS=()=>['tanjoubi','gakkou','shigoto','oyogimasu','nemasu','tabemasu',...['kafe','densha','mise','eki','basu'].filter(learned)];
-const BED_IN={futon:{x:150,y:214,s:1.15}, karendaa:{x:92,y:132,s:.78}};
+const BED_IN={futon:{x:150,y:214,s:1.15}, karendaa:{x:92,y:132,s:.78}, tokei:{x:330,y:214,s:.62}};
 function bedroomScene(pop){
   const hr=new Date(now()).getHours(), night=hr<6||hr>=19;
   const at=id=>learned(id)?`<g class="cin${isDue(id)?' worn':''}${pop===id?' cpop':''}" data-bn="${id}" transform="translate(${BED_IN[id].x} ${BED_IN[id].y}) scale(${BED_IN[id].s})"><g class="art">${artOf(id)}</g></g>`:'';
@@ -4212,7 +4235,7 @@ function bedroomScene(pop){
     <rect x="236" y="26" width="120" height="84" rx="4" fill="${night?'#3d4a7a':'#cfe8f3'}" stroke="${L}" stroke-width="3"/><path d="M296 26 V110 M236 68 H356" stroke="${L}" stroke-width="2.6"/>
     ${night?`<path d="M330 40 a9 9 0 1 0 9 12 a7 7 0 1 1 -9 -12 z" fill="#ffd96b" stroke="${L}" stroke-width="2"/><circle cx="256" cy="44" r="2" fill="#fff"/><circle cx="274" cy="92" r="1.8" fill="#fff"/><circle cx="318" cy="88" r="2" fill="#fff"/>`:`<circle cx="262" cy="48" r="11" fill="#ffd96b" stroke="${L}" stroke-width="2.4"/>`}
     <rect x="0" y="176" width="400" height="64" fill="#dfe3a6"/><path d="M0 176 H400" stroke="${L}" stroke-width="3"/><path d="M130 176 V240 M260 176 V240 M0 208 H400" stroke="#c4c98a" stroke-width="2"/>
-    ${at('karendaa')}${at('futon')}
+    ${at('karendaa')}${at('futon')}${at('tokei')}
   </svg>`;
 }
 function openBedroom(pop){
@@ -4221,12 +4244,122 @@ function openBedroom(pop){
     <div class="roomwrap">${bedroomScene(pop)}</div>
     ${bedNeed?`<div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${artOf(who||'ie')}</svg></span><div class="wbtxt"><b${who?' lang="ja"':''}>${who?wordOf(who).kana:'Your house'}</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
       <button class="big go" id="bdNeed">Learn <span lang="ja">${wordOf(bedNeed).kana}</span></button>`:''}
-    ${learned('karendaa')?`<button class="big ${bedNeed?'alt':'go'}" id="bdCal" style="background:#ffe1b8">Look at the ${ui('calendar','karendaa')}</button>`:''}
+    ${learned('tokei')?`<button class="big ${bedNeed?'alt':'go'}" id="bdClock" style="background:#ffd1cc">${learned('ji')?'Set the '+ui('clock','tokei'):'Learn <span lang="ja">じ</span> to tell the time'}</button>`:''}
+    ${learned('karendaa')?`<button class="big ${bedNeed||learned('tokei')?'alt':'go'}" id="bdCal" style="background:#ffe1b8">Look at the ${ui('calendar','karendaa')}</button>`:''}
     <button class="big alt" id="bdHouse">Back inside the house</button>`,false);
   if(bedNeed){ $('bdNeed').onclick=()=>startLesson(bedNeed,'meet'); if(!pop) speak(ask[0]); }
   { const c=$('bdCal'); if(c) c.onclick=()=>openCalendar(true); }
+  { const c=$('bdClock'); if(c) c.onclick=()=>{ if(learned('ji')) openClock(true); else { cookBack={id:'ji',back:()=>openClock(true)}; startLesson('ji','meet'); } }; }
   $('bdHouse').onclick=()=>openHouse();
-  card.querySelectorAll('[data-bn]').forEach(g=>g.onclick=()=>{ const id=g.dataset.bn; if(isDue(id)) openRepair(id); else if(id==='karendaa') openCalendar(true); else openInfo(id); });
+  card.querySelectorAll('[data-bn]').forEach(g=>g.onclick=()=>{ const id=g.dataset.bn; if(isDue(id)) openRepair(id); else if(id==='karendaa') openCalendar(true); else if(id==='tokei'&&learned('ji')) openClock(true); else openInfo(id); });
+}
+/* ============ BUILD 12: THE ALARM CLOCK (a richer house; Lia: "maybe the alarm clock is part of the time game") ============ */
+// Replayable rounds of four: hear tomorrow's plan and set the alarm (tap the hour, or write it), or read the clock (pick or write).
+// Hours use only the number words she has learned; よじ, しちじ and くじ get a gentle note the first time.
+const HOUR_KANA=['','いちじ','にじ','さんじ','よじ','ごじ','ろくじ','しちじ','はちじ','くじ','じゅうじ','じゅういちじ','じゅうにじ'];
+const HOUR_NEED={1:['ichi'],2:['ni'],3:['san'],4:['yon'],5:['go'],6:['roku'],7:['nana'],8:['hachi8'],9:['kyuu'],10:['juu'],11:['juu','ichi'],12:['juu','ni']};
+const HOUR_ODD={4:'4 o\u2019clock is よじ, not よんじ',7:'7 o\u2019clock is しちじ, not ななじ',9:'9 o\u2019clock is くじ, not きゅうじ'};
+const HOUR_SLIP={4:'よんじ',7:'ななじ',9:'きゅうじ'};
+const hoursOk=()=>Object.keys(HOUR_NEED).map(Number).filter(n=>HOUR_NEED[n].every(learned));
+const CLOCK_PLANS=()=>['shigoto','gakkou','oyogimasu','tanjoubi',...['densha','kafe','eki'].filter(learned)].filter(x=>wordOf(x));
+const enOf=id=>esc(wordOf(id).en.split(/[,(]/)[0].trim());
+let clockR=null;
+function clockFace(h,tap,ring){
+  const nums=[...Array(12)].map((_,k)=>{ const n=k+1, a=(n*30-90)*Math.PI/180, x=(Math.cos(a)*72).toFixed(1), y=(Math.sin(a)*72).toFixed(1);
+    return `<g${tap?` data-h="${n}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="16" fill="${tap?'#fff7e8':'#fff'}" stroke="${tap?'#e2cfb4':'none'}" stroke-width="2"/><text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#4a382c">${n}</text></g>`; }).join('');
+  const a=((h||12)%12*30-90)*Math.PI/180;
+  return `<svg viewBox="-124 -140 248 262" class="clockface${ring?' ring':''}" role="img" aria-label="${h?h+' o\u2019clock':'an alarm clock'}" style="width:min(62vw,240px);display:block;margin:2px auto">
+    <g stroke="${L}" stroke-width="3.4" stroke-linecap="round"><path d="M-60 90 l-18 20 M60 90 l18 20" fill="none"/>
+    <circle cx="-68" cy="-98" r="22" fill="#f2c94c"/><circle cx="68" cy="-98" r="22" fill="#f2c94c"/><path d="M-14 -118 h28 M0 -118 v12" fill="none"/>
+    <circle cx="0" cy="0" r="104" fill="#f4a6a0"/><circle cx="0" cy="0" r="92" fill="#fff"/></g>
+    ${nums}
+    <g stroke="${L}" stroke-linecap="round">${h?`<path d="M0 0 L${(Math.cos(a)*42).toFixed(1)} ${(Math.sin(a)*42).toFixed(1)}" stroke-width="8"/>`:''}<path d="M0 0 V-60" stroke-width="4"/></g>
+    <circle cx="0" cy="0" r="6" fill="${L}"/></svg>`;
+}
+function ringBell(){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+    const t0=actx.currentTime, out=actx.createGain(); out.gain.value=.08; out.connect(actx.destination);
+    for(let k=0;k<10;k++){ const o=actx.createOscillator(), g=actx.createGain(), t=t0+k*.07; o.type='square'; o.frequency.value=k%2?1760:1568;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.005); g.gain.exponentialRampToValueAtTime(.001,t+.06); o.connect(g); g.connect(out); o.start(t); o.stop(t+.07); }
+  }catch(e){}
+}
+function newClockRound(){
+  const hs=hoursOk().sort(()=>Math.random()-.5), plans=CLOCK_PLANS().sort(()=>Math.random()-.5);
+  clockR={q:[0,1,2,3].map(k=>({type:k%2?'read':'set',h:hs[k%hs.length],plan:plans[k%plans.length]})),i:0,clean:0,miss:false};
+}
+function openClock(again){
+  if(hoursOk().length<3){ keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Clock','tokei')}</span>${closeBtn}</div>
+    ${clockFace(7,false)}<div class="prompt">To tell the time, you need number words like <span lang="ja">いち</span>, <span lang="ja">に</span> and <span lang="ja">さん</span>.</div>
+    <div class="note">Learn three or more of them at the shop, then come back.</div><button class="big alt" id="ckBed">Back to the bedroom</button>`,false);
+    $('ckBed').onclick=()=>openBedroom(); return; }
+  if(again||!clockR) newClockRound(); clockAsk();
+}
+const clockHead=()=>`<div class="ctop"><span class="step">${ui('Clock','tokei')} · ${clockR.i+1} of ${clockR.q.length}</span>${closeBtn}</div>`;
+const clockLine=q=>`あした、${wordOf(q.plan).kana}！ ${HOUR_KANA[q.h]}に おきます。`;
+function clockAsk(){
+  const R=clockR, q=R.q[R.i], hk=HOUR_KANA[q.h], showEn=((S.clock&&S.clock.rounds)||0)<3; let tries=0;
+  if(q.type==='set'){ const line=clockLine(q);
+    keepIn=true; openSheet(`${clockHead()}
+      <div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap;margin:2px 0 4px"><span class="wbpic" style="width:64px;flex:none"><svg viewBox="-50 -84 100 96" class="fit">${artOf(q.plan)}</svg></span>
+        <div style="flex:1;min-width:0;text-align:left"><button class="hear" id="ckQ" lang="ja" style="font-size:17px;white-space:normal;text-align:left;line-height:1.35">${line}</button>${showEn?`<div style="font-size:13px;color:var(--soft);margin-top:3px">Tomorrow: ${enOf(q.plan)}! I get up at ${q.h} o\u2019clock.</div>`:''}</div></div>
+      <div class="prompt">Set the alarm: tap the hour.</div>
+      <div id="ckFace">${clockFace(null,true)}</div>
+      <div class="note" id="note"></div>
+      <div class="row"><button class="link" id="ckWrite">Write the time instead</button></div>`,false);
+    speak(line); $('ckQ').onclick=()=>speak(line);
+    card.querySelectorAll('[data-h]').forEach(g=>g.onclick=()=>{ const n=+g.dataset.h; if(n===q.h) return clockRight(q);
+      R.miss=true; tries++; g.querySelector('circle').setAttribute('fill','#efe4e4'); speak(hk);
+      setNoteHTML(tries===1?`Listen again: <span lang="ja">${hk}</span>.`:`<span lang="ja">${hk}</span> is ${q.h} o\u2019clock.`,'warm'); });
+  } else {
+    const opts=[q.h,...hoursOk().filter(n=>n!==q.h).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    keepIn=true; openSheet(`${clockHead()}
+      <div id="ckFace">${clockFace(q.h,false)}</div>
+      <div class="prompt"><button class="hear" id="ckQ" lang="ja">なんじですか？</button>${showEn?'<br><small>What time is it?</small>':''}</div>
+      <div class="row">${opts.map(n=>`<button class="choice" lang="ja" data-o="${n}">${HOUR_KANA[n]}</button>`).join('')}</div>
+      <div class="note" id="note"></div>
+      <div class="row"><button class="link" id="ckWrite">Write it instead</button></div>`,false);
+    speak('なんじですか'); $('ckQ').onclick=()=>speak('なんじですか');
+    card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.o; if(n===q.h){ b.classList.add('yes'); return clockRight(q); }
+      R.miss=true; b.classList.add('no'); b.disabled=true; speak(HOUR_KANA[n]); setNoteHTML(`That one is ${n} o\u2019clock. Look where the short hand points.`,'warm'); });
+  }
+  $('ckWrite').onclick=()=>clockWrite(q);
+}
+function clockWrite(q){
+  const R=clockR, hk=HOUR_KANA[q.h], ans={id:'ji',kana:hk,alt:[],kanji:[q.h+'時']}; let tries=0; typed='';
+  keepIn=true; openSheet(`${clockHead()}
+    ${q.type==='set'?`<div class="prompt"><button class="hear" id="ckQ" lang="ja" style="font-size:17px;white-space:normal">${clockLine(q)}</button><br>Write the time you get up.</div>`:`<div id="ckFace">${clockFace(q.h,false)}</div><div class="prompt">Write the time.</div>`}
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="note" id="note"></div>
+    <div class="row"><button class="link" id="ckPick">${q.type==='set'?'Tap the clock instead':'Pick it instead'}</button></div>`,(kata=false,!phoneKb));
+  wireField(); { const b=$('ckQ'); if(b){ speak(clockLine(q)); b.onclick=()=>speak(clockLine(q)); } }
+  $('ckPick').onclick=()=>clockAsk();
+  autoW={...ans,alt:HOUR_SLIP[q.h]?[HOUR_SLIP[q.h]]:[]}; hintTarget=hk;
+  onSubmit=t=>{ const h=toHira(clean(t||''));
+    if(h===hk) return clockRight(q);
+    if(h===HOUR_SLIP[q.h]){ R.miss=true; return clockRight(q,`They say it back: <span lang="ja">${hk}</span>. ${HOUR_ODD[q.h]}.`); }
+    R.miss=true; tries++; hintAfterMiss(tries); setNoteHTML(promptFor(ans,t,Math.min(tries,3)).html,'warm'); };
+}
+function clockRight(q,note){
+  onSubmit=null; const R=clockR, hk=HOUR_KANA[q.h], c=S.clock||(S.clock={});
+  if(!R.miss) R.clean++; R.miss=false;
+  enc('ji','clock'); enc('tokei','clock'); HOUR_NEED[q.h].forEach(x=>enc(x,'clock')); if(q.type==='set') enc(q.plan,'clock');
+  card.querySelectorAll('[data-h],[data-o]').forEach(b=>b.onclick=null);
+  const f=$('ckFace'); if(f) f.innerHTML=clockFace(q.h,false,q.type==='set'); if(q.type==='set') ringBell();
+  const odd=!note&&HOUR_ODD[q.h]&&!(c.odd&&c.odd[q.h]); if(HOUR_ODD[q.h]){ (c.odd||(c.odd={}))[q.h]=1; } save();
+  speak(hk);
+  setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${hk}</span>${note?'<br>'+note:odd?`<br><small>A special one: ${HOUR_ODD[q.h]}.</small>`:''}`,'good');
+  setTimeout(()=>{ R.i++; if(R.i<R.q.length) clockAsk(); else clockDone(); },note||odd?2800:1500);
+}
+function clockDone(){
+  const R=clockR, c=S.clock||(S.clock={}); c.rounds=(c.rounds||0)+1; save();
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Clock','tokei')} · all done!</span>${closeBtn}</div>
+    <div id="ckFace">${clockFace(R.q[0].h,false,true)}</div>
+    <div class="prompt" lang="ja">ジリリリ！ おはよう！</div>
+    <div class="note">${R.clean} of ${R.q.length} right on the first try.</div>
+    <button class="big go" id="ckAgain">Play again</button>
+    <button class="big alt" id="ckBed">Back to the bedroom</button>`,false);
+  ringBell(); setTimeout(()=>speak('おはよう'),700);
+  $('ckAgain').onclick=()=>openClock(true); $('ckBed').onclick=()=>openBedroom();
 }
 let calR=null;
 function newCalRound(){
@@ -4617,7 +4750,7 @@ function shopGame(buying){
     const need=['kudasai','hitotsu'].filter(id=>!learned(id));
     openSheet(`<div class="ctop"><span class="step">The shop</span>${closeBtn}</div>
       <div class="pic">${pictureSVG('mise')}</div>
-      <div class="prompt">Customers will ask for things like <span lang="ja">パン ひとつ ください</span>. Learn these words to open the shop:</div>
+      <div class="prompt">Customers will ask for things like <span lang="ja">パンを ひとつ ください</span>. Learn these words to open the shop:</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${need.map(id=>`<button class="choice" data-learn="${id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${W[id].en}">${pictureSVG(id)}</button>`).join('')}</div>`,false);
     card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
     return;
@@ -4629,14 +4762,14 @@ function shopGame(buying){
     const who=nextCustomer();
     const item=pickSell();
     const counts=COUNTERS.filter(learned), cid=counts[Math.floor(Math.random()*counts.length)], n=COUNTERS.indexOf(cid)+1;
-    const line=`${item.kana} ${W[cid].kana} ください`;
+    const line=`${item.kana}を ${W[cid].kana} ください`;   // build 12 (Amelia): the shop shows and says the full polite line
     let basket=0, missed=false; const taken=[];
     const scene=state=>`${KCSS}<svg viewBox="0 20 320 282" style="width:100%;max-height:46vh" class="${state||''}" id="counter">
       <rect x="-10" y="0" width="340" height="310" fill="#fdf3e1"/>
       <path d="M-10 20 H330 V48 ${[...Array(12)].map(()=>'q-14 12 -28.3 0').join(' ')} Z" fill="#f7a8c0" stroke="${L}" stroke-width="3"/>
       <g transform="translate(38 238) scale(${1.05*(CSCALE[who]||1)})"><g class="comein"><g class="cust" style="transform-box:fill-box;transform-origin:50% 100%"><g class="art">${ART[who]()}</g></g></g></g>
       <g class="bub" id="sBub" stroke="${L}" stroke-width="3" stroke-linejoin="round"><path d="M110 58 h170 a14 14 0 0 1 14 14 v42 a14 14 0 0 1 -14 14 h-140 l-62 30 l40 -30 h-8 a14 14 0 0 1 -14 -14 v-42 a14 14 0 0 1 14 -14z" fill="#fff"/>
-        <text x="195" y="88" text-anchor="middle" font-size="${[...(item.kana+W[cid].kana)].length>8?17:20}" font-weight="800" fill="${L}" stroke="none" lang="ja">${item.kana} ${W[cid].kana}</text>
+        <text x="195" y="88" text-anchor="middle" font-size="${[...(item.kana+W[cid].kana)].length>7?17:20}" font-weight="800" fill="${L}" stroke="none" lang="ja">${item.kana}を ${W[cid].kana}</text>
         <text x="195" y="114" text-anchor="middle" font-size="18" font-weight="800" fill="${L}" stroke="none" lang="ja">ください</text></g>
       <rect x="-10" y="236" width="340" height="26" rx="6" fill="#e7c9a0" stroke="${L}" stroke-width="3"/>
       <rect x="-10" y="262" width="340" height="40" fill="#c99a6b" stroke="${L}" stroke-width="3"/>
@@ -4656,7 +4789,7 @@ function shopGame(buying){
     $('sGive').onclick=()=>{
       // playtest (v5): a double tap used to hand the order over twice and skip a customer, so a served order locks its own buttons
       if(basket===n){ $('sGive').disabled=true; $('sLess').disabled=true; card.querySelectorAll('[data-item]').forEach(g=>g.onclick=null);
-        [item.id,cid,'kudasai'].forEach(x=>enc(x,'shop')); $('counter').classList.add('happy'); speak(W[cid].kana); setTimeout(()=>ring(who,item,cid,n,missed),900); }
+        [item.id,cid,'kudasai'].forEach(x=>enc(x,'shop')); lenc('p_wo','shop'); $('counter').classList.add('happy'); speak(W[cid].kana); setTimeout(()=>ring(who,item,cid,n,missed),900); }
       else { missed=true; const sv=$('counter'); sv.classList.add('tilt'); setTimeout(()=>sv.classList.remove('tilt'),700);
         speak(W[cid].kana); setNoteHTML(`They asked for <b lang="ja">${W[cid].kana}</b>: that's ${n}. Count again.`,'warm'); }
     };
@@ -4742,9 +4875,9 @@ function buyGame(){
     const who=nextCustomer();
     const item=pickSell();
     const counts=COUNTERS.filter(learned), cid=counts[Math.floor(Math.random()*counts.length)], n=COUNTERS.indexOf(cid)+1;
-    const line=`${item.kana} ${W[cid].kana} ください`, ans={kana:line.replace(/ /g,''),alt:[`${item.kana}を${W[cid].kana}ください`],kanji:[]};
+    const line=`${item.kana}を ${W[cid].kana} ください`, bare=`${item.kana}${W[cid].kana}ください`, ans={kana:line.replace(/ /g,''),alt:[bare],kanji:[]};
     let missed=false, tries=0;
-    const tiles=[item.kana,...COUNTERS.filter(learned).map(c=>W[c].kana),'ください',...SELL.filter(x=>x!==item.id&&learned(x)).slice(0,1).map(x=>W[x].kana)].sort(()=>Math.random()-.5);
+    const tiles=[item.kana,'を',...COUNTERS.filter(learned).map(c=>W[c].kana),'ください',...SELL.filter(x=>x!==item.id&&learned(x)).slice(0,1).map(x=>W[x].kana)].sort(()=>Math.random()-.5);
     openSheet(`<div class="ctop"><span class="step">Go shopping · trip ${i+1} of ${ROUND}</span>${closeBtn}</div>
       <div style="display:flex;align-items:center;gap:10px">
         <svg viewBox="-50 -90 100 100" style="width:96px;flex:none" id="keeper"><g class="art">${ART[who]()}</g></svg>
@@ -4759,9 +4892,38 @@ function buyGame(){
     card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>addTyped(b.dataset.t));
     autoW=ans; hintTarget=ans.kana;
     onSubmit=t=>{
-      if(check(ans,t).ok){ onSubmit=null; [item.id,cid,'kudasai'].forEach(x=>enc(x,'shopping')); speak(line); setTimeout(()=>pay(who,item,n,missed),1500); return; }
+      if(check(ans,t).ok){ onSubmit=null; [item.id,cid,'kudasai'].forEach(x=>enc(x,'shopping'));
+        const dropped=!toHira(clean(t||'')).includes('を'); if(!dropped) lenc('p_wo','shopping');
+        const then=()=>i%2===0?bagAsk(who,()=>pay(who,item,n,missed)):pay(who,item,n,missed);
+        if(dropped){ speak(line+'、ですね'); setNoteHTML(`<span lang="ja">${line}、ですね！</span><br>They said it back with <span lang="ja">を</span>, which comes right after the thing you want.`,'good'); setTimeout(then,3200); }
+        else { speak(line); setTimeout(then,1500); }
+        return; }
       tries++; missed=true; typed=''; const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; showTyped(); if(!phoneKb) cands(); hintAfterMiss(tries);
-      setNoteHTML(tries===1?`Start with what it is (<b lang="ja">${item.kana}</b>), then how many, then <b lang="ja">ください</b>.`:`Try <b lang="ja">${line}</b>.`,'warm'); };
+      setNoteHTML(tries===1?`Start with what it is (<b lang="ja">${item.kana}</b>) and <b lang="ja">を</b>, then how many, then <b lang="ja">ください</b>.`:`Try <b lang="ja">${line}</b>.`,'warm'); };
+  }
+  // build 12 (Genki amendment 3, staff-script listening): the clerk asks about a bag; any answer is fine.
+  // The English under it fades after three answers, like the meat question at the cafe.
+  function bagAsk(who,then){
+    const st=S.staff||(S.staff={}), showEn=(st.fukuro||0)<3, Q='ふくろは いりますか？';
+    const opts=[['はい、おねがいします','Yes, please.'],['いいえ、だいじょうぶです',"No, I'm fine."]];
+    openSheet(`<div class="ctop"><span class="step">Go shopping · the bag</span>${closeBtn}</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg viewBox="-50 -90 100 100" style="width:96px;flex:none"><g class="art">${ART[who]()}</g></svg>
+        <button class="hear" id="fkQ" lang="ja" style="font-size:20px">${Q}</button></div>
+      ${showEn?'<div class="en">Do you need a bag?</div>':'<button class="link" id="fkEn">What did they say?</button><div class="en" id="fkTx" hidden>Do you need a bag?</div>'}
+      <div class="row" style="flex-wrap:wrap">${opts.map(([j,e],k)=>`<button class="choice" data-f="${k}" style="display:grid;gap:2px"><span lang="ja">${j}</span>${showEn?`<small>${e}</small>`:''}</button>`).join('')}</div>
+      <div class="fieldwrap">${fieldHTML()}</div>
+      <div class="note" id="note">Pick an answer, or write はい or いいえ.</div>`,(kata=false,!phoneKb));
+    wireField(); speak(Q); $('fkQ').onclick=()=>speak(Q);
+    { const e=$('fkEn'); if(e) e.onclick=()=>{ e.hidden=true; $('fkTx').hidden=false; }; }
+    let done=false;
+    const answer=k=>{ if(done) return; done=true; onSubmit=null; st.fukuro=(st.fukuro||0)+1; save(); speak(opts[k][0]);
+      card.querySelectorAll('[data-f]').forEach(b=>{ b.disabled=true; if(+b.dataset.f===k) b.classList.add('yes'); });
+      setNoteHTML(k===0?'<span lang="ja">はい、どうぞ！</span> Into the bag it goes.':'<span lang="ja">はい！</span> No bag needed.','good'); setTimeout(then,1600); };
+    card.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>answer(+b.dataset.f));
+    autoW={id:'fukuro',kana:'はい',alt:['いいえ','はいおねがいします','いいえだいじょうぶです'],kanji:[]}; hintTarget='はい';
+    onSubmit=t=>{ const x=toHira(clean(t||'')).replace(/[、。]/g,''); if(x.startsWith('はい')) return answer(0); if(x.startsWith('いいえ')) return answer(1);
+      setNoteHTML('Write <span lang="ja">はい</span> (yes) or <span lang="ja">いいえ</span> (no).','warm'); };
   }
   function pay(who,item,n,missed){
     const band0=bandOf(), band=band0&&band0.filter(x=>x.yen<=wallet());
@@ -4995,6 +5157,8 @@ function addServe(id){ if(!learned(id)) return ''; const before=heartsOf(id); se
   if(after>before&&after>=HEARTS&&heartRequest(id)) return ` ${wordOf(id).kana} adores your cafe! ♥♥♥♥♥ A special letter is on its way.`;
   if(after>before) return after>=HEARTS?` ${wordOf(id).kana} adores your cafe! ♥♥♥♥♥`:` ${wordOf(id).kana} likes you a little more ♥ ${miniHearts(id)}`;
   return ` <span style="white-space:nowrap"><span lang="ja">${wordOf(id).kana}</span> ${miniHearts(id)}</span>`; }
+// build 12: a sentence reply to a letter fills the sender's next heart all at once
+function addHeart(id){ if(!learned(id)) return ''; const h=heartsOf(id); if(h<HEARTS) serves()[id]=(h+1)*HEART_EVERY-1; return addServe(id); }
 function nextCustomer(){
   // the penguin drops by more often while his iced-drink moment is waiting to happen
   if(lastCustomer!=='pengin'&&learned('pengin')&&learned('yuki')&&learned('kafe')&&!learned('koori')&&!moments().icedDrink&&Math.random()<.35) return lastCustomer='pengin';
@@ -5279,9 +5443,10 @@ function openLetter(i){
       ${l.kind==='sun'||(learned(l.want)&&!l.done&&l.kind!=='recipe')?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
       <div class="sign"><span>${t.sign}</span><span class="pic" style="width:64px">${pictureSVG(l.from)}</span></div></div>
     <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}<button class="hear" id="backMail" style="background:var(--butter)">Back to the mailbox</button></div>
-    ${l.kind==='recipe'?`<button class="big go" id="lCook">Cook it in the kitchen</button>`:l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">I know this one. Show them!</button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
+    ${l.kind==='recipe'?`<button class="big go" id="lCook">Cook it in the kitchen</button>`:l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">I know this one. Show them!</button><button class="big alt" id="lReply" style="background:#ffe1ea">Write back with a sentence <span style="color:#f47c95">♥</span></button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
   $('backMail').onclick=()=>openMail();
   const b=$('lGo'); if(b) b.onclick=()=>{ if(learned(l.want)) letterAnswer(l,i); else startLesson(l.want,'meet'); };
+  { const r=$('lReply'); if(r) r.onclick=()=>letterReply(l,i); }
   { const c=$('lCook'); if(c) c.onclick=()=>{ l.done=true; save(); openCook(l.want,0); }; }
 }
 // playtest P3: a letter could be answered without reading it (the picture and the button gave the word away).
@@ -5315,6 +5480,39 @@ function letterAnswer(l,i,mode){
   });
   $('lWrite').onclick=()=>letterAnswer(l,i,'write');
 }
+// build 12 (Amelia's ruling 3): write back with a sentence, 「たまごを どうぞ」 (here's the egg). Answering with the word stays
+// the easy way; the sentence earns an extra heart. A reply without を still works, and the sender reads it back with を.
+function letterReply(l,i){
+  const w=wordOf(l.want), from=wordOf(l.from), Wk=w.kana, full=Wk+'を どうぞ', H=x=>toHira(x), first=!lLearned('c_douzo');
+  const t=letterText(l); let tries=0; typed=''; currentWord=w;
+  const extra=WORDS.filter(x=>x.id!==l.want&&learned(x.id)&&x.kana!==Wk).sort(()=>Math.random()-.5).slice(0,1).map(x=>x.kana);
+  const tiles=[Wk,'を','どうぞ','が',...extra].sort(()=>Math.random()-.5);
+  openSheet(`<div class="ctop"><span class="step">Write back to <span lang="ja">${from.kana}</span></span>${closeBtn}</div>
+    <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja" style="padding:8px 14px">${t.html}</div>
+    <div class="prompt">Hand it over with a note: what it is, then <span lang="ja">を どうぞ</span> (here you go).</div>
+    ${first?`<div class="note">Like this, for an egg: <button class="hear" data-say="たまごを どうぞ" lang="ja">たまごを どうぞ</button></div>`:''}
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px">${tiles.map(x=>`<button class="choice" lang="ja" data-t="${x}" style="font-size:17px;padding:6px 10px">${x}</button>`).join('')}</div>
+    <div class="note" id="note"></div>
+    <div class="row"><button class="link" id="rBack">Back to the letter</button></div>`,(kata=isKata(Wk[0]),!phoneKb));
+  wireField(); card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>addTyped(b.dataset.t));
+  $('rBack').onclick=()=>openLetter(i);
+  autoW={id:'reply',kana:H(Wk+'をどうぞ'),alt:[H(Wk+'どうぞ'),H(Wk+'がどうぞ'),Wk+'をどうぞ'],kanji:[]}; hintTarget=Wk+'をどうぞ';
+  onSubmit=text=>{
+    const h=H(clean(text||'')), ok=h===H(Wk+'をどうぞ'), loose=h===H(Wk+'どうぞ')||h===H(Wk+'がどうぞ');
+    if(ok||loose){ onSubmit=null; enc(l.want,'letter'); if(learned(l.from)) enc(l.from,'letter');
+      if(first) lLearn('c_douzo',[Wk,'を','どうぞ']); else lenc('c_douzo','letter');
+      if(ok){ if(!lLearned('p_wo')) lLearn('p_wo',[Wk,'を','どうぞ']); else lenc('p_wo','letter'); }
+      speak(full); setNoteHTML('<span class="okmark">✓</span><span lang="ja">'+full+'</span>','good');
+      const ls=letters().filter(x=>x.want===l.want&&!x.done&&x.kind!=='recipe'); ls.forEach(x=>{x.done=true;x.read=true}); save();
+      const heart=addHeart(l.from);
+      setTimeout(()=>{ closeSheet(); render(); scrollToThing(l.want);
+        setTimeout(()=>toast(from.kana,(loose?`They read it as <span lang="ja">${full}</span>: <span lang="ja">を</span> goes right after the thing. `:'')+'Your note made them so happy!'+heart,'ありがとう！ うれしい！'),900); },1200);
+      return; }
+    tries++; typed=''; { const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; } showTyped(); if(!phoneKb) cands(); hintAfterMiss(tries);
+    setNoteHTML(tries===1?'Say what they want, then <span lang="ja">を どうぞ</span>.':`Try <b lang="ja">${full}</b>.`,'warm');
+  };
+}
 // one envelope: the sender's little picture as the stamp, and their name
 function envHTML(l,i){ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${l.kind==='ending'?'みんな':f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; }
 /* ============ BUILD 9: TELL THE VILLAGE (grammar proposal steps 3 and 4; Lia approved the first step Dec 18, build 9 Dec 19) ============ */
@@ -5324,13 +5522,16 @@ function envHTML(l,i){ const f=wordOf(l.from); return `<button class="choice env
 const LITTLE=[
   {id:'p_ga',    kana:'が',    en:'comes right after who is doing it', odd:['を','に']},
   {id:'p_wo',    kana:'を',    en:'comes right after the thing something is done to', odd:['が','に']},
+  {id:'p_ni',    kana:'に',    en:'comes right after the place someone goes to (カフェに いきます: goes to the cafe)', odd:['で','を']},
+  {id:'p_de',    kana:'で',    en:'comes right after the place where something happens (カフェで たべます: eats at the cafe)', odd:['に','を']},
+  {id:'c_douzo', kana:'どうぞ', en:'here you go (said as you hand something over)', odd:['ください','です']},
   {id:'p_masen', kana:'ません', en:"the ending that says they don't (たべません: doesn't eat)", odd:['ます','です']},
 ];
 const LW=Object.fromEntries(LITTLE.map(x=>[x.id,x]));
 const lLearned=id=>!!(S.little&&S.little[id]);
 function lenc(id,ctx){ if(!lLearned(id)) return; const e=(S.enc||(S.enc={}))[id]||(S.enc[id]={n:0,c:{}}); e.n++; e.c[ctx]=(e.c[ctx]||0)+1; save(); }
 function lLearn(id,ex){ (S.little||(S.little={}))[id]={learnedAt:now(),ex}; lenc(id,'tell'); save(); }
-const PARTS=['が','を','に','は','です'];
+const PARTS=['が','を','に','で','へ','は','です'];
 const lineText=toks=>toks.length===2?toks.join(' '):toks.reduce((a,t,i)=>a+t+(i<toks.length-1&&PARTS.includes(t)?' ':''),'');
 const lineHTML=(toks,hit,gap)=>toks.map((t,i)=>i===hit?(gap?'<span class="gap">&nbsp;</span>':`<span class="hit">${t}</span>`):t).reduce((a,t,i)=>a+t+(i<toks.length-1&&PARTS.includes(toks[i])?' ':''),'');
 function openLittle(id,back){
@@ -5380,7 +5581,7 @@ function openShelf(){
   openSheet(`<div class="ctop"><span class="step">Little words</span>${closeBtn}</div>
     ${ids.length?`<div class="prompt">The little words you have learned</div>
     <div class="row" style="flex-wrap:wrap">${ids.map(x=>`<button class="choice" lang="ja" data-lw="${x.id}">${x.kana}</button>`).join('')}</div>`
-    :'<div class="note">Little words like <span lang="ja">が</span> and <span lang="ja">を</span> come when you tell a resident to do something.</div>'}`,false);
+    :'<div class="note">Little words like <span lang="ja">が</span>, <span lang="ja">を</span> and <span lang="ja">に</span> come when you tell a resident to do something, and <span lang="ja">どうぞ</span> when you write back to a letter.</div>'}`,false);
   card.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>openLittle(b.dataset.lw,openShelf));
 }
 const TELL_SWIM=['koi','sakana','ahiru','kame'], FISHY=['koi','sakana'];
@@ -5391,8 +5592,14 @@ const canTell=id=>TELLERS().includes(id)&&learned(id)&&!!placeOf(id)&&!insideOf(
 function verbsFor(id){
   if(asleep(id)) return ['okimasu'];
   const vs=[]; if(TELL_SWIM.includes(id)&&motionOf(id,placeOf(id))==='swim') vs.push('oyogimasu');
-  vs.push('nemasu','tabemasu'); if(!FISHY.includes(id)) vs.push('nomimasu'); return vs;
+  vs.push('nemasu','tabemasu'); if(!FISHY.includes(id)) vs.push('nomimasu');
+  if(lLearned('p_ga')&&!FISHY.includes(id)&&tellPlaces(id).length) vs.push('ikimasu');
+  return vs;
 }
+// build 12 (Amelia's grammar order: に and で with places come next): residents go to a place, or eat, drink and sleep there
+const TELL_PLACES=['ie','kafe','eki','mise','panya','ginkou','hoteru','kapuseru','naya','umaya','ido','ike'];
+const tellPlaces=id=>TELL_PLACES.filter(p=>p!==id&&wordOf(p)&&learned(p)&&!!placeOf(p)&&!insideOf(p));
+const AT_VERBS=['tabemasu','nomimasu','nemasu'];
 let tellId=null, tellKind='', tellUntil=0;
 const telling=id=>tellId===id&&Date.now()<tellUntil;
 function perform(id,kind,ms){ tellId=id; tellKind=kind; tellUntil=Date.now()+ms; render();
@@ -5410,13 +5617,27 @@ function tellBuild(id,v){
   const loves=LOVES[id]||[];
   const objs=(FOOD_FOR[v]||[]).filter(x=>wordOf(x)&&learned(x)&&placeOf(x)&&!insideOf(x)&&x!==id).sort((a,b)=>loves.includes(b)-loves.includes(a)).slice(0,2);
   const negOn=lLearned('p_masen')||(S.told||0)>=3;
-  const firstGa=!lLearned('p_ga'), firstWo=!firstGa&&objs.length&&!lLearned('p_wo'), firstNeg=!firstGa&&!firstWo&&negOn&&!lLearned('p_masen');
+  const isGo=v==='ikimasu', places=lLearned('p_ga')&&!FISHY.includes(id)&&(isGo||AT_VERBS.includes(v))?tellPlaces(id).sort(()=>Math.random()-.5).slice(0,2):[];
+  const P0=places.length?wordOf(places[0]).kana:'';
+  const firstGa=!lLearned('p_ga'), firstNi=!firstGa&&isGo&&!lLearned('p_ni');
+  const firstWo=!firstGa&&!isGo&&objs.length&&!lLearned('p_wo'), firstNeg=!firstGa&&!firstNi&&!firstWo&&negOn&&!lLearned('p_masen');
   const O0=objs.length?wordOf(objs[0]).kana:'';
-  const model=firstGa?[N,'が',VM]:firstWo?[N,'が',O0,'を',VM]:firstNeg?[N,'が',VN]:null;
+  const model=firstGa?[N,'が',VM]:firstNi?[N,'が',P0,'に',VM]:firstWo?[N,'が',O0,'を',VM]:firstNeg?[N,'が',VN]:null;
   // every line that makes sense, and what the village does with it
   const acts={};
   for(const [vf,neg] of [[VM,false],...(negOn?[[VN,true]]:[])]){
-    acts[H(N+'が'+vf)]={who:id,neg,ga:1,toks:[N,'が',vf]}; acts[H(N+'は'+vf)]={who:id,neg,wa:1,toks:[N,'は',vf]}; acts[H(N+vf)]={who:id,neg,bare:1,toks:[N,vf]};
+    // a line that leaves out が still works: the resident says it back with が (Amelia's ruling 7: recast, no marks)
+    acts[H(N+'が'+vf)]={who:id,neg,ga:1,toks:[N,'が',vf]}; acts[H(N+'は'+vf)]={who:id,neg,wa:1,toks:[N,'は',vf]}; acts[H(N+vf)]={who:id,neg,bare:1,toks:[N,'が',vf]};
+    for(const pl of places){ const P=wordOf(pl).kana, pt=isGo?'に':'で', other=isGo?'で':'に', fixed=[N,'が',P,pt,vf], k=isGo?'ni':'de';
+      acts[H(N+'が'+P+pt+vf)]={who:id,place:pl,neg,ga:1,[k]:1,toks:fixed};
+      acts[H(P+pt+N+'が'+vf)]={who:id,place:pl,neg,ga:1,[k]:1,flip:1,toks:[P,pt,N,'が',vf]};
+      acts[H(N+'は'+P+pt+vf)]={who:id,place:pl,neg,wa:1,[k]:1,toks:[N,'は',P,pt,vf]};
+      acts[H(N+P+pt+vf)]={who:id,place:pl,neg,bare:1,[k]:1,toks:fixed};
+      acts[H(N+'が'+P+vf)]={who:id,place:pl,neg,ga:1,fix:pt,toks:fixed};
+      acts[H(N+'が'+P+other+vf)]={who:id,place:pl,neg,ga:1,fix:pt,toks:fixed};
+      if(isGo){ acts[H(N+'が'+P+'へ'+vf)]={who:id,place:pl,neg,ga:1,he:1,toks:[N,'が',P,'へ',vf]};
+        acts[H(P+'が'+N+'に'+vf)]={who:pl,obj:id,neg,silly:'place',toks:[P,'が',N,'に',vf]}; }
+    }
     for(const o of objs){ const O=wordOf(o).kana;
       acts[H(N+'が'+O+'を'+vf)]={who:id,obj:o,neg,ga:1,wo:1,toks:[N,'が',O,'を',vf]};
       acts[H(N+'は'+O+'を'+vf)]={who:id,obj:o,neg,wa:1,wo:1,toks:[N,'は',O,'を',vf]};
@@ -5425,14 +5646,14 @@ function tellBuild(id,v){
       acts[H(N+'を'+O+'が'+vf)]={who:o,obj:id,neg,silly:1,toks:[N,'を',O,'が',vf]};
     }
   }
-  const canon=model||[N,'が',VM], keys=Object.keys(acts);
-  const tiles=[N,'が','を',...objs.map(x=>wordOf(x).kana),VM,...(negOn?[VN]:[])].sort(()=>Math.random()-.5);
+  const canon=model||(isGo&&P0?[N,'が',P0,'に',VM]:[N,'が',VM]), keys=Object.keys(acts);
+  const tiles=[N,'が',...(objs.length?['を']:[]),...(places.length?[isGo?'に':'で']:[]),...objs.map(x=>wordOf(x).kana),...places.map(x=>wordOf(x).kana),VM,...(negOn?[VN]:[])].sort(()=>Math.random()-.5);
   let tries=0;
   typed='';
   openSheet(`<div class="ctop"><span class="step">Tell the village</span>${closeBtn}</div>
     <div class="row" style="align-items:center;gap:8px;justify-content:center;flex-wrap:nowrap"><span class="pic picq" id="tellPic" style="width:84px;flex:none">${pictureSVG(id)}</span><span class="wbpic" style="width:56px;flex:none">${pictureSVG(v)}</span></div>
-    <div class="prompt">Tell <span lang="ja">${N}</span>: <b lang="ja">${vw.kana}</b>${objs.length?`<br><small>Name something nearby with <span lang="ja">を</span>, if you like.</small>`:''}</div>
-    ${model?`<div class="note">${firstGa?'Say who, then the little word <b lang="ja">が</b>, then what they do:':firstWo?'Say what, with <b lang="ja">を</b> after it:':'To say they don\u2019t, end with <b lang="ja">ません</b>:'} <button class="hear" data-say="${lineText(model)}" lang="ja">${lineText(model)}</button></div>`:''}
+    <div class="prompt">Tell <span lang="ja">${N}</span>: <b lang="ja">${vw.kana}</b>${isGo?`<br><small>Say where with <span lang="ja">に</span>.</small>`:objs.length?`<br><small>Name something nearby with <span lang="ja">を</span>, if you like.</small>`:''}${places.length&&!isGo?`<br><small>Or say where with <span lang="ja">で</span>, if you like.</small>`:''}</div>
+    ${model?`<div class="note">${firstGa?'Say who, then the little word <b lang="ja">が</b>, then what they do:':firstNi?'Say the place, with <b lang="ja">に</b> after it:':firstWo?'Say what, with <b lang="ja">を</b> after it:':'To say they don\u2019t, end with <b lang="ja">ません</b>:'} <button class="hear" data-say="${lineText(model)}" lang="ja">${lineText(model)}</button></div>`:''}
     <div class="fieldwrap">${fieldHTML()}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px">${tiles.map(t=>`<button class="choice" lang="ja" data-t="${t}" style="font-size:17px;padding:6px 10px">${t}</button>`).join('')}</div>
     <div class="note" id="note"></div>
@@ -5445,16 +5666,21 @@ function tellBuild(id,v){
   const clearTry=()=>{ typed=''; const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; showTyped(); if(!phoneKb) cands(); };
   onSubmit=t=>{
     const h=H(clean(t)), a=acts[h];
-    if(a){ onSubmit=null; return doTell(id,v,a,{firstGa,firstWo,firstNeg}); }
+    if(a){ onSubmit=null; return doTell(id,v,a,{firstGa,firstWo,firstNeg,firstNi}); }
     tries++; clearTry(); hintAfterMiss(tries);
     if(h===H(N+'を'+VM)||h===H(N+'を'+VN)){ puzzled(); glow('が'); setNoteHTML(`<span lang="ja">${N}</span> looks puzzled. <span lang="ja">を</span> is for the thing something is done to. Who is doing it?`,'warm'); return; }
+    if(isGo&&places.length&&!places.some(pl=>h.includes(H(wordOf(pl).kana)))&&h.endsWith(H(stem)+'ます')){ puzzled(); glow(P0); setNoteHTML(`<span lang="ja">${N}</span> wants to know where. Say a place, then <span lang="ja">に</span>.`,'warm'); return; }
     if(h.startsWith(H(stem))){ puzzled(); glow(N); setNoteHTML(`<span lang="ja">${N}</span> is waiting to hear who first. In Japanese, the doing word comes last.`,'warm'); return; }
     { let acc=''; const need=canon.find(x=>{ const ok=h.startsWith(acc+H(x)); acc+=H(x); return !ok; }); glow(need||'が'); }
     setNoteHTML(tries>=2?`Try <b lang="ja">${lineText(canon)}</b>.`:'Start with who, then <span lang="ja">が</span>, then what they do.','warm');
   };
 }
 function doTell(id,v,a,first){
-  const line=lineText(a.toks), who=a.who, obj=a.obj, kind=v==='oyogimasu'?'swim':v==='nemasu'?'sleep':v==='okimasu'?'wake':'eat';
+  const line=lineText(a.toks), who=a.who, obj=a.obj, kind=v==='oyogimasu'?'swim':v==='nemasu'?'sleep':v==='okimasu'?'wake':v==='ikimasu'?'go':'eat';
+  const newNi=a.ni&&!a.fix&&!lLearned('p_ni'), newDe=a.de&&!a.fix&&!lLearned('p_de');
+  if(a.ni&&!a.fix){ if(!lLearned('p_ni')) lLearn('p_ni',a.toks); else lenc('p_ni','tell'); }
+  if(a.de&&!a.fix){ if(!lLearned('p_de')) lLearn('p_de',a.toks); else lenc('p_de','tell'); }
+  if(a.place) enc(a.place,'tell');
   // little words: learned the first time they're used right, an encounter after that
   const newGa=a.ga&&!lLearned('p_ga'), newWo=a.wo&&!lLearned('p_wo');
   if(a.ga){ if(!lLearned('p_ga')) lLearn('p_ga',a.toks); else lenc('p_ga','tell'); }
@@ -5463,11 +5689,18 @@ function doTell(id,v,a,first){
   enc(v,'tell'); enc(id,'tell'); if(obj) enc(obj,'tell'); S.told=(S.told||0)+1; save();
   closeSheet(); scrollToThing(who);
   const after=(jp,msg)=>setTimeout(()=>toast(jp,msg),3600);
+  if(a.silly==='place'){ scrollToThing(obj); perform(who,'hop',1800); setTimeout(()=>sayBubble(obj,'！？'),300);
+    after('！？',`<span lang="ja">${wordOf(who).kana}</span> can't walk! The one before <span lang="ja">が</span> is the one who goes, and the place comes before <span lang="ja">に</span>.`); return; }
   if(a.silly){ const t=placeOf(obj), p=placeOf(who), side=p.x<=t.x?-1:1;
     walkTo(who,Math.round(t.x+side*46),Math.round(Math.min(548,Math.max(150,t.y-3))),()=>{ sayBubble(who,line); setTimeout(()=>{ perform(obj,'hop',1800); setTimeout(()=>sayBubble(obj,'！？'),200); },900); });
     after('！？',`<span lang="ja">${wordOf(who).kana}</span> tried to eat <span lang="ja">${wordOf(obj).kana}</span>! The one before <span lang="ja">が</span> is the one doing it.`); return; }
   const echo=()=>setTimeout(()=>sayBubble(who,line),250);
   if(a.neg){ perform(who,'shake',2000); echo(); }
+  else if(a.place){ scrollToThing(a.place); const h=placeOf(a.place), p=placeOf(who), side=p.x<=h.x?-1:1;
+    const tx=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,h.x+side*Math.max(40,54*(h.s||1)+14*(p.s||1))))), ty=Math.round(Math.min(548,Math.max(150,h.y+6)));
+    walkTo(who,tx,ty,()=>{ sayBubble(who,line);
+      if(kind==='sleep'){ (S.sleep||(S.sleep={}))[who]=Date.now()+8*60000; save(); render(); }
+      else perform(who,kind==='go'?'hop':'eat',kind==='go'?1600:2600); }); }
   else if(kind==='swim'){ perform(who,'swim',3200); echo(); }
   else if(kind==='sleep'){ (S.sleep||(S.sleep={}))[who]=Date.now()+8*60000; save(); render(); echo(); }
   else if(kind==='wake'){ if(S.sleep) delete S.sleep[who]; save(); perform(who,'hop',1800); echo(); }
@@ -5475,13 +5708,18 @@ function doTell(id,v,a,first){
     const tx=Math.round(Math.min(VX0+VW-30,Math.max(VX0+30,h.x+side*Math.max(28,24*(h.s||1)+16*(p.s||1))))), ty=Math.round(Math.min(548,Math.max(150,h.y-3)));
     walkTo(who,tx,ty,()=>{ perform(who,'eat',2600); sayBubble(who,line); }); }
   else { perform(who,'eat',2600); echo(); }
-  if(newGa&&newWo) after('が・を','Two new little words! <span lang="ja">が</span> comes right after who is doing it. <span lang="ja">を</span> comes right after the thing it’s done to.');
+  const recastMsg=x=>`<span lang="ja">${wordOf(who).kana}</span> said it back: <span lang="ja">${line}</span>. ${x}`;
+  if(a.fix) after(line,recastMsg(a.fix==='に'?'<span lang="ja">に</span> comes right after the place someone goes to.':'<span lang="ja">で</span> comes right after the place where something happens.'));
+  else if(newNi) after('に','A new little word! It comes right after the place someone goes to.');
+  else if(newDe) after('で','A new little word! It comes right after the place where something happens.');
+  else if(a.he) after('へ','That works too! <span lang="ja">へ</span> also says where someone is headed.');
+  else if(newGa&&newWo) after('が・を','Two new little words! <span lang="ja">が</span> comes right after who is doing it. <span lang="ja">を</span> comes right after the thing it’s done to.');
   else if(a.ga&&first.firstGa) after('が','A new little word! It comes right after who is doing it.');
   else if(a.wo&&first.firstWo) after('を','A new little word! It comes right after the thing something is done to.');
   else if(a.neg&&first.firstNeg) after('ません','A new ending! 〜ません says they don\u2019t.');
   else if(a.wa) after('は','That works too! は is another little word. You will meet it in stories.');
   else if(a.flip) after('','That works too! The <span lang="ja">を</span> part can come first.');
-  else if(a.bare) after(lineText([a.toks[0],'が',...a.toks.slice(1)]),`Understood! Next time, add <span lang="ja">が</span> after <span lang="ja">${a.toks[0]}</span> to say who.`);
+  else if(a.bare) after(line,recastMsg(`The little word <span lang="ja">が</span> after <span lang="ja">${wordOf(id).kana}</span> says who.`));
 }
 
 /* ============ BUILD 11: THE TRAIN MAP (Amelia, Dec 19) ============ */
@@ -5529,6 +5767,42 @@ function stBadge(l,st,sz){ const L1=LINES[l], n=numOf(st,l); if(!n) return '';
   if(L1.kind==='metro') return `<span class="sbadge metro" style="border-color:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><b>${L1.code}</b><i>${n.slice(1)}</i></span>`;
   if(L1.kind==='jre') return `<span class="sbadge jre" style="border-color:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><b style="background:#000;color:#fff">${L1.code}</b><i>${n.slice(2)}</i></span>`;
   return `<span class="sbadge jrw" style="background:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><small>JR</small><b>${L1.code}</b><i>${n.slice(4)}</i></span>`; }
+// build 12 (Lia: "in time folks ask us in town what line they need to take", as the knowledge test and refresh):
+// a resident says 「しぶやに いきたいです。」 (I want to go to Shibuya) and she picks or writes a line that stops there.
+// Any learned line that stops there is right. The English under it fades after three travelers.
+const linesAt=st=>LINE_ORDER.filter(l=>learned(l)&&LINES[l].st.some(x=>x[0]===st));
+const askStations=()=>Object.values(LINES).flatMap(x=>x.st.map(y=>y[0])).filter((st,k,a)=>a.indexOf(st)===k&&learned(st)&&!isDue(st)&&linesAt(st).length);
+let lastAskSt=null;
+function trainAsk(){
+  const sts=askStations(); if(!sts.length) return openMap();
+  const pool=sts.filter(x=>x!==lastAskSt), st=(pool.length?pool:sts)[Math.floor(Math.random()*(pool.length||sts.length))]; lastAskSt=st;
+  const ok=linesAt(st), mine=LINE_ORDER.filter(learned), opts=[...ok.slice(0,1),...mine.filter(l=>!ok.includes(l)).sort(()=>Math.random()-.5).slice(0,2)];
+  if(opts.length<3) opts.push(...ok.slice(1,4-opts.length)); opts.sort(()=>Math.random()-.5);
+  const who=SENDERS.filter(x=>learned(x)).sort(()=>Math.random()-.5)[0]||'onna', S2=wordOf(st).kana, Q=`${S2}に いきたいです。`;
+  const stf=S.staff||(S.staff={}), showEn=(stf.iku||0)<3; let tries=0; typed='';
+  openSheet(`<div class="ctop"><span class="step">${ui('The train map','eki')} · a traveler</span>${closeBtn}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg viewBox="-50 -90 100 100" style="width:90px;flex:none"><g class="art">${artOf(who)}</g></svg>
+      <button class="hear" id="taQ" lang="ja" style="font-size:20px">${Q}</button></div>
+    ${showEn?`<div class="en">I want to go to ${esc(wordOf(st).en.split(/[,(]/)[0].trim())}.</div>`:'<button class="link" id="taEn">What did they say?</button><div class="en" id="taTx" hidden>I want to go to '+esc(wordOf(st).en.split(/[,(]/)[0].trim())+'.</div>'}
+    <div class="prompt">Which line goes there?</div>
+    <div class="lchips">${opts.map(l=>{ const L1=LINES[l]; return `<button class="choice lchip on" data-al="${l}">${L1.kind==='shin'?`<span class="lbadge" style="background:${L1.color}">新</span>`:`<span class="lbadge" style="background:${L1.color};color:${L1.ink}">${L1.code}</span>`}<span lang="ja">${wordOf(l).kana}</span></button>`; }).join('')}</div>
+    <div class="fieldwrap">${fieldHTML()}</div>
+    <div class="note" id="note"></div>
+    <div class="row"><button class="link" id="taMap">Back to the map</button></div>`,(kata=false,!phoneKb));
+  wireField(); speak(Q); $('taQ').onclick=()=>speak(Q); $('taMap').onclick=()=>openMap();
+  { const e=$('taEn'); if(e) e.onclick=()=>{ e.hidden=true; $('taTx').hidden=false; }; }
+  const right=l=>{ onSubmit=null; stf.iku=(stf.iku||0)+1; save(); enc(st,'train'); enc(l,'train'); lenc('p_ni','train');
+    card.querySelectorAll('[data-al]').forEach(b=>{ b.disabled=true; if(b.dataset.al===l) b.classList.add('yes'); });
+    const thanks=`${wordOf(l).kana}ですね！ ありがとう！`; speak(thanks);
+    setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${thanks}</span>${ok.length>1?`<br><small>Also right: ${ok.filter(x=>x!==l).map(x=>`<span lang="ja">${wordOf(x).kana}</span>`).join(', ')}.</small>`:''}${addServe(who)}`,'good');
+    const r=card.querySelector('#taMap').parentNode; r.insertAdjacentHTML('afterbegin','<button class="big go" id="taNext" style="flex:1">Another traveler</button>'); $('taNext').onclick=()=>trainAsk(); };
+  const miss=()=>{ tries++; hintAfterMiss(tries); setNoteHTML(tries===1?`Look for <span lang="ja">${S2}</span> on the map lines you know.`:`<span lang="ja">${ok.map(x=>wordOf(x).kana).join(' / ')}</span> stops at <span lang="ja">${S2}</span>.`,'warm'); };
+  card.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ if(ok.includes(b.dataset.al)) right(b.dataset.al); else { b.classList.add('no'); b.disabled=true; miss(); } });
+  autoW={id:'ask',kana:wordOf(ok[0]).kana,alt:ok.map(x=>wordOf(x).kana),kanji:[]}; hintTarget=wordOf(ok[0]).kana;
+  onSubmit=t=>{ const h=toHira(clean(t||'')), hit=ok.find(x=>toHira(wordOf(x).kana)===h||(wordOf(x).alt||[]).some(a=>toHira(a)===h)); if(hit) return right(hit);
+    typed=''; { const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; } showTyped(); if(!phoneKb) cands(); miss(); };
+}
 function lineChip(l){ const L1=LINES[l], on=learned(l), open=lineReady(l);
   const badge=L1.kind==='shin'?`<span class="lbadge" style="background:${L1.color}">新</span>`:`<span class="lbadge" style="background:${L1.color};color:${L1.ink}">${L1.code}</span>`;
   return `<button class="choice lchip${on?' on':open?' newi':' locked'}" data-line="${l}">${badge}<span${on?' lang="ja"':''}>${on?wordOf(l).kana:open?'？ new':'later'}</span></button>`; }
@@ -5564,7 +5838,9 @@ function openMap(focus){
     <div class="lchips">${LINE_ORDER.map(lineChip).join('')}</div>
     <div class="note" id="note" style="margin:2px 0 4px">${hint}</div>
     <div class="mapwrap">${mapSVG()}</div>
+    ${askStations().length&&LINE_ORDER.filter(learned).length>=2?'<button class="big go" id="mapAsk">Help a traveler</button>':''}
     <button class="big alt" data-close>Back to the village</button>`,false);
+  { const a=$('mapAsk'); if(a) a.onclick=()=>trainAsk(); }
   card.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>tapLine(b.dataset.line));
   card.querySelectorAll('[data-st]').forEach(c=>c.onclick=()=>tapStation(c.dataset.st));
   if(focus){ const el=card.querySelector(`[data-st="${focus}"]`)||card.querySelector(`path[data-line="${focus}"]`); if(el) setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60); }
@@ -5786,7 +6062,7 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 11</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 12</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
@@ -5921,7 +6197,7 @@ function openMedia(){
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_PHRASES={'ふくろはいりますか':'Do you need a bag?','はいおねがいします':'Yes, please.','いいえだいじょうぶです':"No, I'm fine.",'なんじですか':'What time is it?','ジリリリおはよう':'Brrring! Good morning!','おはよう':'Good morning!','ありがとううれしい':'Thank you! I’m so happy!','どうぞ':'Here you go.','こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
 const HELP_LITTLE={'ほしいって':'says (they) want it','って':'(passes on what someone said)','が':'(marks who or what: “the one that…”)','なくしました':'lost (it)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 Object.assign(HELP_PHRASES,{'いつも ありがとう！':'Thank you, always!','えきの ちずに あります。':'It is on the station map.','あたらしい せんです！':'A new line!','あたらしい えきです！':'A new station!','ここで のりかえ できます！':'You can change trains here!','のりかえ':'changing trains','こんどは、てがみを かいてね！':'This time, you write a letter!'});
 // build 9: the lines the doing words, the entryway and the calendar use
@@ -6324,7 +6600,7 @@ load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollBack(); welcome();
 if(S.welcomed&&awaySince&&Date.now()-awaySince>=AWAY_MS) setTimeout(()=>welcomeBack(Date.now()-awaySince),600);
 // build 9: once, point out that residents can now be told what to do
 setTimeout(()=>{ try{ endingCheck(); }catch(e){} },6000);
-setTimeout(()=>{ if(S.welcomed&&!tipSeen('tell9')&&!sheet.classList.contains('open')&&!placing&&TELLERS().some(canTell)){ markTip('tell9'); toast('','New: tap a resident, then tap <b>Tell</b>. Tell them what to do, and they do it.'); } },9000);
+setTimeout(()=>{ if(S.welcomed&&!tipSeen('tell9')&&!(S.told>0)&&!sheet.classList.contains('open')&&!placing&&TELLERS().some(canTell)){ markTip('tell9'); toast('','New: tap a resident, then tap <b>Tell</b>. Tell them what to do, and they do it.'); } },9000);
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
