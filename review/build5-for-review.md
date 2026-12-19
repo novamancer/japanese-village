@@ -1,7 +1,7 @@
 # Version 5 (numbers and money): for Myriad's review
 
 Amelia, Dec 18: build money and numbers first, then ship version 5 with everything together. Nothing ships before that.
-Branch `build-5`, stacked on `keyboard-hints`. sw.js is jv-build5-0. The budget checker isn't built yet; it waits for the spec (build5-questions.md, part A).
+Branch `build-5`, stacked on `keyboard-hints`. sw.js is jv-build5-0. Myriad passed sheets M1 to M4 and confirmed every default in build5-questions.md (Dec 18). The budget checker is now built to those answers (sheet M5).
 
 Myriad hasn't answered build5-questions.md yet, so this pass uses the suggested answers from that file. Every reading taken is listed below so each can be overruled.
 
@@ -29,3 +29,17 @@ Numbers (gloss is the digits): ひゃく 100, いち 1, に 2, さん 3, ご 5, 
 11. **Go shopping (added after Myriad's "keep building"):** she is the customer, as she will be in Japan. Her list shows pictures only (thing × count), so she has to produce `{thing} {count} ください`. She can type it, or tap word tiles to build it (the pick door). を is accepted but not required. The shopkeeper greets her with いらっしゃいませ and thanks her with ありがとうございました. Both are heard as set phrases with an English note, never asked of her (R11).
 12. **Paying is listening:** the price is spoken (ごひゃくえんです) and not shown. After two misses the words and digits appear. She pays from all six real coins (¥1, ¥5, ¥10, ¥50, ¥100, ¥500), drawn at their real relative sizes with holes in the ¥5 and ¥50, plus the ¥1,000 and ¥10,000 bills (Amelia, Dec 18). The ¥2,000 and ¥5,000 bills are left out until Amelia says otherwise.
 13. **まん prices** always need a digit word (いちまん, not まん), so ¥10,000 only comes up once she knows いち.
+
+## Budget checker (sheet M5): built to Myriad's confirmed answers
+
+- **Page:** `budget.html` (on the site after rollout, at /japanese-village/budget.html). It's an authoring page that isn't linked from the game and isn't cached for offline play.
+- **Whose words:** zero baseline (default), Amelia's save on this device, or a village backup file (from Settings, "Back up my towns"). The town can be chosen.
+- **Two tiers:** met (lesson done) and known (8+ encounters in 3+ different places). Only known words count.
+- **Rule:** a short line (one sentence, up to 12 words) may have at most 1 word that isn't known. Stories and letters need at least 98% known. The rule can also be picked by hand.
+- **Particles and grammar bits count as words.** The game doesn't teach them yet, so they always show as new and say so.
+- **Price words:** compounds like さんびゃくえん count as the number words inside them.
+- **Word list:** read straight from index.html, so the page and the game never drift apart. Words that aren't in the game are glossed from the game's own dictionary.
+- **Known limit:** conjugated verbs (かいました) can split oddly, because the dictionary has plain forms. Spaces between words fix it.
+
+## Encounter counting (new in the game, no visible change)
+Each meeting with a learned word is counted per town, along with where it happened: lesson, practice, mend, letter (the wanted word and the sender), shop, shopping, and the beat game's tap step. Words Amelia learned before version 5 start with no encounters. They are "met" right away and become "known" as she meets them again. Nothing is shown to her; only the budget checker reads it. Save field: `S.enc`.

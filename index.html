@@ -454,9 +454,14 @@ function switchTown(id){ALL.current=id;S=ALL.towns[id];save()}
 const now=()=>Date.now()+(S.offset||0);
 const learned=id=>!!S.words[id];
 const isDue=id=>learned(id)&&now()>=S.words[id].due;
-function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY,learnedAt:now(),reviews:0,misses:0};save()}
+function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY,learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save()}
+// Encounters (version 5, report R4): every time she meets a word she has learned, and where. A word counts as "known" for the
+// budget checker after about 8 encounters across at least 3 different places (lesson, practice, mend, letter, shop, shopping, beat game).
+const KNOWN_N=8, KNOWN_CTX=3;
+function enc(id,ctx){ if(!id||!learned(id)) return; const e=(S.enc||(S.enc={}))[id]||(S.enc[id]={n:0,c:{}}); e.n++; e.c[ctx]=(e.c[ctx]||0)+1; save(); }
+const isKnown=id=>{ const e=S.enc&&S.enc[id]; return !!e&&e.n>=KNOWN_N&&Object.keys(e.c).length>=KNOWN_CTX; };
 function review(id,clean){
-  const r=S.words[id]; r.reviews++;
+  const r=S.words[id]; r.reviews++; enc(id,'mend');
   if(clean) r.step=Math.min(r.step+1,INTERVALS.length-1); else {r.step=Math.max(r.step-1,0); r.misses++}
   r.due=now()+INTERVALS[r.step]*DAY; save();
 }
@@ -1486,7 +1491,7 @@ function startLesson(id,step,practice){
     autoW=w; hintTarget=w.kana;
     onSubmit=(text)=>{
       const r=check(w,text);
-      if(r.ok){ if(practice){ onSubmit=null; setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
+      if(r.ok){ if(practice){ onSubmit=null; enc(id,'practice'); setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
       tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); hintAfterMiss(tries);
     };
   }
@@ -1833,7 +1838,7 @@ function sayablePrices(){
   const out=[], k=v=>learned(NUMV[v]);
   for(const [unit,tab] of [[100,HUND],[1000,THOU],[10,TENS],[10000,MAN]]) if(k(unit)) for(let m=1;m<=9;m++) if((m===1&&unit!==10000)||k(m)){
     const kana=tab[m], plain=(m===1&&unit!==10000?'':W[NUMV[m]].kana)+W[NUMV[unit]].kana;
-    out.push({yen:m*unit,kana:kana+'えん',alt:m===1&&unit===1000?['いっせんえん']:[],plain,join:kana});
+    out.push({yen:m*unit,kana:kana+'えん',alt:m===1&&unit===1000?['いっせんえん']:[],plain,join:kana,ids:[...(m===1&&unit!==10000?[]:[NUMV[m]]),NUMV[unit],'en']});
   }
   return out;
 }
@@ -1878,7 +1883,7 @@ function shopGame(buying){
     card.querySelectorAll('[data-item]').forEach(g=>g.onclick=()=>{ if(basket<4){basket++;paint()} });
     $('sLess').onclick=()=>{ if(basket>0){basket--;paint()} };
     $('sGive').onclick=()=>{
-      if(basket===n){ $('counter').classList.add('happy'); speak(W[cid].kana); setTimeout(()=>ring(who,item,cid,n,missed),900); }
+      if(basket===n){ [item.id,cid,'kudasai'].forEach(x=>enc(x,'shop')); $('counter').classList.add('happy'); speak(W[cid].kana); setTimeout(()=>ring(who,item,cid,n,missed),900); }
       else { missed=true; const sv=$('counter'); sv.classList.add('tilt'); setTimeout(()=>sv.classList.remove('tilt'),700);
         speak(W[cid].kana); setNoteHTML(`They asked for <b lang="ja">${W[cid].kana}</b>. Listen again and count.`,'warm'); }
     };
@@ -1903,7 +1908,7 @@ function shopGame(buying){
       <div class="note" id="note"></div>`,(kata=false,!phoneKb));
     wireField(); if(ask) speak(ask);
     autoW=ans; hintTarget=p.kana; let tries=0;
-    const win=()=>{ onSubmit=null; i++; if(!missed&&tries===0) perfect++; speak(p.kana); setNote('Ka-ching!'+addServe(who),''); setTimeout(next,1400); };
+    const win=()=>{ onSubmit=null; [...p.ids,...(ask?['ikura']:[])].forEach(x=>enc(x,'shop')); i++; if(!missed&&tries===0) perfect++; speak(p.kana); setNote('Ka-ching!'+addServe(who),''); setTimeout(next,1400); };
     const miss=()=>{ tries++; speak(p.kana); typed=''; showTyped(); if(!phoneKb) cands(); hintAfterMiss(tries);
       setNote(tries===1?'Not quite. Listen, then try again.':`The register needs ${p.kana}. Press it key by key.`,'warm'); };
     onSubmit=t=>check(ans,t).ok?win():miss();
@@ -1951,7 +1956,7 @@ function buyGame(){
     card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>addTyped(b.dataset.t));
     autoW=ans; hintTarget=ans.kana;
     onSubmit=t=>{
-      if(check(ans,t).ok){ onSubmit=null; speak(line); setTimeout(()=>pay(who,item,n,missed),1500); return; }
+      if(check(ans,t).ok){ onSubmit=null; [item.id,cid,'kudasai'].forEach(x=>enc(x,'shopping')); speak(line); setTimeout(()=>pay(who,item,n,missed),1500); return; }
       tries++; missed=true; typed=''; const b=$('typed'); if(b&&b.tagName==='INPUT') b.value=''; showTyped(); if(!phoneKb) cands(); hintAfterMiss(tries);
       setNoteHTML(tries===1?`Say the thing, how many, then ください.`:`Try <b lang="ja">${line}</b>.`,'warm'); };
   }
@@ -1976,7 +1981,7 @@ function buyGame(){
       $('tray').querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{paid.splice(+c.dataset.k,1);paint()}); };
     card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(paid.length<15){paid.push(+b.dataset.c);paint()} });
     $('payBtn').onclick=()=>{
-      if(sum()===p.yen){ i++; if(!missed&&tries===0) perfect++; $('priceTxt').textContent=said; speak('ありがとうございました');
+      if(sum()===p.yen){ p.ids.forEach(x=>enc(x,'shopping')); i++; if(!missed&&tries===0) perfect++; $('priceTxt').textContent=said; speak('ありがとうございました');
         setNoteHTML(`<span lang="ja">ありがとうございました</span> (thank you very much)`+addServe(who),'good'); setTimeout(next,2200); return; }
       tries++; say();
       if(tries>=2) $('priceTxt').textContent=said;
@@ -2088,7 +2093,7 @@ function beatGame(){
     });
   }
   const head=n=>`<div class="ctop"><span class="step">Beat game · ${n} of ${round.length}</span>${closeBtn}</div>`;
-  function tapStep(w){
+  function tapStep(w){ enc(w.id,'beat');
     const m=morae(w.kana); let n=0, timer=null, first=true;
     openSheet(`${head(i+1)}
       <div class="pic" style="width:110px">${pictureSVG(w.id)}</div>
@@ -2382,7 +2387,7 @@ function letterText(l){
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
 function openLetter(i){
-  const l=letters()[i], w=wordOf(l.want), t=letterText(l); l.read=true; save(); render();
+  const l=letters()[i], w=wordOf(l.want), t=letterText(l); if(!l.read){ enc(l.want,'letter'); enc(l.from,'letter'); } l.read=true; save(); render();
   openSheet(`<div class="ctop"><span class="step">A letter</span>${closeBtn}</div>
     <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
       ${l.kind==='sun'?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}

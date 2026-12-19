@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget checker · Japanese Village</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#5b4636;--soft:#8a7462;--paper:#fffaf0;--bg:#fdf3e1;--good:#c9ecc9;--met:#ffe29a;--new:#ffc9c9;--line:#e7d8c3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--soft);margin:0 0 18px}
+  .panel{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+  label{font-weight:700}
+  textarea{width:100%;min-height:120px;font:20px/1.6 system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  select,button{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px}
+  button{cursor:pointer;font-weight:700}
+  .verdict{font-size:20px;font-weight:800;padding:10px 14px;border-radius:12px;margin:6px 0}
+  .verdict.pass{background:var(--good)} .verdict.fail{background:var(--new)}
+  .tokens{font-size:22px;line-height:2.3}
+  .tok{display:inline-block;padding:0 6px;margin:0 2px;border-radius:8px;border:2px solid transparent}
+  .tok.known{background:var(--good)} .tok.met{background:var(--met)} .tok.new{background:var(--new)} .tok.unk{background:var(--new);border-color:#e9776a;border-style:dashed}
+  .key span{display:inline-block;padding:0 8px;border-radius:8px;margin-right:6px}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--soft);font-weight:700}
+  .small{font-size:14px;color:var(--soft)}
+  .jp{font-size:19px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Budget checker</h1>
+  <p class="sub">An authoring page for Japanese Village, not part of the game. Paste any Japanese you are writing for Amelia (a customer line, a letter, a story) and see which words she knows.</p>
+
+  <div class="panel">
+    <div class="row"><label for="src">Whose words?</label>
+      <select id="src"><option value="zero">Zero baseline (a true beginner)</option><option value="save">Amelia's save on this device</option><option value="file">A village backup file</option></select>
+      <select id="town" hidden></select>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="small" id="srcNote">Zero baseline: no words are met or known yet.</div>
+  </div>
+
+  <div class="panel">
+    <label for="text">Text to check</label>
+    <textarea id="text" lang="ja" placeholder="パン ふたつ ください"></textarea>
+    <div class="row"><label for="mode">Rule</label>
+      <select id="mode"><option value="auto">Pick for me (short line or story)</option><option value="line">Short line: at most 1 new word</option><option value="story">Story or letter: at least 98% known</option></select>
+      <span class="small">Spaces between words help, but are not needed.</span></div>
+  </div>
+
+  <div class="panel" id="out"><div class="small">Results appear here as you type.</div></div>
+
+  <div class="panel small">
+    <b>How it decides.</b> A word is <b>met</b> once she has finished its lesson. It is <b>known</b> after about 8 encounters in at least 3 different places in the game (lesson, practice, mend, letter, shop, shopping, beat game). Only known words count toward the budget (report rule R4).
+    Particles and grammar bits (は, を, です…) count as words like any other, so until the game teaches them they count as new.
+    A short line may have at most 1 new word; a story or letter needs at least 98% known words (report rule R9). Agreed with Myriad, Dec 18 2026.
+  </div>
+</main>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+const KEY='japaneseVillage.towns.v2';
+const toHira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+// The game's own word list, read straight out of index.html so the two never drift apart.
+let WORDS=[];
+try{
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const m=html.match(/const WORDS = (\[[\s\S]*?\n\]);/);
+  WORDS=Function('return '+m[1])();
+}catch(e){ $('out').innerHTML='<b>Could not read the game\'s word list.</b> Open this page from the village site.'; return; }
+// Price numbers she can say are compounds of number words (さん + ひゃく = さんびゃく).
+const NUMID={1:'ichi',2:'ni',3:'san',4:'yon',5:'go',6:'roku',7:'nana',8:'hachi8',9:'kyuu',10:'juu',100:'hyaku',1000:'sen',10000:'man'};
+const TAB={100:['ひゃく','にひゃく','さんびゃく','よんひゃく','ごひゃく','ろっぴゃく','ななひゃく','はっぴゃく','きゅうひゃく'],
+  1000:['せん','にせん','さんぜん','よんせん','ごせん','ろくせん','ななせん','はっせん','きゅうせん'],
+  10:['じゅう','にじゅう','さんじゅう','よんじゅう','ごじゅう','ろくじゅう','ななじゅう','はちじゅう','きゅうじゅう'],
+  10000:['いちまん','にまん','さんまん','よんまん','ごまん','ろくまん','ななまん','はちまん','きゅうまん']};
+// Grammar bits and set phrases: words like any other for the budget, but not taught by the game yet.
+const GRAMMAR={は:'topic marker',が:'subject marker',を:'object marker',に:'to / at',で:'at / by',へ:'toward',と:'and / with',も:'also',の:"'s / of",か:'question marker',ね:'right?',よ:'you know',
+  です:'is (polite)',ます:'polite verb ending',ました:'did (polite)',ませんでした:'did not (polite)',でした:'was (polite)',ません:'polite not',じゃない:'is not',これ:'this',それ:'that',あれ:'that over there',この:'this …',その:'that …',ここ:'here',そこ:'there',どこ:'where',なに:'what',なん:'what',だれ:'who',
+  ありがとう:'thank you',ございます:'(polite)',ございました:'(polite, past)',いらっしゃいませ:'welcome (shop)',すみません:'excuse me',おねがいします:'please',こんにちは:'hello',
+  いくつ:'how many?',だけ:'only',まで:'until',から:'from',わたし:'I'};
+const LEX=new Map(); // hiragana form -> {kind, ids, kana, en}
+const add=(form,v)=>{ const h=toHira(form); if(!LEX.has(h)||v.kind==='game') LEX.set(h,v); };
+WORDS.forEach(w=>[w.kana,...(w.alt||[])].forEach(f=>add(f,{kind:'game',ids:[w.id],kana:w.kana,en:w.en})));
+for(const [unit,list] of Object.entries(TAB)) list.forEach((k,i)=>{ const m=i+1, u=+unit;
+  const ids=(m===1&&u!==10000?[]:[NUMID[m]]).concat(NUMID[u]); add(k,{kind:'game',ids,kana:k,en:String(m*u)});
+  add(k+'えん',{kind:'game',ids:ids.concat('en'),kana:k+'えん',en:'¥'+(m*u).toLocaleString('en-US')}); });
+Object.entries(GRAMMAR).forEach(([k,en])=>add(k,{kind:'grammar',ids:[],kana:k,en}));
+let dictReady=fetch('dict.json').then(r=>r.json()).then(d=>{ d.w.forEach(e=>{ const h=toHira(e[1]); if(!LEX.has(h)) LEX.set(h,{kind:'dict',ids:[],kana:e[1],en:(e[3][0]||'').split('; ')[0]}); }); }).catch(()=>{});
+
+// Whose words
+let ALL=null, S=null;
+const fromAll=a=>{ ALL=a; const t=$('town'); const ids=Object.keys(a.towns||{});
+  t.innerHTML=ids.map(id=>`<option value="${id}" ${id===a.current?'selected':''}>${(a.towns[id].name||id).replace(/</g,'&lt;')}</option>`).join(''); t.hidden=ids.length<2; pickTown(); };
+const pickTown=()=>{ S=ALL&&ALL.towns[$('town').value||ALL.current]||null;
+  ALL&&ALL.extra&&Object.entries(ALL.extra).forEach(([id,w])=>w&&w.kana&&add(w.kana,{kind:'game',ids:[id],kana:w.kana,en:w.en||''}));
+  const n=S?Object.keys(S.words||{}).length:0, k=S?Object.keys(S.words||{}).filter(isKnown).length:0;
+  $('srcNote').textContent=S?`${n} words met, ${k} known.`:'Zero baseline: no words are met or known yet.'; run(); };
+const met=id=>!!(S&&S.words&&S.words[id]);
+const isKnown=id=>{ const e=S&&S.enc&&S.enc[id]; return met(id)&&!!e&&e.n>=8&&Object.keys(e.c||{}).length>=3; };
+$('src').onchange=()=>{ const v=$('src').value; $('file').hidden=v!=='file'; $('town').hidden=true;
+  if(v==='zero'){ ALL=null; S=null; pickTown(); }
+  if(v==='save'){ try{ const a=JSON.parse(localStorage.getItem(KEY)); if(!a||!a.towns) throw 0; fromAll(a); }catch(e){ ALL=null;S=null;pickTown(); $('srcNote').textContent='No village save on this device. Using the zero baseline.'; } }
+  if(v==='file') $('file').click();
+};
+$('file').onchange=async()=>{ try{ fromAll(JSON.parse(await $('file').files[0].text())); }catch(e){ $('srcNote').textContent='That file does not look like a village backup.'; } };
+$('town').onchange=pickTown;
+
+// Split text into words: longest sensible match, preferring game words, then grammar, then dictionary words.
+function segment(chunk){
+  const h=toHira(chunk), n=h.length, best=Array(n+1).fill(null); best[0]={c:0,toks:[]};
+  const cost={game:1,grammar:1.05,dict:1.3};
+  for(let i=0;i<n;i++){ if(!best[i]) continue;
+    for(let j=Math.min(n,i+14);j>i;j--){ const v=LEX.get(h.slice(i,j)); if(!v) continue;
+      const c=best[i].c+cost[v.kind]; if(!best[j]||c<best[j].c) best[j]={c,toks:best[i].toks.concat([{s:chunk.slice(i,j),v}])}; }
+    const c=best[i].c+3, last=best[i].toks[best[i].toks.length-1];
+    const toks=last&&!last.v?best[i].toks.slice(0,-1).concat([{s:last.s+chunk[i],v:null}]):best[i].toks.concat([{s:chunk[i],v:null}]);
+    if(!best[i+1]||c<best[i+1].c) best[i+1]={c,toks};
+  }
+  return best[n].toks;
+}
+function statusOf(t){
+  if(!t.v) return 'unk';
+  if(t.v.kind!=='game') return 'new';
+  if(t.v.ids.every(isKnown)) return 'known';
+  if(t.v.ids.every(met)) return 'met';
+  return 'new';
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function run(){
+  const text=$('text').value.trim();
+  if(!text){ $('out').innerHTML='<div class="small">Results appear here as you type.</div>'; return; }
+  const lines=text.split(/\n+/).filter(Boolean);
+  const toks=[]; lines.forEach((ln,li)=>{ ln.split(/[\s　、。,.!！?？「」]+/).filter(Boolean).forEach(ch=>segment(ch).forEach(t=>toks.push(Object.assign(t,{line:li,st:statusOf(t)})))); });
+  const total=toks.length, known=toks.filter(t=>t.st==='known').length, newc=total-known;
+  const pct=total?Math.floor(known/total*1000)/10:100;
+  const sentences=text.split(/[。！？!?\n]+/).filter(x=>x.trim()).length;
+  const mode=$('mode').value==='auto'?(sentences<=1&&total<=12?'line':'story'):$('mode').value;
+  const pass=mode==='line'?newc<=1:pct>=98;
+  const rule=mode==='line'?'Short line: at most 1 word she does not know yet':'Story or letter: at least 98% known words';
+  const why=mode==='line'?`${newc} word${newc===1?'':'s'} she does not know yet`:`${pct}% known (${known} of ${total})`;
+  const label={known:'known',met:'met, not known yet',new:'new to her',unk:'not recognised'};
+  const rows=toks.filter(t=>t.st!=='known').map(t=>`<tr><td class="jp" lang="ja">${esc(t.s)}</td><td>${label[t.st]}</td><td>${t.v?esc(t.v.en):''}</td><td class="small">${!t.v?'Check the spelling, or split it with spaces.':t.v.kind==='game'?'In the game':t.v.kind==='grammar'?'Grammar bit: not taught in the game yet':'Not in the game yet'}</td></tr>`).join('');
+  $('out').innerHTML=`<div class="verdict ${pass?'pass':'fail'}">${pass?'Within budget':'Over budget'}: ${why}</div>
+    <div class="small">${rule}. ${total} words, ${known} known.</div>
+    <div class="tokens" lang="ja">${lines.map((_,li)=>toks.filter(t=>t.line===li).map(t=>`<span class="tok ${t.st}" title="${t.v?esc(t.v.en):''}">${esc(t.s)}</span>`).join('')).join('<br>')}</div>
+    <div class="key small"><span class="tok known">known</span><span class="tok met">met, not known yet</span><span class="tok new">new</span><span class="tok unk">not recognised</span></div>
+    ${rows?`<table><tr><th>Word</th><th>For Amelia</th><th>Meaning</th><th></th></tr>${rows}</table>`:'<div class="small">Every word is known.</div>'}`;
+}
+$('text').oninput=run; $('mode').onchange=run;
+const q=new URLSearchParams(location.search).get('t'); if(q) $('text').value=q;
+pickTown(); dictReady.then(run);
+})();
+</script>
+</body>
+</html>
