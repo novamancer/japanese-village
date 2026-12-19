@@ -78,3 +78,43 @@ Most likely cause: inside an app's built-in browser (Android WebView, such as a 
 - **Kept letters (C10).** Lia: "we can't just have a never stacking number of letters." The mailbox shows only new or unfinished letters up front. Finished letters go into one "Kept letters" bundle with the senders' faces on it. It opens to a list by sender (most letters first), then that sender's envelopes, newest first. Nothing is deleted.
 - **Placing draws in front (C11).** Lia: "I always want the placing object to be the most forward in the layer." Whatever she places is drawn in front of everything and stays there; each new placement goes on top of the last. Exceptions: the pond, river, sea and mountain stay part of the ground, so the pond can't cover its fish.
 - **Microphone (C11).** Already live in 6.2 (Lia approved): see round 3b.
+
+## Round 4 (Dec 18, late): the menu and customers who don't eat meat, plus Lia's playtest notes
+
+Sheets: **C12** (dish art), **C13** (food art), **C14** (the menu), **C15** (customers who don't eat meat), **C16** and **C17** (look creator; ticket letter).
+
+### The menu (gap map, build 7)
+- Once the room's nine things are in, the owner asks for the menu, one ask at a time, always 〜が ほしいです: サンドイッチ → ハム → にく → ツナサンド → ナポリタン → カレーライス → オムライス → えびピラフ → ピザトースト → ハンバーグ → プリン → クリームソーダ. Then: すてきな メニューに なりました！
+- The asks teach the diet chunk before it's needed: 「サンドイッチに ハムが はいっています。」, then 「ハムは にくです。にくを たべない おきゃくさんも います。」 (learn にく), then 「にくが はいっていない サンドイッチも ほしいです。ツナサンドです！」
+- **22 new words**, all both doors, all in Learn a new word (new sections **On the menu** and **Food**, open once メニュー is learned):
+  - dishes: サンドイッチ ツナサンド ナポリタン カレーライス オムライス えびピラフ ピザトースト ハンバーグ プリン クリームソーダ
+  - meat: にく ハム ベーコン ソーセージ ぶたにく とりにく ぎゅうにく (alt forms ポーク チキン ビーフ accepted)
+  - what she eats: ごはん やさい チーズ えび ツナ (with existing パン たまご ぎゅうにゅう)
+- **What's in it:** each dish lists its ingredients as chips with picture and kana; English only while that word is new; a dashed chip is a word still to learn, and tapping it teaches it. Ingredients were chosen to show real hidden meat: カレーライス has ぶたにく, オムライス hides とりにく in the rice, ピザトースト has ベーコン, ナポリタン has ソーセージ.
+- **Meat links to the farm animal (Amelia):** ぶたにく, とりにく and ぎゅうにく carry a little flag with the animal's face, and "Inside this word" shows ぶた + にく, とり + にく, ぎゅう + にく, with the menu forms (とん〜, ポーク; チキン, からあげ; ぎゅう〜, ビーフ). The にく card lists every meat word she knows.
+- Menu words live inside the cafe, like the cafe things: not placed in the village, not in rumors, parcels or "これ、なに？". When one wears, the status line opens its mend directly.
+- Prices on the menu (¥450 to ¥1,000); serving a customer earns the dish's price.
+
+### Customers who don't eat meat (diet strand)
+- Unlocks once サンドイッチ, ハム, にく and ツナサンド are in. A customer sits at the table with a "?"; the cafe and the menu both get **A customer has a question**.
+- The customer (a person or an animal that eats; never a tree, and never the pig, cow or birds whose meat is on the menu) points at a dish: 「これは にくが はいっていますか。」 She looks at the chips and answers 「はい、はいっています。」 or 「いいえ、はいっていません。」: tap one, or **Write it instead** (はい or いいえ is enough; the keyboard opens only then, so the dish stays on screen).
+- Right, no meat: 「よかった！ これを ください。」 → Serve → 「いただきます！ … おいしい！ ありがとう！」 and the price is earned.
+- Right, meat: 「そうですか。にくは たべません。じゃあ、〜を ください。」 and she serves a meat-free dish instead.
+- **No failure:** saying いいえ to a meat dish gets 「あ、〜が はいっています！ にくは たべません… さかなは だいじょうぶです。」, the meat chip lights up, and the same customer asks about another dish, always a meat-free one, so the visit ends well. Saying はい to a meat-free dish gets 「え？ にくは はいっていませんよ。だいじょうぶです！ これを ください。」 and she serves it.
+- The English line under the question shows for her first three right answers, then fades.
+- Next step, not built yet: わたし orders for herself (にく なしで おねがいします; さかなは たべますが、にくは たべません).
+
+### Lia's playtest notes
+- **Overalls** now have a striped shirt with sleeves and a collar underneath (they read as no shirt).
+- **The straw hat** read as a One Piece homage: it's now a floppy **sun hat** with a sky-blue ribbon, bow tails and a pink flower.
+- **Bandanas:** a pink polka-dot bandana tied at the side, and a blue bandana headband.
+- **Curly hair:** short curls redrawn from real curls, plus **long curls** and **curly puff** (11 hairstyles). This goes past Amelia's bounded look set (9 hairs, 2 hats) at Lia's request.
+- **Ticket letters:** whoever writes about a ticket has lost theirs: 「たいへん！ きっぷを なくしました！」
+
+### Questions for Myriad
+1. **Wording:** 「ハムは にくです。」 uses は in a fixed X は Y です frame, before build 8's わたしは/これは. OK, or should the owner say 「ハムも にくです」 or something else?
+2. The owner's menu lines use some untaught grammar (〜ない, 〜かな, デザート), with English below and tap-to-hear on every word. OK as exposure?
+3. 「きっぷを なくしました」 brings in を and a past verb (なくしました) before build 9. The alternative is 「きっぷが ありません！」 (no new verb). Which do you prefer?
+4. Should the English under 「これは にくが はいっていますか。」 fade after three right answers, or stay?
+5. カレーライス is listed with ぶたにく (Kanto); Kansai curry is usually ぎゅうにく. Keep pork?
+6. Should meat art have faces like every other food? It's consistent, but a smiling steak may feel odd. Your call.

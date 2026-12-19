@@ -299,6 +299,16 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 #toast .jp{font-size:26px;display:block}
 .tsay{cursor:pointer;border-radius:5px;transition:background .2s}.tsay.said{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}
 .roomwrap{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#f7ead2;margin:2px 0}
+.mrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:6px 8px;margin:6px 0;text-align:left}
+.mrow.mpop{background:#fff6d6;animation:mend .7s}
+.mpic{flex:none;width:64px;height:64px;padding:0;border:0;background:none;display:grid;place-items:center}.mpic svg{width:64px;height:64px}
+.mtxt{flex:1}.mname{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:21px;font-weight:800}.myen{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap}
+.ings{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 4px;justify-content:center}.mrow .ings{justify-content:flex-start}
+.ing{display:flex;flex-direction:column;align-items:center;gap:0;background:var(--cream);border:2px solid var(--line);border-radius:10px;padding:2px 5px 3px;min-width:50px;font-size:13px;font-weight:800;line-height:1.2}
+.ing .ipic{width:34px;height:34px;display:grid;place-items:center}.ing .ipic svg{width:34px;height:34px}
+.ing.new{border-style:dashed;background:#fff}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
+.ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
+.ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
 .room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
 .room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 #toast .ja2,.wbtxt .ja2,.ja2{display:block;word-break:keep-all;overflow-wrap:anywhere;font-size:15px;font-weight:600;color:var(--soft);margin-top:3px;line-height:1.4}
@@ -457,6 +467,29 @@ const WORDS = [
   {id:'reji',     kana:'レジ',     alt:['れじ'], kanji:[], en:'register (till)', home:'cafe'},
   {id:'shookeesu',kana:'ショーケース', alt:['しょーけーす'], kanji:[], en:'display case', home:'cafe'},
   {id:'oshibori', kana:'おしぼり', alt:[],         kanji:[], en:'hand towel (at a cafe)', home:'cafe'},
+  // build 7 round 4: the menu (kissaten canon) and what is in the dishes, including the meat words to spot on menus (diet strand)
+  {id:'sandoicchi',  kana:'サンドイッチ',   alt:['さんどいっち'], kanji:[], en:'sandwich', home:'dish'},
+  {id:'tsunasando',  kana:'ツナサンド',     alt:['つなさんど'], kanji:[], en:'tuna sandwich', home:'dish'},
+  {id:'naporitan',   kana:'ナポリタン',     alt:['なぽりたん'], kanji:[], en:'Napolitan (ketchup spaghetti)', home:'dish'},
+  {id:'kareeraisu',  kana:'カレーライス',   alt:['かれーらいす','カレー'], kanji:[], en:'curry and rice', home:'dish'},
+  {id:'omuraisu',    kana:'オムライス',     alt:['おむらいす'], kanji:[], en:'omelette rice', home:'dish'},
+  {id:'ebipirafu',   kana:'えびピラフ',     alt:['えびぴらふ'], kanji:[], en:'shrimp pilaf', home:'dish'},
+  {id:'pizatoosuto', kana:'ピザトースト',   alt:['ぴざとーすと'], kanji:[], en:'pizza toast', home:'dish'},
+  {id:'hanbaagu',    kana:'ハンバーグ',     alt:['はんばーぐ'], kanji:[], en:'hamburger steak', home:'dish'},
+  {id:'purin',       kana:'プリン',         alt:['ぷりん'], kanji:[], en:'custard pudding', home:'dish'},
+  {id:'kuriimusooda',kana:'クリームソーダ', alt:['くりーむそーだ'], kanji:[], en:'cream soda (melon soda float)', home:'dish'},
+  {id:'niku',      kana:'にく',     alt:['おにく'], kanji:['肉'],   en:'meat', home:'food'},
+  {id:'hamu',      kana:'ハム',     alt:['はむ'], kanji:[],       en:'ham', home:'food'},
+  {id:'beekon',    kana:'ベーコン', alt:['べーこん'], kanji:[],   en:'bacon', home:'food'},
+  {id:'soosseeji', kana:'ソーセージ', alt:['そーせーじ'], kanji:[], en:'sausage', home:'food'},
+  {id:'butaniku',  kana:'ぶたにく', alt:['ポーク'], kanji:['豚肉'], en:'pork', home:'food'},
+  {id:'toriniku',  kana:'とりにく', alt:['チキン'], kanji:['鶏肉'], en:'chicken (the meat)', home:'food'},
+  {id:'gyuuniku',  kana:'ぎゅうにく', alt:['ビーフ'], kanji:['牛肉'], en:'beef', home:'food'},
+  {id:'gohan',     kana:'ごはん',   alt:['ライス'], kanji:['ご飯'], en:'rice (cooked)', home:'food'},
+  {id:'yasai',     kana:'やさい',   alt:[], kanji:['野菜'],       en:'vegetables', home:'food'},
+  {id:'chiizu',    kana:'チーズ',   alt:['ちーず'], kanji:[],     en:'cheese', home:'food'},
+  {id:'ebi',       kana:'えび',     alt:['エビ'], kanji:['海老'], en:'shrimp', home:'food'},
+  {id:'tsuna',     kana:'ツナ',     alt:['つな'], kanji:[],       en:'tuna (canned)', home:'food'},
   {id:'iro',      kana:'いろ',     alt:[],         kanji:['色'],   en:'color',      home:'color'},
   {id:'shiro',    kana:'しろ',     alt:[],         kanji:['白'],   en:'white',      home:'color', hex:'#ffffff'},
   {id:'pinku',    kana:'ピンク',   alt:['ぴんく'], kanji:[],       en:'pink',       home:'color', hex:'#f7a8c0'},
@@ -528,6 +561,13 @@ const ARRIVE = {
   kauntaa:'A wooden counter, right where the owner wanted it!', koohii:'Fresh coffee! The cafe smells wonderful.', isu:'Chairs for the customers, with soft red seats.',
   teeburu:'A little round table.', menyuu:'A menu went up on the wall.', ranpu:'A warm lamp glows over the table.',
   reji:'A register by the door, for paying.', shookeesu:'A display case by the door, full of plastic food.', oshibori:'Warm hand towels, rolled up on a tray.',
+  sandoicchi:'Sandwiches on the menu! Egg and ham, crusts off.', tsunasando:'A tuna sandwich: no meat in this one.',
+  naporitan:'Napolitan spaghetti, red with ketchup.', kareeraisu:'Curry and rice! The curry has pork in it.', omuraisu:'Omelette rice, with a ketchup heart. There is chicken in the rice.',
+  ebipirafu:'Shrimp pilaf: no meat, just shrimp and vegetables.', pizatoosuto:'Pizza toast, with cheese and bacon.', hanbaagu:'A hamburger steak, beef and pork.',
+  purin:'Custard pudding with a cherry on top!', kuriimusooda:'A green cream soda with a scoop of ice cream!',
+  niku:'Meat. Now you can spot it on a menu.', hamu:'A slice of ham. Ham is meat.', beekon:'Bacon. Bacon is meat.', soosseeji:'Sausages. Sausage is meat.',
+  butaniku:'Pork: pig meat.', toriniku:'Chicken: bird meat.', gyuuniku:'Beef: cow meat.',
+  gohan:'A bowl of rice.', yasai:'Vegetables!', chiizu:'A wedge of cheese.', ebi:'A shrimp!', tsuna:'A can of tuna.',
   panya:'A bakery opened on the town street! It smells like fresh bread.', ginkou:'A bank opened on the town street!',
   hoteru:'A hotel opened on the town street!', kapuseru:'A capsule hotel opened on the town street!',
   mise:'A little shop opened past the station!', kudasai:'A friendly sign went up at the shop.', en:'A shiny coin rolled into the shop!',
@@ -621,6 +661,13 @@ const ARRIVE_JA={
   pengin:"ペンギンが うみから よちよち きました！",
   watashi:"わたしも この むらに ひっこして きました！",
   kauntaa:"マスターの ほしかった ところに カウンターが できました！",
+  sandoicchi:"メニューに サンドイッチ！ たまごと ハムです。", tsunasando:"ツナサンド。にくは はいっていません。",
+  naporitan:"ケチャップで あかい ナポリタン。", kareeraisu:"カレーライス！ ぶたにくが はいっています。", omuraisu:"ハートの オムライス。ごはんに とりにくが はいっています。",
+  ebipirafu:"えびピラフ。にくは はいっていません。", pizatoosuto:"チーズと ベーコンの ピザトースト。", hanbaagu:"ハンバーグ。ぎゅうにくと ぶたにくです。",
+  purin:"さくらんぼの のった プリン！", kuriimusooda:"みどりの クリームソーダ！",
+  niku:"にく。メニューで みつけられます。", hamu:"ハム。ハムは にくです。", beekon:"ベーコン。ベーコンは にくです。", soosseeji:"ソーセージ。ソーセージは にくです。",
+  butaniku:"ぶたにく：ぶたの にく。", toriniku:"とりにく：とりの にく。", gyuuniku:"ぎゅうにく：うしの にく。",
+  gohan:"ごはん いっぱい。", yasai:"やさい！", chiizu:"チーズ。", ebi:"えび！", tsuna:"ツナの かんづめ。",
   koohii:"いれたての コーヒー！ カフェが いい においです。",
   isu:"おきゃくさんの いす。あかくて ふかふかです。",
   teeburu:"ちいさな まるい テーブル。",
@@ -694,7 +741,9 @@ const PLACE = {
   tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:78,y:322,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
-const ORDER = WORDS.filter(w=>w.home!=='cafe').map(w=>w.id); // cafe things live inside the cafe, not in the village
+const INDOOR=new Set(['cafe','dish','food']);
+const indoor=id=>{ const w=wordOf(id); return !!w&&INDOOR.has(w.home); };
+const ORDER = WORDS.filter(w=>!INDOOR.has(w.home)).map(w=>w.id); // cafe things, dishes and food live inside the cafe, not in the village
 const VX0 = -1500, VW = 2220; // village spans x -1500 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
@@ -1908,7 +1957,7 @@ function capWear(){
 }
 function render(){capWear();drawVillage();hud()}
 $('walletPill').onclick=()=>walletInfo();
-$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const d=Object.keys(S.words).find(isDue); if(d) scrollToThing(d)};
+$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const ds=Object.keys(S.words).filter(isDue), d=ds.find(x=>!indoor(x))||ds[0]; if(d){ if(indoor(d)) openRepair(d); else scrollToThing(d); } }; // things inside the cafe are mended from here
 let toastT;
 function toast(jp,msg,ja){const t=$('toast');t.innerHTML=(jp?`<span class="jp">${jp}</span>`:'')+msg+(ja?`<span class="ja2" lang="ja">${ja}</span>`:'');t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',ja?4800:3200)}
 
@@ -2135,7 +2184,7 @@ const nextNums=()=>NUM_ORDER.filter(id=>!learned(id)).slice(0,2);
 function openScene(){
   const left=WORDS.filter(w=>!learned(w.id)&&!w.prompted);
   const tile=w=>`<button class="choice" data-learn="${w.id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${w.en}">${pictureSVG(w.id)}</button>`;
-  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color'],['In the cafe',w=>w.home==='cafe'&&learned('kafe')]];
+  const groups=[['Around the village',w=>w.starter||w.id==='watashi'],['In the water',w=>!w.starter&&w.home==='water'],['On the land',w=>!w.starter&&w.home==='land'],['In the sky',w=>!w.starter&&w.home==='sky'],['Getting around',w=>w.home==='town'],['At the shop',w=>w.home==='shop'&&(!w.num||nextNums().includes(w.id))],['In town',w=>w.home==='city'],['Colors',w=>w.home==='color'],['In the cafe',w=>w.home==='cafe'&&learned('kafe')],['On the menu',w=>w.home==='dish'&&learned('menyuu')],['Food',w=>w.home==='food'&&learned('menyuu')]];
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
   const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
@@ -2215,9 +2264,9 @@ function startLesson(id,step,practice){
 }
 function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
-  if(wordOf(id).home==='cafe'){
+  if(indoor(id)){
     if(S.lessonOpen&&S.lessonOpen.id===id) delete S.lessonOpen;
-    closeSheet(); learn(id); openCafe(id); speak(wordOf(id).kana);
+    closeSheet(); learn(id); if(wordOf(id).home==='cafe') openCafe(id); else openFoodMenu(id); speak(wordOf(id).kana);
     toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]);
     answerLetters(id); return;
   }
@@ -2450,6 +2499,14 @@ const INSIDE={
   nouka:{parts:[['のう','farming'],['か','house, family']], gist:'A farming family: a farmer.'},
   hoshikusa:{parts:[['ほし','dried'],['くさ','grass','kusa']], gist:'Dried grass.'},
   koneko:{parts:[['こ','child, little'],['ねこ','cat','neko']], gist:'A little cat.'},
+  butaniku:{parts:[['ぶた','pig','buta'],['にく','meat','niku']], gist:'Pig meat: pork. Menus also say とん〜 (とんかつ) and ポーク.'},
+  toriniku:{parts:[['とり','bird','tori'],['にく','meat','niku']], gist:'Bird meat: chicken. Menus also say チキン, and からあげ is usually chicken.'},
+  gyuuniku:{parts:[['ぎゅう','cow (in food words, as in ぎゅうにゅう)'],['にく','meat','niku']], gist:'Cow meat: beef. Menus also say ぎゅう〜 (ぎゅうどん) and ビーフ.'},
+  tsunasando:{parts:[['ツナ','tuna','tsuna'],['サンド','sandwich, short for サンドイッチ']], gist:'A tuna sandwich.'},
+  ebipirafu:{parts:[['えび','shrimp','ebi'],['ピラフ','pilaf']], gist:'Shrimp pilaf.'},
+  pizatoosuto:{parts:[['ピザ','pizza'],['トースト','toast','toosuto']], gist:'Pizza toast.'},
+  kareeraisu:{parts:[['カレー','curry'],['ライス','rice (on a menu)']], gist:'Curry and rice.'},
+  omuraisu:{parts:[['オム','omelette'],['ライス','rice (on a menu)']], gist:'Rice wrapped in an omelette.'},
 };
 function insideHTML(id){
   const w=wordOf(id); let parts=null, gist='';
@@ -2536,19 +2593,20 @@ function openRepair(id){
     if(r.ok){
       review(id,!miss); closeSheet(); mendId=id; render();
       praiseFor(Date.now()-lastVoiceOk<4000?'voice':!miss&&S.words[id].step>=3?'mend':null, id);
-      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(w.home==='cafe') setTimeout(()=>openCafe(),700); return;
+      toast(w.kana,'Good as new!'+(r.note?`<br><small>${r.note}</small>`:''),'げんきに なりました！'); speak(w.kana); if(indoor(w.id)) setTimeout(()=>w.home==='cafe'?openCafe():openFoodMenu(),700); return;
     }
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
 }
 function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the word is not said again (Lia, Dec 19)
   const w=wordOf(id); currentWord=w;
-  openSheet(`<div class="ctop"><span class="step">${w.home==='cafe'?'In your cafe':'In your village'}</span>${closeBtn}</div>
+  openSheet(`<div class="ctop"><span class="step">${w.home==='cafe'?'In your cafe':w.home==='dish'?`On your ${ui('menu','menyuu')}`:w.home==='food'?'In your cafe kitchen':'In your village'}</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
     <div class="word" lang="ja">${w.kana}</div>
     ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
     ${insideHTML(id)}
-    <div class="row">${hearBtn(w)}${w.home==='cafe'?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
+    ${w.home==='dish'?`<div class="note" style="margin:0">What's in it</div>${ingsHTML(id)}`:''}${w.home==='food'?inDishesHTML(id):''}
+    <div class="row">${hearBtn(w)}${indoor(id)?'':`<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>`}${(BUILDINGS.includes(id)||COAT[id])&&learned('iro')?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
     ${id==='okane'&&S.purse==='lost'?'<div class="note" style="margin:-4px 0 0">Someone dropped it. Move it to the middle of town, by the <b lang="ja">いど</b>, to give it back.<span class="ja2" lang="ja" style="display:block">まちの まんなか、いどの そばに とどけて ください。</span></div>':''}
     ${(BUILDINGS.includes(id)||COAT[id])&&!learned('iro')?'<div class="note" style="margin:-4px 0 0">Learn <b lang="ja">いろ</b> (color) to recolor it.</div>':''}
     ${RESIZABLE.includes(id)?sizeRow(id):''}
@@ -2556,10 +2614,11 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
-    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}
+    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='dish'||w.home==='food'?`<button class="big alt" id="backMenu">Back to the ${ui('menu','menyuu')}</button>`:''}
     ${posOf(id)&&!(id==='okane'&&S.purse==='lost')?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   if(!quiet) speak(w.kana);
-  { const mv=$('moveBtn'); if(mv) mv.onclick=()=>{closeSheet();startPlacing(id,false)}; const bc=$('backCafe'); if(bc) bc.onclick=()=>openCafe(); }
+  { const mv=$('moveBtn'); if(mv) mv.onclick=()=>{closeSheet();startPlacing(id,false)}; const bc=$('backCafe'); if(bc) bc.onclick=()=>openCafe(); const bm=$('backMenu'); if(bm) bm.onclick=()=>openFoodMenu(); }
+  wireIngs();
   $('practiceBtn').onclick=()=>startPractice(id);
   const sb=$('shopBtn'); if(sb) sb.onclick=()=>shopGame();
   const bb=$('buyBtn'); if(bb) bb.onclick=()=>shopGame(true);
@@ -2658,6 +2717,151 @@ ART.oshibori=()=>G(`
   <path d="M-6 -30 q-3 -4 0 -8 M4 -30 q-3 -4 0 -8" fill="none" stroke="#cdbfae" stroke-width="2"/>
   ${face(5,-15,5)}
   ${dust(20,-30)}`);
+/* ---------- build 7 round 4: the menu. Dishes (kissaten canon) and what is in them, including the meat words she needs to spot ---------- */
+const PLATE=(rx=34)=>`<ellipse cx="0" cy="-6" rx="${rx}" ry="8" fill="#fff"/><ellipse cx="0" cy="-7.5" rx="${rx-10}" ry="4.6" fill="none" stroke="#e3d8c8" stroke-width="2"/>`;
+// a little flag pick with the animal's face: meat cards link back to the farm animal (Amelia)
+const PICK=(x,y,who)=>`<path d="M${x} ${y} v-22" stroke-width="2.4"/><g transform="translate(${x+9} ${y-26})">${{
+  buta:`<rect x="-10" y="-8" width="20" height="16" rx="5" fill="#f7b6c2"/><ellipse cx="0" cy="1.5" rx="5.5" ry="4" fill="#f493a8" stroke-width="2"/><circle cx="-1.8" cy="1.5" r="1.1" fill="${'#5b4636'}" stroke="none"/><circle cx="1.8" cy="1.5" r="1.1" fill="#5b4636" stroke="none"/>`,
+  tori:`<rect x="-10" y="-8" width="20" height="16" rx="5" fill="#fff"/><path d="M-4 -3 q-2 -6 2 -6 q1 -4 4 -1 q4 -1 2 4 z" fill="#e9776a" stroke-width="1.6"/><path d="M-2 2 l6 1.5 l-6 1.5 z" fill="#ffd96b" stroke-width="1.4"/>`,
+  ushi:`<rect x="-10" y="-8" width="20" height="16" rx="5" fill="#fff"/><path d="M-10 -4 q5 -1 6 4 q-3 5 -6 3 z M4 -8 q1 6 6 5 v-5 z M1 3 q3 -2 5 1 q-1 4 -5 4 z" fill="#5b4636" stroke="none"/>`}[who]}</g>`;
+ART.sandoicchi=()=>G(`${PLATE()}
+  <g transform="translate(13 0) rotate(9 0 -10)"><path d="M-19 -12 L19 -12 L0 -46 Z" fill="#e9b877"/><path d="M-13 -15 L13 -15 L0 -39 Z" fill="#fff8ea" stroke="none"/>
+    <path d="M-19 -12 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 7 0" fill="#ffe38a" stroke-width="2"/></g>
+  <path d="M-27 -12 L19 -12 L-4 -56 Z" fill="#e9b877"/><path d="M-20 -15 L12 -15 L-4 -48 Z" fill="#fff8ea" stroke="none"/>
+  <path d="M-27 -12 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 4 0" fill="#a8e0c0" stroke-width="2"/>
+  <path d="M-25 -11 h42 v3 h-42 z" fill="#f7a8c0" stroke-width="2"/>
+  ${face(-4,-27,5.5)}${crack(6,-40)}${dust(24,-50)}`);
+ART.tsunasando=()=>G(`${PLATE()}
+  <path d="M-26 -12 L24 -12 L-1 -58 Z" fill="#e9b877"/><path d="M-19 -15 L17 -15 L-1 -50 Z" fill="#fff8ea" stroke="none"/>
+  <path d="M-26 -12 q3 6 7 0 q3 6 7 0 q3 6 7 0 q3 6 7 0 q3 6 7 0 q3 6 7 0 q3 6 8 0" fill="#f1e2c0" stroke-width="2"/>
+  <path d="M-18 -9 l2 -1 M-8 -10 l2 1 M3 -9 l2 -1 M13 -10 l2 1" stroke="#c9a77a" stroke-width="2"/>
+  <path d="M-1 -50 v-18" stroke-width="2.4"/><path d="M-1 -74 q8 -6 16 0 q-8 6 -16 0 z M15 -74 l6 -4 v8 z" fill="#9fc6ec" stroke-width="2"/><circle cx="3" cy="-74.5" r="1.1" fill="#3b2b22" stroke="none"/>
+  ${face(-1,-29,5.5)}${crack(8,-40)}${dust(24,-52)}`);
+ART.naporitan=()=>G(`${PLATE(36)}
+  <path d="M-26 -10 Q-28 -34 0 -36 Q28 -34 26 -10 Z" fill="#ef7b4c"/>
+  <path d="M-20 -14 q4 -10 10 -4 q4 6 10 -4 q6 -8 10 2 M-22 -22 q6 -8 12 -2 q6 4 12 -4 q4 -4 12 2 M-14 -30 q6 -4 10 0 q6 4 12 -2" fill="none" stroke="#d95a36" stroke-width="2.2"/>
+  <circle cx="-15" cy="-22" r="4.5" fill="#d9705a" stroke-width="2"/><circle cx="14" cy="-17" r="4.5" fill="#d9705a" stroke-width="2"/><circle cx="8" cy="-30" r="4" fill="#d9705a" stroke-width="2"/>
+  <path d="M-6 -12 a4 3 0 1 1 8 0 a4 3 0 1 1 -8 0 M18 -27 a3.5 2.6 0 1 1 7 0 a3.5 2.6 0 1 1 -7 0" fill="none" stroke="#6fbf6a" stroke-width="2.4"/>
+  <path d="M24 -46 L12 -22" stroke-width="3"/><path d="M21 -52 l1 7 M25 -52 l-1 7 M28 -50 l-3 6" stroke-width="2"/>
+  ${face(-1,-21,6)}${crack(-24,-26)}${dust(-26,-44)}`);
+ART.kareeraisu=()=>G(`<ellipse cx="0" cy="-8" rx="38" ry="10" fill="#fff"/>
+  <path d="M-4 -16 Q-2 -34 18 -34 Q34 -33 33 -14 Q20 -6 -4 -10 Z" fill="#c98a3c"/>
+  <rect x="6" y="-28" width="7" height="7" rx="1.5" fill="#f49a4a" stroke-width="2"/><rect x="18" y="-23" width="8" height="7" rx="2" fill="#f3d58a" stroke-width="2"/><path d="M21 -32 q4 -3 7 1 q-1 4 -5 4 q-4 -1 -2 -5 z" fill="#9a5b3c" stroke-width="2"/>
+  <path d="M-34 -12 Q-34 -38 -12 -38 Q6 -37 4 -12 Q-14 -6 -34 -12 Z" fill="#fff"/>
+  <path d="M-26 -30 q2 -2 4 0 M-14 -33 q2 -2 4 0 M-6 -26 q2 -2 4 0" fill="none" stroke="#e3d8c8" stroke-width="1.8"/>
+  ${face(-15,-22,5.5)}${crack(14,-14)}${dust(30,-44)}`);
+ART.omuraisu=()=>G(`${PLATE(36)}
+  <path d="M-30 -12 Q-30 -40 0 -40 Q30 -40 30 -12 Q0 -6 -30 -12 Z" fill="#ffd96b"/>
+  <path d="M-20 -32 q8 -5 16 -4" fill="none" stroke="#fff3b0" stroke-width="3"/>
+  <path d="M0 -24 l-6 -6 a3.6 3.6 0 0 1 6 -4 a3.6 3.6 0 0 1 6 4 z" fill="#e9663f" stroke="#c84a2a" stroke-width="1.6"/>
+  <path d="M-29 -12 q3 4 6 1 q3 4 6 1" fill="none" stroke="#ef8a4c" stroke-width="2.4"/>
+  ${face(0,-18,8)}${crack(16,-30)}${dust(26,-48)}`);
+ART.hanbaagu=()=>G(`${PLATE(36)}
+  <ellipse cx="-4" cy="-19" rx="22" ry="13" fill="#9a5b3c"/>
+  <path d="M-22 -24 Q-4 -34 14 -24 Q18 -20 12 -18 Q2 -16 -2 -12 Q-6 -18 -14 -16 Q-22 -16 -22 -24 Z" fill="#6b3a22" stroke-width="2"/>
+  <path d="M-12 -27 q4 -2 8 -1" fill="none" stroke="#a06a4a" stroke-width="2"/>
+  <path d="M24 -14 q-4 -6 0 -9 q-1 -6 5 -6 q4 -4 8 1 q5 1 3 6 q2 5 -4 6 h-6 z" fill="#6fbf6a" stroke-width="2"/><path d="M28 -14 v4" stroke-width="2.4"/>
+  ${face(-4,-15,6)}${crack(-20,-22)}${dust(22,-42)}`);
+ART.pizatoosuto=()=>G(`
+  <path d="M-24 0 v-32 q-8 -2 -8 -11 q0 -13 14 -13 q8 0 18 4 q10 -4 18 -4 q14 0 14 13 q0 9 -8 11 v32 z" fill="#d9944f"/>
+  <path d="M-19 -6 v-30 q-6 -2 -6 -8 q0 -8 10 -8 q8 0 15 4 q7 -4 15 -4 q10 0 10 8 q0 6 -6 8 v30 z" fill="#e9663f" stroke="none"/>
+  <path d="M-21 -36 q2 -10 12 -12 q8 3 13 3 q8 -3 14 -2 q8 2 6 10 q-2 6 -2 12 q-3 -4 -5 0 q-2 6 -6 0 q-4 -6 -8 1 q-4 5 -6 -2 q-3 -6 -8 0 q-4 -4 -6 -4 z" fill="#ffe38a" stroke-width="2"/>
+  <path d="M-16 -18 q4 -3 8 0 q4 3 8 0 M4 -12 q4 -3 8 0 q4 3 8 0" fill="none" stroke="#c0504a" stroke-width="4"/><path d="M-16 -18 q4 -3 8 0 q4 3 8 0 M4 -12 q4 -3 8 0 q4 3 8 0" fill="none" stroke="#f7a8c0" stroke-width="1.6"/>
+  <path d="M10 -26 a3.5 2.6 0 1 1 7 0 a3.5 2.6 0 1 1 -7 0" fill="none" stroke="#6fbf6a" stroke-width="2.4"/>
+  ${face(-1,-31,6)}${dust(24,-60)}`);
+ART.ebipirafu=()=>G(`${PLATE(36)}
+  <path d="M-28 -11 Q-26 -38 0 -38 Q26 -38 28 -11 Q0 -6 -28 -11 Z" fill="#f6e3a0"/>
+  <circle cx="-18" cy="-18" r="2.4" fill="#8ccf8a" stroke-width="1.4"/><circle cx="16" cy="-14" r="2.4" fill="#8ccf8a" stroke-width="1.4"/><circle cx="-6" cy="-12" r="2.2" fill="#f49a4a" stroke-width="1.4"/><circle cx="21" cy="-24" r="2.2" fill="#f49a4a" stroke-width="1.4"/>
+  ${[[-14,-38,-20],[10,-40,24]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-9 4 Q-10 -8 2 -9 Q10 -8 9 2 Q6 0 4 -3 Q0 -4 -2 0 Q-3 4 -9 4 Z" fill="#f4936a" stroke-width="2"/><path d="M-9 4 l-4 3 l2 -6 z" fill="#f4936a" stroke-width="1.6"/><path d="M-4 -6 l1 4 M1 -8 l0 4 M6 -6 l-1 4" stroke="#fff" stroke-width="1.4"/></g>`).join('')}
+  ${face(0,-22,6)}${crack(-22,-30)}${dust(-26,-48)}`);
+ART.purin=()=>G(`<ellipse cx="0" cy="-5" rx="30" ry="7" fill="#fff"/>
+  <path d="M-21 -8 L-15 -42 Q0 -46 15 -42 L21 -8 Q0 -3 -21 -8 Z" fill="#ffe38a"/>
+  <path d="M-15 -42 Q0 -46 15 -42 L16.4 -35 q-3 4 -5 0 q-3 5 -6 0 q-3 5 -6 0 q-3 5 -6 0 q-3 5 -5 0 z" fill="#a8612f" stroke-width="2.4"/>
+  <path d="M-8 -45 q-2 -8 8 -10 q10 2 8 10 q-8 3 -16 0 z" fill="#fff"/><path d="M-4 -50 q4 -3 8 0" fill="none" stroke="#e3d8c8" stroke-width="1.6"/>
+  <circle cx="2" cy="-60" r="5" fill="#e9576a"/><path d="M3 -65 q2 -7 8 -8" fill="none" stroke-width="2"/>
+  <path d="M-13 -30 q-2 8 0 16" fill="none" stroke="#fff3b0" stroke-width="3"/>
+  ${face(1,-22,6)}${crack(10,-30)}${dust(-24,-46)}`);
+ART.kuriimusooda=()=>G(`
+  <path d="M-14 0 h28 l2 -48 h-32 z" fill="#8fe08a"/>
+  <path d="M-15.4 -48 h30.8" fill="none"/>
+  <circle cx="-6" cy="-14" r="2" fill="#d6f7d0" stroke="none"/><circle cx="6" cy="-24" r="1.6" fill="#d6f7d0" stroke="none"/><circle cx="-3" cy="-36" r="1.6" fill="#d6f7d0" stroke="none"/>
+  <path d="M-17 -48 q0 -16 17 -16 q17 0 17 16 q-4 4 -8 0 q-4 4 -9 0 q-4 4 -9 0 q-4 4 -8 0 z" fill="#fffaf0"/>
+  <circle cx="4" cy="-68" r="5" fill="#e9576a"/><path d="M5 -73 q2 -6 7 -7" fill="none" stroke-width="2"/>
+  <path d="M8 -58 L18 -82" stroke="#f47c95" stroke-width="5"/><path d="M8 -58 L18 -82" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
+  ${face(0,-28,5.5)}${crack(-10,-44)}${dust(22,-30)}`);
+// ---------- what is in them ----------
+ART.niku=()=>G(`
+  <path d="M-30 -32 a6 6 0 1 1 6 -10 a6 6 0 1 1 8 8 L-10 -30 Z" fill="#fff8ea"/>
+  <path d="M30 -18 a6 6 0 1 1 -6 10 a6 6 0 1 1 -8 -8 L10 -20 Z" fill="#fff8ea"/>
+  <path d="M-20 -30 Q-26 -50 -4 -52 Q22 -52 22 -28 Q22 -8 2 -8 Q-18 -8 -20 -30 Z" fill="#b5603f"/>
+  <path d="M-14 -40 q6 -6 14 -6" fill="none" stroke="#d88a62" stroke-width="3"/>
+  ${face(1,-30,6)}${crack(10,-44)}${dust(-24,-56)}`);
+ART.hamu=()=>G(`<ellipse cx="0" cy="-4" rx="24" ry="5" fill="#e7dcc6" stroke="none"/>
+  <circle cx="0" cy="-28" r="25" fill="#fbd3dc"/><circle cx="0" cy="-28" r="19" fill="#f7a8c0" stroke-width="2"/>
+  <path d="M-10 -40 q-4 4 -5 9" fill="none" stroke="#fde3ea" stroke-width="3"/>
+  ${face(0,-27,6)}${crack(10,-40)}${dust(22,-56)}`);
+ART.beekon=()=>G(`
+  <path d="M-34 -24 q9 -12 18 0 q9 12 18 0 q9 -12 18 0 q9 12 16 0 v14 q-7 12 -16 0 q-9 -12 -18 0 q-9 12 -18 0 q-9 -12 -18 0 z" fill="#e57a6e"/>
+  <path d="M-34 -17 q9 -12 18 0 q9 12 18 0 q9 -12 18 0 q9 12 16 0" fill="none" stroke="#fff2ec" stroke-width="4"/>
+  ${face(-6,-18,5.5)}${dust(24,-42)}`);
+ART.soosseeji=()=>G(`
+  <g transform="rotate(-18 -4 -18)"><rect x="-30" y="-27" width="48" height="17" rx="8.5" fill="#d9705a"/><path d="M-18 -26 l-4 6 M-8 -26 l-4 6 M2 -26 l-4 6 M12 -26 l-4 6" stroke="#b9503c" stroke-width="2"/></g>
+  <g transform="rotate(14 6 -12)"><rect x="-16" y="-20" width="48" height="17" rx="8.5" fill="#e07f66"/><path d="M-4 -19 l-4 6 M6 -19 l-4 6 M16 -19 l-4 6 M26 -19 l-4 6" stroke="#b9503c" stroke-width="2"/></g>
+  ${face(8,-9,5)}${dust(26,-40)}`);
+ART.butaniku=()=>G(`<ellipse cx="-2" cy="-4" rx="28" ry="5" fill="#e7dcc6" stroke="none"/>
+  <path d="M-28 -14 Q-30 -30 -10 -30 L18 -28 Q26 -26 24 -14 Q22 -6 0 -7 Q-26 -6 -28 -14 Z" fill="#f6b2a8"/>
+  <path d="M-28 -22 Q-30 -36 -10 -36 L18 -34 Q24 -32 22 -26" fill="none" stroke-width="3"/><path d="M-27 -21 Q-28 -33 -10 -33 L18 -31" fill="none" stroke="#fff2ec" stroke-width="3.4"/>
+  <path d="M-22 -12 Q-24 -24 -8 -24 L16 -22" fill="none" stroke="#fff2ec" stroke-width="3"/>
+  ${PICK(14,-30,'buta')}
+  ${face(-4,-16,5.5)}${dust(-26,-44)}`);
+ART.toriniku=()=>G(`
+  <path d="M10 -26 L26 -42" stroke-width="10"/><path d="M10 -26 L26 -42" stroke="#fff8ea" stroke-width="5"/>
+  <circle cx="28" cy="-47" r="5" fill="#fff8ea"/><circle cx="31" cy="-41" r="5" fill="#fff8ea"/>
+  <path d="M-26 -14 Q-30 -40 -6 -42 Q10 -42 14 -26 Q16 -8 -6 -6 Q-22 -6 -26 -14 Z" fill="#e8a860"/>
+  <path d="M-18 -30 q4 -6 12 -6" fill="none" stroke="#f6cf8e" stroke-width="3"/>
+  ${PICK(-26,-38,'tori')}
+  ${face(-7,-22,5.5)}${dust(24,-60)}`);
+ART.gyuuniku=()=>G(`<ellipse cx="-2" cy="-4" rx="28" ry="5" fill="#e7dcc6" stroke="none"/>
+  <path d="M-30 -18 Q-32 -38 -8 -38 Q16 -40 26 -28 Q32 -16 18 -10 Q-4 -2 -22 -8 Q-30 -10 -30 -18 Z" fill="#fff2ec"/>
+  <path d="M-25 -18 Q-26 -33 -8 -33 Q12 -35 21 -26 Q26 -17 15 -13 Q-4 -7 -18 -11 Q-25 -13 -25 -18 Z" fill="#c0504a" stroke-width="2"/>
+  <path d="M-16 -26 q6 2 10 -2 M2 -20 q6 2 12 -3 M-10 -16 q4 1 7 -1" fill="none" stroke="#f3b8b0" stroke-width="2"/>
+  ${PICK(12,-32,'ushi')}
+  ${face(-4,-21,5.5)}${dust(-26,-48)}`);
+ART.gohan=()=>G(`
+  <path d="M-26 -30 Q-22 -50 0 -50 Q22 -50 26 -30 Z" fill="#fff"/>
+  <path d="M-16 -42 q2 -2 4 0 M-2 -46 q2 -2 4 0 M10 -40 q2 -2 4 0" fill="none" stroke="#e3d8c8" stroke-width="1.8"/>
+  <path d="M-28 -30 h56 q-2 24 -20 28 h-16 q-18 -4 -20 -28 z" fill="#9fc6ec"/>
+  <path d="M-22 -18 q5 -4 10 0 q5 4 10 0 q5 -4 10 0 q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.4"/>
+  <path d="M-10 -2 h20 v3 h-20 z" fill="#9fc6ec" stroke-width="2"/>
+  ${face(0,-38,6)}${crack(14,-24)}${dust(24,-58)}`);
+ART.yasai=()=>G(`
+  <path d="M6 -10 q-6 -12 2 -20 q-4 -12 8 -14 q6 -10 16 -2 q10 0 8 12 q6 8 -2 14 q-4 10 -14 8 z" fill="#6fbf6a"/>
+  <path d="M18 -10 v10 M14 -24 q4 6 4 14" fill="none" stroke-width="2.6"/>
+  <path d="M-34 -24 q4 -12 14 -10 q-8 6 -8 18 z" fill="#8ccf8a" stroke-width="2.4"/>
+  <circle cx="-12" cy="-20" r="17" fill="#ef6a5a"/>
+  <path d="M-18 -37 l6 4 l6 -4 l-3 6 l4 2 h-7 l-0 5 l-0 -5 h-7 l4 -2 z" fill="#6fbf6a" stroke-width="2"/>
+  <path d="M-22 -26 q-2 4 -1 9" fill="none" stroke="#f7a29a" stroke-width="3"/>
+  ${face(-12,-17,5.5)}${crack(-4,-28)}${dust(30,-56)}`);
+ART.chiizu=()=>G(`
+  <path d="M-30 -10 L-30 -30 L26 -46 L30 -30 L30 -10 Z" fill="#ffd96b"/>
+  <path d="M-30 -30 L30 -30 L26 -46 Z" fill="#ffe89a"/>
+  <circle cx="-18" cy="-18" r="3.4" fill="#f2c24a" stroke-width="2"/><circle cx="20" cy="-16" r="2.6" fill="#f2c24a" stroke-width="2"/><ellipse cx="14" cy="-36" rx="3" ry="1.6" fill="#f2c24a" stroke-width="1.6"/>
+  ${face(2,-21,6)}${crack(-26,-26)}${dust(30,-54)}`);
+ART.ebi=()=>G(`
+  <path d="M-24 -28 Q-22 -50 2 -52 Q26 -50 28 -26 Q28 -8 12 -8 Q4 -8 2 -16 Q0 -28 -10 -26 Q-16 -22 -24 -28 Z" fill="#f4936a"/>
+  <path d="M-24 -28 l-12 -4 l4 10 z" fill="#f4936a" stroke-width="2.2"/><path d="M-24 -28 l-10 6 l10 2 z" fill="#f4936a" stroke-width="2.2"/>
+  <path d="M-8 -48 l3 9 M4 -51 l0 9 M16 -47 l-3 9 M24 -37 l-8 4" stroke="#fff" stroke-width="2.2"/>
+  <path d="M24 -16 q14 -12 18 -34 M20 -12 q20 -6 26 -24" fill="none" stroke-width="1.8"/>
+  ${face(16,-24,4.5)}${dust(-30,-50)}`);
+ART.tsuna=()=>G(`
+  <ellipse cx="0" cy="-8" rx="24" ry="7" fill="#c9d3dc"/>
+  <path d="M-24 -8 V-34 H24 V-8" fill="#dfe6ec"/>
+  <path d="M-24 -30 h48 v16 h-48 z" fill="#9fc6ec" stroke-width="2.4"/>
+  <path d="M-10 -22 q8 -6 16 0 q-8 6 -16 0 z M6 -22 l6 -4 v8 z" fill="#fff" stroke-width="1.8"/>
+  <ellipse cx="0" cy="-34" rx="24" ry="7" fill="#f1e2c0"/>
+  <path d="M-12 -35 l3 -1 M-2 -33 l3 0 M8 -36 l3 1" stroke="#c9a77a" stroke-width="2"/>
+  <path d="M8 -38 q10 -18 26 -14 q-4 8 -14 10" fill="#dfe6ec" stroke-width="2.4"/>
+  ${face(0,-11,5)}${dust(28,-50)}`);
 // the owner (マスター) is there from the start; he is not a word yet
 const MASTER=()=>G(`
   <path d="M-20 -14 Q-22 -40 0 -40 Q22 -40 20 -14 Z" fill="#fffaf0"/>
@@ -2686,12 +2890,133 @@ const CAFE_ASK={
   oshibori:['さいごに、おしぼりが ほしいです。',"Last of all, I'd like hand towels."],
 };
 const CAFE_DONE=['すてきな カフェに なりました！ ありがとう！',"It's a lovely cafe now! Thank you!"];
+// Build 7 round 4: the menu. Each dish lists what is in it; the meat words are taught so she can spot them on real menus.
+// Hidden meat the travel guides warn about is kept: curry usually has meat, オムライス hides chicken in the rice, pizza toast has bacon.
+const DISHES={
+  sandoicchi:{ing:['pan','tamago','hamu'],yen:500}, tsunasando:{ing:['pan','tsuna'],yen:550},
+  naporitan:{ing:['soosseeji','yasai'],yen:800}, kareeraisu:{ing:['gohan','butaniku','yasai'],yen:850},
+  omuraisu:{ing:['tamago','gohan','toriniku'],yen:900}, ebipirafu:{ing:['gohan','ebi','yasai'],yen:900},
+  pizatoosuto:{ing:['pan','chiizu','beekon'],yen:700}, hanbaagu:{ing:['gyuuniku','butaniku'],yen:1000},
+  purin:{ing:['tamago','gyuunyuu'],yen:450}, kuriimusooda:{ing:[],yen:600},
+};
+const MEAT=new Set(['niku','hamu','beekon','soosseeji','butaniku','toriniku','gyuuniku']);
+const hasMeat=d=>DISHES[d].ing.some(i=>MEAT.has(i));
+const MENU_NEEDS=['sandoicchi','hamu','niku','tsunasando','naporitan','kareeraisu','omuraisu','ebipirafu','pizatoosuto','hanbaagu','purin','kuriimusooda'];
+const MENU_ASK={
+  sandoicchi:['つぎは メニューです！ サンドイッチが ほしいです。',"Now for the menu! I'd like sandwiches."],
+  hamu:['サンドイッチに ハムが はいっています。ハムが ほしいです。',"Sandwiches have ham in them. I'd like ham."],
+  niku:['ハムは にくです。にくを たべない おきゃくさんも います。',"Ham is meat. Some customers don't eat meat."],
+  tsunasando:['にくが はいっていない サンドイッチも ほしいです。ツナサンドです！',"I'd like a sandwich with no meat in it too: a tuna sandwich!"],
+  naporitan:['ナポリタンが ほしいです。みんな だいすきです！',"I'd like Napolitan spaghetti. Everyone loves it!"],
+  kareeraisu:['カレーライスが ほしいです。',"I'd like curry and rice."],
+  omuraisu:['オムライスが ほしいです。たまごの したに なにが あるかな？',"I'd like omelette rice. What's under the egg?"],
+  ebipirafu:['えびピラフが ほしいです。にくは はいっていません！',"I'd like shrimp pilaf. There's no meat in it!"],
+  pizatoosuto:['ピザトーストが ほしいです。',"I'd like pizza toast."],
+  hanbaagu:['ハンバーグが ほしいです。',"I'd like a hamburger steak."],
+  purin:['デザートに プリンが ほしいです。',"For dessert, I'd like pudding."],
+  kuriimusooda:['さいごに、クリームソーダが ほしいです！',"Last of all, I'd like a cream soda!"],
+};
+const MENU_DONE=['すてきな メニューに なりました！ ありがとう！',"It's a wonderful menu now! Thank you!"];
+const dishesKnown=()=>Object.keys(DISHES).filter(learned);
+const dietReady=()=>['sandoicchi','hamu','niku','tsunasando'].every(learned);
+// an ingredient chip: picture and kana; English only while the word is new; a new one is a dashed chip that teaches it
+function ingChip(i,meatHint){ const w=wordOf(i), k=learned(i);
+  return `<button class="ing${k?'':' new'}${meatHint&&MEAT.has(i)?' hint':''}${k&&isDue(i)?' worn':''}" data-ing="${i}" aria-label="${w.en}"><span class="ipic">${pictureSVG(i,k&&isDue(i))}</span><span lang="ja">${w.kana}</span>${gloss(i)?`<span class="ien">${gloss(i)}</span>`:''}</button>`; }
+function ingsHTML(d,meatHint){ const ing=DISHES[d].ing; return `<div class="ings">${ing.length?ing.map(i=>ingChip(i,meatHint)).join(''):'<span class="note" style="margin:0">Just soda, ice cream and a cherry.</span>'}</div>`; }
+function inDishesHTML(i){
+  if(i==='niku'){ const k=[...MEAT].filter(m=>m!=='niku'&&learned(m)); return `<div class="note" style="margin:0">${k.length?`These are all <b lang="ja">にく</b>: <span lang="ja">${k.map(m=>wordOf(m).kana).join('、')}</span>`:'Ham, bacon, sausage, pork, chicken and beef are all <b lang="ja">にく</b>.'}</div>`; }
+  const ds=Object.keys(DISHES).filter(d=>learned(d)&&DISHES[d].ing.includes(i));
+  return ds.length?`<div class="note" style="margin:0">On your ${ui('menu','menyuu')}, it's in: <span lang="ja">${ds.map(d=>wordOf(d).kana).join('、')}</span></div>`:''; }
+function wireIngs(){ card.querySelectorAll('[data-ing]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=b.dataset.ing; if(!learned(i)) startLesson(i,'meet'); else if(isDue(i)) openRepair(i); else openInfo(i); }); }
+function openFoodMenu(pop){
+  const ds=dishesKnown(), need=MENU_NEEDS.find(id=>!learned(id));
+  const row=d=>`<div class="mrow${pop===d||(pop&&DISHES[d].ing.includes(pop))?' mpop':''}"><button class="mpic" data-dish="${d}" aria-label="${wordOf(d).en}">${pictureSVG(d,isDue(d))}</button>
+    <div class="mtxt"><div class="mname"><span lang="ja">${wordOf(d).kana}</span><span class="myen">¥${DISHES[d].yen.toLocaleString('en-US')}</span></div>${ingsHTML(d)}</div></div>`;
+  openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')} · ${ds.length} of ${Object.keys(DISHES).length}</span>${closeBtn}</div>
+    ${ds.length?ds.map(row).join(''):'<div class="note">Nothing on the menu yet.</div>'}
+    <div class="note" style="margin:4px 0">Tap a picture with a dashed edge to learn that word.</div>
+    ${need&&CAFE_NEEDS.every(learned)?`<button class="big go" id="mNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
+    ${dietReady()?`<button class="big go" id="mDiet" style="background:#f7d6e4">A customer has a question</button>`:''}
+    <button class="big alt" id="mBack">Back inside the cafe</button>`,false);
+  fitPics(card); wireIngs();
+  card.querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>{ const d=b.dataset.dish; enc(d,'menu'); if(isDue(d)) openRepair(d); else openInfo(d); });
+  const n=$('mNeed'); if(n) n.onclick=()=>startLesson(need,'meet');
+  const dd=$('mDiet'); if(dd) dd.onclick=()=>openDiet();
+  $('mBack').onclick=()=>openCafe();
+  const m=card.querySelector('.mpop'); if(m) setTimeout(()=>m.scrollIntoView({block:'center',behavior:'smooth'}),150);
+}
+// ---- the diet strand: a customer who doesn't eat meat asks about a dish (gap map, build 7) ----
+// No failure: a wrong answer gets a kind line from the customer, and the meat in the dish lights up.
+const DIET_Q='これは にくが はいっていますか。', DIET_Q_EN='Does this have meat in it?';
+const DIET_YES='はい、はいっています。', DIET_NO='いいえ、はいっていません。';
+// who asks: people and animals that eat, never a tree, and never the pig, cow or birds whose meat is on the menu
+const DIET_FOLK=['onna','onnako','neko','inu','usagi','kuma','pengin','saru','kitsune','kaeru','zou','koneko','koinu','nezumi'];
+function dietWho(){ const k=DIET_FOLK.filter(learned).filter(id=>!isDue(id)); const ppl=k.filter(id=>['onna','onnako'].includes(id));
+  const pool=ppl.length&&Math.random()<.6?ppl:k; return pool.length?pool[Math.floor(Math.random()*pool.length)]:null; }
+function newDietQ(prev){
+  const ds=dishesKnown().filter(d=>d!==(prev&&prev.dish)); const meatOnes=ds.filter(hasMeat), noMeat=ds.filter(d=>!hasMeat(d));
+  // alternate, so both answers come up; after a miss the next dish has no meat, so the visit ends well
+  const wantMeat=prev?(prev.missed?false:!hasMeat(prev.dish)):Math.random()<.5;
+  const pool=(wantMeat?meatOnes:noMeat).length?(wantMeat?meatOnes:noMeat):ds;
+  return {who:(prev&&prev.who)||dietWho(),dish:pool[Math.floor(Math.random()*pool.length)],at:Date.now()};
+}
+function dietFace(who){ return who?pictureSVG(who):`<svg viewBox="-50 -84 100 96" class="fit">${ART.onna?ART.onna():''}</svg>`; }
+function openDiet(fresh){
+  if(!dietReady()) return openCafe();
+  if(fresh||!S.dietQ||!learned(S.dietQ.dish)||(S.dietQ.who&&!learned(S.dietQ.who))) { S.dietQ=newDietQ(fresh&&S.dietQ); save(); }
+  const q=S.dietQ, d=q.dish, meat=hasMeat(d), showEn=(S.dietOk||0)<3;
+  currentWord=null; kata=false; let answered=false;
+  openSheet(`<div class="ctop"><span class="step">A customer has a question</span>${closeBtn}</div>
+    <div class="wbrow"><span class="wbpic">${dietFace(q.who)}</span><div class="wbtxt"><b lang="ja">${q.who?wordOf(q.who).kana:'おきゃくさん'}</b><span lang="ja" class="sayline" id="dietLine" style="font-weight:700">${DIET_Q}</span>${showEn?`<span class="ja2" style="font-family:inherit" lang="en" id="dietEn">${DIET_Q_EN}</span>`:'<span id="dietEn"></span>'}</div><button class="hear" id="dietHear">Hear</button></div>
+    <div class="row" style="align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;margin:4px 0"><span class="pic" style="width:96px;flex:none">${pictureSVG(d)}</span><div style="text-align:left"><div class="word" lang="ja" style="font-size:26px;margin:0">${wordOf(d).kana}</div><div class="note" style="margin:0">¥${DISHES[d].yen.toLocaleString('en-US')}</div></div></div>
+    <div id="dietIngs">${ingsHTML(d,q.missed)}</div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap" id="dietBtns"><button class="choice" lang="ja" data-a="yes" style="flex:1;padding:6px 8px;font-size:16px">${DIET_YES}</button><button class="choice" lang="ja" data-a="no" style="flex:1;padding:6px 8px;font-size:16px">${DIET_NO}</button></div>
+    <button class="link" id="dietWrite">Write it instead</button>
+    <div class="fieldwrap" id="dietField" style="display:none"></div>
+    <div class="note" id="note">Look at what is in it, then answer.</div>
+    <div id="dietNext"></div>`,false);
+  wireIngs();
+  // the write door, one tap away so the answers and the dish stay on screen: はい or いいえ is enough
+  $('dietWrite').onclick=()=>{ const f=$('dietField'); f.style.display=''; f.innerHTML=fieldHTML(); $('dietWrite').remove(); if(!phoneKb){ sheet.className='open kb'; buildKeys(); cands(); } wireField(); }; if(!q.seen){ q.seen=1; enc(d,'diet'); save(); }
+  const say=(jp,en)=>{ $('dietLine').textContent=jp; $('dietEn').textContent=showEn?en:''; makeSayable($('dietLine')); speak(jp); };
+  const serve=(dish,line,en)=>{ const go=$('dietNext');
+    go.innerHTML=`<div class="row" style="align-items:center;justify-content:center;gap:8px"><span class="pic" style="width:56px">${pictureSVG(dish)}</span><button class="big go" id="dServe" style="width:auto;padding:0 18px">Serve <span lang="ja">${wordOf(dish).kana}</span></button></div>`;
+    $('dServe').onclick=()=>{ enc(dish,'diet'); DISHES[dish].ing.forEach(i=>learned(i)&&enc(i,'diet')); if(q.who) enc(q.who,'diet');
+      S.dietOk=(S.dietOk||0)+1; delete S.dietQ; const y=earn(DISHES[dish].yen); save();
+      say('いただきます！ … おいしい！ ありがとう！',"Let's eat! … Delicious! Thank you!");
+      setNoteHTML(`<span class="okmark">✓</span>Served.${y}`,'good');
+      go.innerHTML='<button class="big go" id="dMore">Next customer</button><button class="big alt" id="dCafe">Back inside the cafe</button>';
+      $('dMore').onclick=()=>openDiet(true); $('dCafe').onclick=()=>openCafe(); };
+    say(line,en); };
+  const answer=yes=>{ if(answered) return; answered=true; onSubmit=null; autoW=null;
+    card.querySelectorAll('[data-a]').forEach(b=>{ b.disabled=true; const mine=(b.dataset.a==='yes')===yes, right=(b.dataset.a==='yes')===meat; if(right) b.classList.add('yes'); else if(mine) b.classList.add('no'); });
+    { const w=$('dietWrite'); if(w) w.remove(); const f=$('dietField'); if(f){ f.style.display='none'; f.innerHTML=''; } sheet.className='open'; }
+    const alts=dishesKnown().filter(x=>!hasMeat(x)&&x!==d), alt=alts[Math.floor(Math.random()*alts.length)];
+    if(yes&&meat){ setNoteHTML('<span class="okmark">✓</span>Right: it has meat in it.','good');
+      serve(alt,`そうですか。にくは たべません。じゃあ、${wordOf(alt).kana}を ください。`,`I see. I don't eat meat. Then ${wordOf(alt).en}, please.`); }
+    else if(!yes&&!meat){ setNoteHTML('<span class="okmark">✓</span>Right: no meat in it.','good');
+      serve(d,'よかった！ これを ください。',"Great! I'll have this, please."); }
+    else if(!yes&&meat){ const m=DISHES[d].ing.find(i=>MEAT.has(i)); q.missed=true; S.dietMiss=(S.dietMiss||0)+1; save(); wobble();
+      $('dietIngs').innerHTML=ingsHTML(d,true); wireIngs();
+      say(`あ、${wordOf(m).kana}が はいっています！ にくは たべません… さかなは だいじょうぶです。`,`Oh, there's ${wordOf(m).en} in it! I don't eat meat… Fish is fine, though.`);
+      setNote(`${wordOf(m).kana} is meat, so this one is ${DIET_YES}`,'');
+      $('dietNext').innerHTML='<button class="big go" id="dMore">Ask about another dish</button>'; $('dMore').onclick=()=>openDiet(true); }
+    else { setNote(`Nothing in ${wordOf(d).kana} is meat, so this one is ${DIET_NO}`,'');
+      serve(d,'え？ にくは はいっていませんよ。だいじょうぶです！ これを ください。',"Oh? There's no meat in it. It's fine! I'll have this, please."); }
+  };
+  card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b.dataset.a==='yes'));
+  onSubmit=text=>{ const t=toHira(clean(text||'')); if(t.startsWith('いいえ')) return answer(false); if(t.startsWith('はい')) return answer(true); setNote('Write はい (yes) or いいえ (no).','warm'); wobble(); };
+  $('dietHear').onclick=()=>speak($('dietLine').textContent);
+  speak(DIET_Q);
+}
 function cafeRoom(pop){
   const at=(id,p,i)=>`<g class="cin${isDue(id)?' worn':''}${pop===id?' cpop':''}" data-cin="${id}" transform="translate(${p.x} ${p.y}) scale(${p.s})" style="${pop===id?`animation-delay:${i*.12}s`:''}"><g class="art">${artOf(id)}</g></g>`;
   const items=CAFE_Z.filter(learned).map(id=>{ const p=CAFE_IN[id]; return (id==='ranpu'?`<path d="M${p.x} 0 V${p.y-84*p.s}" stroke="${L}" stroke-width="2"/>`:'')+(Array.isArray(p)?p.map((q,i)=>at(id,q,i)).join(''):at(id,p,0)); });
   // the owner stands behind the counter, so he is drawn just before it
   const master=`<g transform="translate(346 178)">${MASTER()}</g>`, html=[...items], idx=CAFE_Z.filter(learned).indexOf('kauntaa');
   if(idx<0) html.push(master); else html.splice(idx,0,master);
+  if(dietReady()){ const q=S.dietQ, who=(q&&q.who&&learned(q.who))?q.who:DIET_FOLK.filter(learned)[0];
+    if(who) html.push(`<g class="cin" data-cust="1" transform="translate(128 246) scale(.5)"><g class="art">${artOf(who)}</g></g><g data-cust="1" class="cin" transform="translate(150 196)"><circle r="12" fill="#fff" stroke="${L}" stroke-width="2.6"/><text y="6" text-anchor="middle" font-size="17" font-weight="800" fill="${L}">?</text></g>`); }
   return `<svg viewBox="0 0 400 290" class="room" role="img" aria-label="Inside the cafe">
     <rect width="400" height="290" fill="#f7ead2"/>
     <path d="M0 0 H400" stroke="#e8d5b5" stroke-width="10"/>
@@ -2706,16 +3031,20 @@ function cafeRoom(pop){
   </svg>`;
 }
 function openCafe(pop){
-  const need=CAFE_NEEDS.find(id=>!learned(id)), ask=need?CAFE_ASK[need]:CAFE_DONE;
+  const need=CAFE_NEEDS.find(id=>!learned(id))||MENU_NEEDS.find(id=>!learned(id)), ask=need?(CAFE_ASK[need]||MENU_ASK[need]):MENU_DONE;
   openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
     <div class="roomwrap">${cafeRoom(pop)}</div>
     <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
     ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
+    ${dietReady()?`<button class="big go" id="cDiet" style="background:#f7d6e4">A customer has a question</button>`:''}
+    ${dishesKnown().length?`<button class="big alt" id="cMenu">The ${ui('menu','menyuu')} · ${dishesKnown().length} of ${Object.keys(DISHES).length}</button>`:''}
     <button class="big alt" id="cKana">${learned('kauntaa')?'The kana counter':'Kana refresher'}</button>`,false);
   fitPics(card);
   if(need) $('cNeed').onclick=()=>startLesson(need,'meet');
   $('cKana').onclick=()=>openKana();
-  card.querySelectorAll('[data-cin]').forEach(g=>g.onclick=()=>{ const id=g.dataset.cin; if(isDue(id)) openRepair(id); else openInfo(id); });
+  { const m=$('cMenu'); if(m) m.onclick=()=>openFoodMenu(); const dq=$('cDiet'); if(dq) dq.onclick=()=>openDiet(); }
+  { const c=card.querySelector('[data-cust]'); if(c) c.onclick=()=>openDiet(); }
+  card.querySelectorAll('[data-cin]').forEach(g=>g.onclick=()=>{ const id=g.dataset.cin; if(isDue(id)) openRepair(id); else if(id==='menyuu'&&dishesKnown().length) openFoodMenu(); else openInfo(id); });
   if(!pop) speak(ask[0]);
 }
 
@@ -3490,7 +3819,9 @@ function noMatch(q){
 // Amelia, Dec 18: the request is entirely in Japanese (kana), and a little picture of the sender sits at the bottom as a clue
 function letterText(l){
   const w=wordOf(l.want), f=wordOf(l.from);
+  // Lia: anyone may write about a ticket, but they have lost theirs; they don't just want one
   const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
+    :l.want==='kippu'?['たいへん！',`<b>${w.kana}</b>を なくしました！`]
     :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいな。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
@@ -3694,8 +4025,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
-const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
+const HELP_PHRASES={'こんにちは':'Hello!','たいへん':'Oh no!','きっぷをなくしました':'I lost my ticket!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','なくしました':'lost (it)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
 function helpTranslate(text){
   const raw=(text||'').match(/[\u3040-\u30ff\u4e00-\u9fff々ー、。！？ 　]+/g); if(!raw) return null;
@@ -3905,7 +4236,7 @@ setInterval(guideTick,600);
 // (both doors), the resident cheers, and it counts as an encounter. Stuck? "Tell me" and the resident just says it.
 // Never a test: nothing wears, nothing is lost, and closing the card is fine. Each word is asked about once.
 let pendingAsk=null;
-const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!COLOR_IDS.includes(id)&&w.home!=='cafe'&&!!ART[id]; };
+const askable=id=>{ const w=wordOf(id); return !!w&&id!=='watashi'&&id!=='ido'&&!w.num&&!COUNTERS.includes(id)&&!NOT_THINGS.includes(id)&&!COLOR_IDS.includes(id)&&!INDOOR.has(w.home)&&!!ART[id]; };
 function askTick(){
   if(!S||pendingAsk||document.hidden||sheet.classList.contains('open')||placing) return;
   const t=now(), asked=S.asked||(S.asked={});
