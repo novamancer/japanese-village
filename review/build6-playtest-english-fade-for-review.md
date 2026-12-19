@@ -23,3 +23,12 @@ Branch `playtest-fixes`, built on build 6 round 2 (bf5a3ac). Sheet: [P1](build6-
 - **Keyboard tip:** when a new word needs katakana, a dot mark or a small kana, one line under the field says how (for example "For パ, type ハ then ゜."). On-screen keyboard only.
 - **Mic:** "Listening…" gives up kindly after 8 seconds.
 - **"Put it back in the mailbox" copy:** I could not reproduce it on an ordinary village word. Every word with a home spot says "Put it back where it lives"; only the number words (which have no spot and really do live in the mailbox) and dictionary words say "mailbox". **For Myriad:** which word did T4 and T5 see it on?
+
+## Last three playtest runs (T6, T9, T10): sheet [P2](build6-sheetP2-answer-box.png)
+- **Stale answer box (top item):** every new card now opens with an empty answer. Swapping keyboards inside the same step still keeps what was typed. The shop's correct chip and Go shopping's word tiles fill the answer after the card opens, so they are unaffected.
+- **Phone keyboard clear:** a small ✕ inside the field empties it.
+- **Wrong answers get a voice:** in Mend, a new word's typing step and Practice, a wrong answer now shakes the answer box as well as giving the kind line. (In my runs Mend always showed its line. T10's silence matches a wrong *voice* answer, which threw an error when there was no answer box; that is fixed too.)
+- **Say it:** the pill keeps its words; while listening it reads "🎤 Listening… (tap to stop)", then goes back to "🎤 Say it". A wrong try says "I heard …. Listen once more, then try again." Listening stops after 8 seconds.
+- **Sun on the pond:** the sun, moon, stars, clouds, wind, snow and rain can only be placed in the sky now (no lower than the hills). The bird, butterfly and bee can still go anywhere.
+- **"Good as new!" with the crack still showing:** not reproduced; after mending, the thing is whole in the village (P2, last frame). Parcel tags now show the kana once the word is learned (English fade).
+- Everything else in the remainder (shop bubbles, pan on reload, Close warnings, shopping chips, scoring, Wanted list) is the build 6 thread's.
