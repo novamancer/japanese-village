@@ -71,3 +71,10 @@ Most likely cause: inside an app's built-in browser (Android WebView, such as a 
 - If nothing starts within 8 seconds, the note says so instead of hanging.
 - Menu → For testing → **Check the microphone**: say ねこ to test, plus a plain read-out (speech recognition yes/no, app browser yes/no, Android yes/no, last problem).
 - **Build plan:** working speech input is now a tracked item. Once we know her setup from the mic check: if Chrome works, the in-app fix is the link; if Chrome fails too, the fallback is a recording-free "say it aloud, then tap ✓" self-check, which keeps the speaking practice without recognition.
+
+## Round 3c (Dec 18, about 10:45 to 10:55 PM): Lia's playtest notes
+
+- **Tap a word to hear it (C10).** Lia: "it's forcing me to sound out the letters… however I'm not verifying that I'm sounding them out correctly." Every word in a letter is now tappable. A tapped word glows and is said aloud, split at the spaces and punctuation, so のうか and が are separate taps. The café owner's lines, welcome-back Japanese lines and kana-only rumors work the same way. While Help! is on, a tap translates instead.
+- **Kept letters (C10).** Lia: "we can't just have a never stacking number of letters." The mailbox shows only new or unfinished letters up front. Finished letters go into one "Kept letters" bundle with the senders' faces on it. It opens to a list by sender (most letters first), then that sender's envelopes, newest first. Nothing is deleted.
+- **Placing draws in front (C11).** Lia: "I always want the placing object to be the most forward in the layer." Whatever she places is drawn in front of everything and stays there; each new placement goes on top of the last. Exceptions: the pond, river, sea and mountain stay part of the ground, so the pond can't cover its fish.
+- **Microphone (C11).** Already live in 6.2 (Lia approved): see round 3b.
