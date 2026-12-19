@@ -139,6 +139,9 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 /* a gust every 10 s, all at once, once the wind (かぜ) lives here */
 #village .windy.amb-kusa .art,#village .windy.amb-happa .art{animation:gust 10s ease-in-out infinite;transform-origin:50% 100%}
 #village .windy.amb-ki .p-canopy{animation:rustle 10s ease-in-out infinite;transform-origin:50% 100%}
+#village .amb-fuusha .spin{animation:spin 16s linear infinite;transform-box:fill-box;transform-origin:center}
+#village .windy.amb-fuusha .spin{animation-duration:6s}
+#village .worn.amb-fuusha .spin{animation-duration:40s}
 @keyframes gust{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(9deg)}74%{transform:rotate(3deg)}80%{transform:rotate(8deg)}88%{transform:rotate(0)}}
 @keyframes rustle{0%,62%,100%{transform:rotate(0) skewX(0)}68%{transform:rotate(2deg) skewX(-3deg)}74%{transform:rotate(-1deg) skewX(2deg)}80%{transform:rotate(1.5deg) skewX(-2deg)}88%{transform:rotate(0) skewX(0)}}
 .thing.worn .art *:not(.dust),.thing.worn .art{animation-play-state:paused!important}
@@ -261,6 +264,33 @@ input.box{font-family:inherit;color:inherit;outline:none;-webkit-user-select:tex
 #placebar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;z-index:19;display:none;width:min(92vw,420px);box-shadow:0 4px 0 var(--line);gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
 #placebar.show{display:flex;animation:up .3s ease-out}
 #placebar span{flex:1 1 100%}
+/* build 6: the guided opening's bouncing pointer and one-line tips (question 10) */
+#guide{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:none}
+#guide.on{display:block}
+#guide .gp{position:fixed;left:0;top:0;width:40px;height:46px;will-change:transform}
+#guide .gp svg{display:block;animation:gbob .9s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(91,70,54,.2))}
+#guide .gp.up svg{animation-name:gbobu}
+#guide .gp.side svg{animation-name:gbobs}
+@keyframes gbobs{0%,100%{transform:rotate(-90deg) translateY(-7px)}50%{transform:rotate(-90deg) translateY(2px)}}
+@keyframes gbob{0%,100%{transform:translateY(-7px)}50%{transform:translateY(2px)}}
+@keyframes gbobu{0%,100%{transform:rotate(180deg) translateY(-7px)}50%{transform:rotate(180deg) translateY(2px)}}
+#guide .gb{position:fixed;left:0;top:0;pointer-events:auto;max-width:min(330px,calc(100vw - 16px));background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 38px 8px 14px;font-size:16px;font-weight:700;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 rgba(91,70,54,.15);animation:gfade .35s ease-out}
+@keyframes gfade{from{opacity:0}}
+#guide:not(.line) .gb{display:none}
+#guide .gb button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#f3e8d6;font-size:15px;font-weight:800;color:var(--soft);padding:0}
+.guideline{display:flex;gap:8px;align-items:center;background:#fff4c7;border:2.5px solid var(--line);border-radius:14px;padding:7px 12px;font-weight:800;font-size:16px;line-height:1.35;margin:2px 0 4px;text-align:left}
+.guideline svg{flex:none}
+/* build 6: welcome back (Lia): each line from a different resident */
+.wbrow{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:6px 10px;margin:6px 0;text-align:left}
+.wbpic{flex:none;width:52px;height:52px;display:grid;place-items:center}
+.wbpic svg{width:52px;height:52px}
+.wbtxt{flex:1;display:flex;flex-direction:column;font-size:16px;line-height:1.35}
+.wbtxt>b{font-size:14px;color:var(--soft)}
+.wbrow .hear{flex:none;white-space:nowrap}
+.rumor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.rumor .chip{background:#fff4c7;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:800}
+.rumor .rpic{width:58px;height:58px;display:grid;place-items:center;background:#fffaf0;border:2px dashed #c9b49a;border-radius:12px}
+.rumor .rpic svg{width:52px;height:52px}
 body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-6px}
 #toast .jp{font-size:26px;display:block}
 .env{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px}
@@ -347,6 +377,7 @@ const WORDS = [
   {id:'ushi',    kana:'うし',         alt:[], kanji:['牛'],   en:'cow',       home:'land'},
   {id:'buta',    kana:'ぶた',         alt:[], kanji:['豚'],   en:'pig',       home:'land'},
   {id:'naya',kana:'なや',         alt:[], kanji:['納屋'], en:'barn',      home:'land'},
+  {id:'fuusha',kana:'ふうしゃ',   alt:[], kanji:['風車'], en:'windmill',  home:'land'}, // build 6: Lia's rumor example
   {id:'niwatori',kana:'にわとり',     alt:[], kanji:['鶏'],   en:'chicken',   home:'land'},
   {id:'koneko',  kana:'こねこ',       alt:[], kanji:['子猫'], en:'kitten',    home:'land'},
   {id:'tamago',  kana:'たまご',       alt:[], kanji:['卵'],   en:'egg',       home:'land'},
@@ -359,7 +390,7 @@ const WORDS = [
   {id:'hachi',   kana:'はち',         alt:[], kanji:['蜂'],   en:'bee',       home:'sky'},
   // Amelia, Dec 18: wishes that grow through what is in the village (bee -> hive; barn animal -> farmer; farmer + hive -> honey)
   {id:'hachinosu', kana:'はちのす',   alt:[], kanji:['蜂の巣'], en:'beehive',  home:'land'},
-  {id:'nouka',     kana:'のうか',     alt:[], kanji:['農家'],   en:'farmer',   home:'land'},
+  {id:'nouka',     kana:'のうか',     alt:[], kanji:['農家'],   en:'farmer (a farming family)',   home:'land'},
   {id:'hachimitsu',kana:'はちみつ',   alt:[], kanji:['蜂蜜'],   en:'honey',    home:'land'},
   {id:'toosuto',   kana:'トースト',   alt:['とーすと'], kanji:[], en:'toast', home:'land'},
   {id:'koori',     kana:'こおり',     alt:[], kanji:['氷'],     en:'ice',      home:'water'},
@@ -391,7 +422,7 @@ const WORDS = [
   {id:'go',      kana:'ご',     alt:[], kanji:['五'],   en:'5',   home:'shop', num:5},
   {id:'juu',     kana:'じゅう', alt:[], kanji:['十'],   en:'10',  home:'shop', num:10},
   {id:'sen',     kana:'せん',   alt:[], kanji:['千'],   en:'1,000', home:'shop', num:1000},
-  {id:'man',     kana:'まん',   alt:[], kanji:['万'],   en:'10,000', home:'shop', num:10000},   // Amelia, Dec 18: include the ¥10,000 bill
+  {id:'man',     kana:'まん',   alt:[], kanji:['万'],   en:'ten thousand (10,000 is いちまん)', home:'shop', num:10000},   // Amelia, Dec 18: include the ¥10,000 bill
   {id:'yon',     kana:'よん',   alt:['し'], kanji:['四'], en:'4', home:'shop', num:4},
   {id:'roku',    kana:'ろく',   alt:[], kanji:['六'],   en:'6',   home:'shop', num:6},
   {id:'nana',    kana:'なな',   alt:['しち'], kanji:['七'], en:'7', home:'shop', num:7},
@@ -435,7 +466,7 @@ const ARRIVE = {
   eki:'A little station opened past the farm!', densha:'A train pulled into the station!', basu:'A bus rolled into town!',
   basutei:'A bus stop went up by the station.', kippu:'A ticket! Where will you go?',
   mailbox:'A mailbox went up in the middle of town. There is a letter in it already!',
-  naya:'A little red barn went up by the farm!',
+  naya:'A little red barn went up by the farm!', fuusha:'A windmill went up by the farm! Its sails turn in the breeze.',
   hachinosu:'A beehive went up! The bee buzzed right in.', toosuto:'Warm toast, ready for honey!', koori:'Clink! Ice for an icy drink.', reitouko:'A freezer arrived: a cold home for the penguin!', hoshikusa:'A bale of hay for the horse!', kafe:'A cafe opened on the town street!', nouka:'A farmer came to look after the farm!', hachimitsu:'A jar of honey from the beehive!',
   ido:'The well is yours now.', mizu:'Fresh water fills the bucket.', ie:'A little house went up.',
   neko:'A cat moved in!', onna:'A woman moved in!', onnako:'A girl moved in!', inu:'A dog moved in!',
@@ -491,7 +522,7 @@ const PLACE = {
   // the station corner, left of the meadow (x -560 to -370)
   eki:{x:-470,y:350,s:1.1}, kippu:{x:-392,y:356,s:.6}, densha:{x:-470,y:412,s:.95,wx:34,wd:'14s'},
   basutei:{x:-400,y:536,s:.85}, basu:{x:-504,y:540,s:.85,wx:26,wd:'16s'}, // back in the middle (Amelia, Dec 18)
-  naya:{x:-236,y:336,s:.95,z:300},
+  naya:{x:-236,y:336,s:.95,z:300}, fuusha:{x:-345,y:334,s:.9},
   hachinosu:{x:36,y:468,s:.85}, toosuto:{x:8,y:548,s:.6}, koori:{x:628,y:548,s:.55}, reitouko:{x:622,y:450,s:.72}, hoshikusa:{x:-140,y:542,s:.7}, hachimitsu:{x:-28,y:540,s:.62}, nouka:{x:-170,y:478,s:.95,wx:14,wd:'16s'},
   // batch 2: the meadow and farm, to the left of the plot (x -360 to 0); a few join the plot, sky and sea
   zou:{x:-292,y:350,s:1.25}, saru:{x:-196,y:338,s:.85}, kuma:{x:-120,y:350,s:1},
@@ -527,10 +558,19 @@ function load(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!d){ try{d=JSON.parse(localStorage.getItem(KEY1))}catch(e){} }
   ALL=adopt(d); for(const t of Object.values(ALL.towns)){ if(!t.words) t.words={}; if(!ALL.extra) ALL.extra={}; if(!ALL.wanted) ALL.wanted=[]; for(const id of Object.keys(t.words)){ if(!wordOf(id)){delete t.words[id];continue} const own=isExtra(id)&&WORDS.find(x=>x.kana===wordOf(id).kana); if(own&&!t.words[own.id]){ t.words[own.id]=t.words[id]; delete t.words[id]; if(t.pos&&t.pos[id]){t.pos[own.id]=t.pos[id];delete t.pos[id]} } } }
-  S=ALL.towns[ALL.current]; save();
+  S=ALL.towns[ALL.current];
+  awaySince=ALL.lastSeen||0;
+  for(const [id,t] of Object.entries(ALL.towns)){ if(id===ALL.current) resumeTown(t); else leaveTown(t); } // towns from before this pause from now on
+  save();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}}
-function switchTown(id){ALL.current=id;S=ALL.towns[id];save()}
+let awaySince=0;
+function save(){ALL.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}}
+// Lia (Dec 19): towns she is not in pause in time, so she can show one off without coming back to a worn-down town.
+// A town's clock is now() = real time + its offset; leaving notes the moment, and coming back sets its clock back
+// by the time away, so wear, mail and everything else carry on from exactly where she left.
+function leaveTown(t){ if(t&&!t.leftAt) t.leftAt=Date.now(); }
+function resumeTown(t){ if(t&&t.leftAt){ t.offset=(t.offset||0)-Math.max(0,Date.now()-t.leftAt); delete t.leftAt; } }
+function switchTown(id){ if(S&&ALL.towns[ALL.current]===S&&ALL.current!==id) leaveTown(S); ALL.current=id;S=ALL.towns[id];resumeTown(S);save()}
 // build 6: towns can have her own names (Amelia). A name left empty goes back to "Town N".
 const TOWN_NAME_MAX=20;
 function defaultTownName(id){
@@ -641,6 +681,15 @@ const ART = {
     <path d="M0 -58 Q15 -38 13 -30 A13 13 0 0 1 -13 -30 Q-15 -38 0 -58 Z" fill="#a8daf2"/>
     <path d="M-6 -44 q-3 4 -2 8" fill="none" stroke="#fff" stroke-width="2.5"/>
     ${face(0,-34,5.5)}${crack(-14,-18)}${dust(10,-60)}`),
+  fuusha:()=>G(`
+    <path class="wall" d="M-17 0 L-11 -64 L11 -64 L17 0 Z" fill="#fff3dc"/>
+    <path class="roof" d="M-15 -62 Q-14 -80 0 -84 Q14 -80 15 -62 Z" fill="#8aa0c8"/>
+    <path d="M-5 0 v-8 a5 5 0 0 1 10 0 v8" fill="#c99a6b"/>
+    ${face(0,-21,5)}
+    <g transform="translate(0 -72)"><g class="spin">
+      ${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><path d="M-1 -7 L-1 -44 L12 -44 L12 -9 Z" fill="#fff"/><path d="M5.5 -11 v-31 M-1 -21 h13 M-1 -32 h13" fill="none" stroke-width="1.4"/></g>`).join('')}
+      <circle r="5.5" fill="#ffcf3f"/></g></g>
+    ${crack(8,-12)}${dust(-16,-46)}`),
   naya:()=>G(`
     <rect class="wall" x="-40" y="-52" width="80" height="52" fill="#d9614f"/>
     <path class="roof" d="M-46 -50 L-34 -76 L0 -92 L34 -76 L46 -50 Z" fill="#8f3b34"/>
@@ -1641,8 +1690,8 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){endPlacing();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
-function closeSheet(){autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
+function openSheet(html,kb){endPlacing();unpoint();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()}}
+function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
 let noBackdrop=false;
 sheet.addEventListener('click',e=>{if(e.target===sheet&&!noBackdrop&&Date.now()-lastKeyAt>700)closeSheet()});
@@ -1839,13 +1888,16 @@ function openScene(){
   const body=groups.map(([t,f])=>{const g=left.filter(f);return g.length?`<div class="step" style="margin-top:4px">${t}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${g.map(tile).join('')}</div>`:''}).join('');
   // playtest (T6, T8, T10): closing a lesson lost it with no word. It waits here for three days.
   const lo=S.lessonOpen, back=lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY?lo.id:null;
+  const rum=S.rumor&&!learned(S.rumor.id)&&wordOf(S.rumor.id)&&S.rumor.id!==back?S.rumor.id:null;
   openSheet(`<div class="ctop"><span class="step">Look around</span>${closeBtn}</div>
     ${back?`<button class="big go" id="backLesson" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${pictureSVG(back)}</span>Finish learning <span lang="ja">${wordOf(back).kana}</span></button>`:''}
+    ${rum?`<button class="big alt" id="rumorBtn" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${S.rumor.clues.length?`<span style="font-size:26px;font-weight:800">？</span>`:pictureSVG(rum)}</span>The rumor <span lang="ja">${wordOf(S.rumor.from)?wordOf(S.rumor.from).kana:''}</span> heard</button>`:''}
     <button class="big ${back?'alt':'go'}" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
     <div class="note">Look up any word you want to say, and learn that one.</div>
     <div class="prompt">${left.length?'Or tap something to learn its name.':'You have met everything here. Write a word to find more.'}</div>${body}`,false);
   $('writeBtn').onclick=()=>openLookup();
   if(back) $('backLesson').onclick=()=>startLesson(back,'meet');
+  if(rum) $('rumorBtn').onclick=()=>startLesson(rum,'meet');
   card.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>startLesson(b.dataset.learn,'meet'));
 }
 function startLesson(id,step,practice){
@@ -1862,6 +1914,7 @@ function startLesson(id,step,practice){
       <button class="big go" id="next">Next</button>`,false);
     speak(w.kana);
     $('next').onclick=()=>startLesson(id,'match',practice);
+    guideLesson(id,'meet',practice);
   }
   if(step==='match'){
     const others=WORDS.filter(x=>x.id!==id&&x.kana!==w.kana).sort(()=>Math.random()-.5).slice(0,2);
@@ -1875,6 +1928,7 @@ function startLesson(id,step,practice){
       if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type',practice),700); }
       else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o)||W[b.dataset.o]; speak(o.kana); setNote(gloss(o.id)?`That one is ${o.kana}, “${gloss(o.id)}”. Try another.`:`That one is ${o.kana}. Try another.`,''); }
     });
+    guideLesson(id,'match',practice);
   }
   if(step==='type'){
     let tries=0;
@@ -1890,6 +1944,7 @@ function startLesson(id,step,practice){
       if(r.ok){ if(practice){ onSubmit=null; enc(id,'practice'); setNoteHTML('<span class="okmark">✓</span>correct','good'); speak(w.kana); setTimeout(()=>startLesson(id,'say',true),900); return; } arrive(id,r.note); return; }
       tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
     };
+    guideLesson(id,'type',practice);
   }
   if(step==='say'){
     // Amelia: speaking is an invitation, never a requirement.
@@ -1901,16 +1956,18 @@ function startLesson(id,step,practice){
       <div class="note" id="note"></div>
       <button class="big go" id="pDone">Done</button>`,false);
     const mb=$('micBtn'); if(mb){ mb.dataset.label=mb.textContent; mb.onclick=listen; }
-    onSubmit=(t,voice)=>{ if(voice){ setNote('はつおん、じょうず！','good'); speak('はつおん、じょうず'); } };
+    onSubmit=(t,voice)=>{ if(voice){ setNote('はつおん、じょうずだね！','good'); speak('はつおん、じょうずだね'); } };
     $('pDone').onclick=()=>{ onSubmit=null; closeSheet(); toast(w.kana,'Nice practice!'); };
   }
 }
 function startPractice(id){ startLesson(id,'meet',true); }
 function arrive(id,note){
+  if(id==='ido'&&ALL.guide==='well'){ ALL.guide='learn'; save(); }
   if(S.lessonOpen&&S.lessonOpen.id===id){ delete S.lessonOpen; }
   closeSheet(); learn(id); const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   let line=ARRIVE[id]||'A parcel came from the town!';
+  if(S.rumor&&S.rumor.id===id){ line+=' The rumor was true!'; delete S.rumor; save(); }
   if(POND_LIFE.includes(id)&&!learned('ike')) line=learned('kawa')?'It is waiting in the river until there is a pond.':'It is waiting in a little tub until there is a pond.';
   if(id==='ike'&&POND_LIFE.some(learned)) line+=' Your water friends jumped in!';
   toast(wordOf(id).kana, line + (note?`<br><small>${note}</small>`:''));
@@ -1931,6 +1988,7 @@ function arrive(id,note){
 // and the count is the real number of words. Occasional: new-word praise comes about half the time, and never
 // within 3 minutes of the last; a milestone or a word said right into the microphone always gets noticed.
 const MILESTONES=[5,10,15,20,30,40,50,75,100];
+const NOT_THINGS=['kudasai','ikura','en']; // words that are not a thing or a creature: no 「わあ！ Xだ！」 for these (Japanese read, Dec 19)
 const PRAISE_GAP=3*60000;
 let lastPraise=0, lastVoiceOk=0;
 function praiseFor(kind,id){
@@ -1942,9 +2000,11 @@ function praiseFor(kind,id){
   const who=SENDERS.filter(x=>x!==id&&learned(x)&&!isDue(x)&&placeOf(x)).sort((a,b)=>Math.abs(placeOf(a).x-here.x)-Math.abs(placeOf(b).x-here.x))[0];
   if(!who) return;
   const w=wordOf(id), n=Object.keys(S.words).length;
-  const line= kind==='voice'?'はつおん、じょうず！'
-            : kind==='count'?`もう ${n}こ！ すごい！`
+  const line= kind==='voice'?'はつおん、じょうずだね！'
+            : kind==='count'?`もう ${n}こも おぼえたね！`
             : kind==='mend'?'よく おぼえてたね！'
+            : id==='watashi'?'ようこそ！'
+            : (w.num||COUNTERS.includes(id)||NOT_THINGS.includes(id))?'よく おぼえたね！'
             : (Math.random()<.5?`わあ！ ${w.kana}だ！`:`${w.kana}、いいね！`);
   lastPraise=t;
   setTimeout(()=>{ if(learned(who)&&learned(id)) sayBubble(who,line); },2600);
@@ -2052,7 +2112,7 @@ function newRequest(){
   const froms=SENDERS.filter(learned), asked=new Set(letters().filter(l=>!l.done).map(l=>l.want));
   // playtest (81ced44): random letters asked for wish-web words before their strand (the frog wanting のうか) and for numbers
   // out of their order (よん). Those wait for their own moment; random letters ask for everything else.
-  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,'watashi']);
+  const held=new Set([...WANTS.filter(r=>!r.hearts).map(r=>r.want),...COUNTERS,...NOT_THINGS,'watashi']);
   const wants=WORDS.filter(w=>!learned(w.id)&&!w.prompted&&!asked.has(w.id)&&!held.has(w.id)&&!w.num);
   if(!froms.length||!wants.length) return false;
   const from=froms[Math.floor(Math.random()*froms.length)], want=wants[Math.floor(Math.random()*wants.length)].id;
@@ -2168,6 +2228,7 @@ function setNoteHTML(h,cls){const n=$('note'); if(n){n.innerHTML=h;n.className='
 
 /* ============ REPAIR ============ */
 function openRepair(id){
+  if(ALL.guide&&!tipSeen('wear')) markTip('wear');
   const w=wordOf(id); currentWord=w; kata=false;
   let miss=false, hint=0, tries=0;
   openSheet(`<div class="ctop"><span class="step">Mend it</span>${closeBtn}</div>
@@ -3013,7 +3074,7 @@ function noMatch(q){
 function letterText(l){
   const w=wordOf(l.want), f=wordOf(l.from);
   const body=l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
-    :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいです。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
+    :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいな。']:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
 function openLetter(i){
@@ -3060,6 +3121,7 @@ function openWanted(){
   };
 }
 function openMenu(){
+  if(ALL.guide&&!tipSeen('kana')&&Object.keys(S.words).length>=6) markTip('kana');
   const ids=Object.keys(ALL.towns).sort((a,b)=>(ALL.towns[a].created||0)-(ALL.towns[b].created||0));
   const row=id=>{const t=ALL.towns[id],n=Object.keys(t.words).length,cur=id===ALL.current;
     return `<div class="field"><button class="big ${cur?'go':'alt'}" style="flex:1;text-align:left" data-town="${id}">${esc(t.name)} · ${n} ${n===1?'word':'words'}${cur?' (here now)':''}</button><button class="iconbtn" data-ren="${id}" aria-label="Rename ${esc(t.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L5 15 L15.5 4.5 a2.1 2.1 0 0 1 3 3 L8 18 Z"/><path d="M13.5 6.5 l3 3"/></svg></button>${cur?'':`<button class="iconbtn" data-del="${id}" aria-label="Delete ${esc(t.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>`}</div>`};
@@ -3089,7 +3151,7 @@ function openMenu(){
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
   $('wantedBtn').onclick=()=>openWanted();
-  card.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{ if(b.dataset.town!==ALL.current){ switchTown(b.dataset.town); closeSheet(); render(); scrollHome(); toast('',`Welcome back to ${esc(S.name)}.`);} });
+  card.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{ if(b.dataset.town!==ALL.current){ switchTown(b.dataset.town); closeSheet(); render(); scrollHome(); toast('',`Welcome back to ${esc(S.name)}. It waited just as you left it.`);} });
   card.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.ren, t=ALL.towns[id], f=b.closest('.field');
     f.innerHTML=`<input class="box" id="townName" maxlength="${TOWN_NAME_MAX}" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Town name" style="font-size:20px;min-height:48px" placeholder="${esc(defaultTownName(id))}" value="${esc(isDefaultName(t.name)?'':t.name)}"><button class="big go" id="townSave" style="flex:0 0 auto;width:auto;padding:0 16px">Save</button>`;
@@ -3152,8 +3214,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
-const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
+const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
 function helpTranslate(text){
   const raw=(text||'').match(/[\u3040-\u30ff\u4e00-\u9fff々ー、。！？ 　]+/g); if(!raw) return null;
@@ -3208,7 +3270,7 @@ window.addEventListener('click',e=>{
   else { res=helpTranslate(t.textContent); if(!res){ const el=t.closest&&t.closest('[lang="ja"]'); if(el) res=helpTranslate(el.textContent); } }
   helpShow(e.clientX,e.clientY,res);
 },true);
-$('learnBtn').onclick=openScene;
+$('learnBtn').onclick=()=>{ if(ALL.guide==='learn'){ ALL.guide='done'; save(); } openScene(); };
 
 // the first-ever opening: how the village works, before the well
 const INTRO=[
@@ -3249,7 +3311,7 @@ function openIntro(i=0,fromMenu=false){
 }
 function welcome(){
   if(S.welcomed) return;
-  if(!ALL.introSeen && !Object.values(ALL.towns).some(t=>t.welcomed)) return openIntro(0);
+  if(!ALL.introSeen && !Object.values(ALL.towns).some(t=>t.welcomed)) return firstWelcome();
   openSheet(`<div class="prompt" style="font-size:22px">A new town</div>
     <div class="note" style="font-size:17px;color:var(--ink)">Another empty plot with an old well. Tap the well to learn its name, and this town will start to grow.</div>
     <button class="big go" id="okBtn">Let's go</button>`,false);
@@ -3267,13 +3329,169 @@ stage.addEventListener('touchstart',e=>{ if(e.touches.length===2) pinch={d:tdist
 stage.addEventListener('touchmove',e=>{ if(!pinch||e.touches.length!==2) return; e.preventDefault();
   const mx=(e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left; setZoom(pinch.h*pinch.d/tdist(e.touches),mx); },{passive:false});
 stage.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch=null; });
+
+/* ============ THE GUIDED OPENING (question 10; Lia approved Dec 19) ============ */
+// For someone who knows no Japanese: one short welcome card, then a bouncing pointer and one short line at a time
+// through the first word on the well, then a few one-line tips, each shown once, when it matters.
+// Never a test: nothing waits on a tip, the pointer never catches a tap, and every tip closes.
+const POINTER=`<svg width="40" height="46" viewBox="0 0 40 46"><path d="M14 3h12a3 3 0 0 1 3 3v15h6.5a2 2 0 0 1 1.5 3.3L21.5 42a2 2 0 0 1-3 0L3 24.3A2 2 0 0 1 4.5 21H11V6a3 3 0 0 1 3-3z" fill="#ffcf3f" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/><path d="M16.5 8v11" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/></svg>`;
+const MINI_POINTER=POINTER.replace('width="40" height="46"','width="18" height="21"');
+const guideEl=document.createElement('div'); guideEl.id='guide';
+guideEl.innerHTML=`<div class="gp">${POINTER}</div><div class="gb"><span></span><button aria-label="Close this tip">✕</button></div>`;
+document.body.appendChild(guideEl);
+const gp=guideEl.querySelector('.gp'), gb=guideEl.querySelector('.gb');
+let guideTarget=null, guideTip=null, guideMode=null, guideRaf=0;
+const tipSeen=k=>!!(ALL.tips&&ALL.tips[k]);
+function markTip(k){ (ALL.tips||(ALL.tips={}))[k]=1; save(); }
+function pointAt(target,line,tip,mode){
+  guideTarget=target; guideTip=tip||null; guideMode=mode||'village';
+  gb.querySelector('span').innerHTML=line||''; guideEl.classList.toggle('line',!!line);
+  guideEl.classList.add('on'); if(!guideRaf) guideRaf=requestAnimationFrame(guideFrame);
+}
+function unpoint(){ guideTarget=null; guideTip=null; guideMode=null; guideEl.classList.remove('on','line'); cancelAnimationFrame(guideRaf); guideRaf=0; }
+function guideFrame(){
+  guideRaf=0; if(!guideMode) return;
+  const el=typeof guideTarget==='function'?guideTarget():guideTarget, vw=innerWidth, vh=innerHeight;
+  const r=el&&el.isConnected?el.getBoundingClientRect():null;
+  const ok=!!r&&r.width>0&&r.bottom>0&&r.top<vh&&r.right>0&&r.left<vw;
+  let cx=vw/2, top=vh-200, bot=vh-150, up=false;
+  gp.style.display=ok?'':'none';
+  // a small button in a card is pointed at from its left, so the pointer never hides the word above it;
+  // a wide button is pointed at towards its right end, away from what sits above its middle
+  const side=ok&&guideMode==='lesson'&&!el.classList.contains('k')&&r.width<200&&r.left>56;
+  gp.classList.toggle('side',side);
+  if(side){ gp.classList.remove('up'); gp.style.transform=`translate(${Math.round(r.left-50)}px,${Math.round(r.top+r.height/2-23)}px)`; }
+  else if(ok){ up=r.top<96; cx=Math.min(vw-16,Math.max(16,r.width>vw*.5?r.left+r.width*.8:r.left+r.width/2)); gp.classList.toggle('up',up);
+    const y=up?r.bottom+2:r.top-48; gp.style.transform=`translate(${Math.round(cx-20)}px,${Math.round(y)}px)`; top=y; bot=y+46; }
+  if(guideEl.classList.contains('line')){
+    const w=gb.offsetWidth, h=gb.offsetHeight, left=Math.min(vw-w-8,Math.max(8,cx-w/2));
+    const y=ok?(up?bot+8:top-h-8):vh-h-120;
+    gb.style.transform=`translate(${Math.round(left)}px,${Math.round(Math.max(8,Math.min(vh-h-8,y)))}px)`;
+  }
+  guideRaf=requestAnimationFrame(guideFrame);
+}
+gb.querySelector('button').onclick=()=>{ if(guideTip==='learn'){ ALL.guide='done'; save(); } else if(guideTip) markTip(guideTip); unpoint(); };
+function firstWelcome(){
+  openSheet(`<div class="pic">${pictureSVG('ido')}</div>
+    <div class="prompt" style="font-size:22px">Welcome to your village</div>
+    <div class="note" style="font-size:17px;color:var(--ink);line-height:1.45">Every Japanese word you learn comes to live in your village. Let's learn your first one.</div>
+    <button class="big go" id="okBtn">Let's go</button>
+    <div class="note" style="font-size:14px">How to play is always in the menu ☰.</div>`,false);
+  noBackdrop=true;
+  $('okBtn').onclick=()=>{ ALL.introSeen=true; ALL.guide='well'; S.welcomed=true; save(); closeSheet(); scrollToThing('ido'); guideTick(); };
+}
+// the first word, step by step: a line inside the card, and the pointer on what to tap
+function guideLesson(id,step,practice){
+  if(practice||id!=='ido'||ALL.guide!=='well'||learned('ido')) return;
+  const say=t=>{ const g=card.querySelector('.guideline'); if(g) g.lastChild.innerHTML=t; else card.querySelector('.ctop').insertAdjacentHTML('afterend',`<div class="guideline">${MINI_POINTER}<span>${t}</span></div>`); };
+  if(step==='meet'){
+    const hb=card.querySelector('.hear[data-say]');
+    if(hb){ say('This is its name in Japanese. Tap <b>Hear it</b>.'); pointAt(hb,'',null,'lesson');
+      hb.addEventListener('click',()=>{ say('Now tap <b>Next</b>.'); pointAt($('next'),'',null,'lesson'); },{once:true}); }
+    else { say('This is its name in Japanese. Then tap <b>Next</b>.'); pointAt($('next'),'',null,'lesson'); }
+  }
+  if(step==='match') say(`Pick the one that matches <b lang="ja">${wordOf(id).kana}</b>.`);
+  if(step==='type'){
+    if(phoneKb){ say(`Now type it: <b lang="ja">${wordOf(id).kana}</b>.`); return; }
+    say('Japanese is written in kana, one letter per beat. Press the glowing keys.');
+    hintLevel=Math.max(hintLevel,1); paintHints(); pointAt(()=>document.querySelector('#keys .k.hint'),'',null,'lesson');
+  }
+}
+// one-line tips, one at a time, only when nothing else is on screen
+function nextTip(){
+  if(!S) return null;
+  if(ALL.guide==='well'&&!learned('ido')&&!tipSeen('well')) return {k:'well',target:()=>V.querySelector('.thing[data-id="ido"] .art'),line:'Tap the old well to learn its name.'};
+  if(ALL.guide==='learn'&&learned('ido')) return {k:'learn',target:$('learnBtn'),line:'Tap here whenever you want a new word.'};
+  if(!ALL.guide) return null; // players from before the guided opening already know the rest
+  if(!tipSeen('wear')){ const d=Object.keys(S.words).find(id=>isDue(id)&&V.querySelector(`.thing[data-id="${id}"] .art`));
+    if(d) return {k:'wear',target:()=>V.querySelector(`.thing[data-id="${d}"] .art`),line:'This is wearing down. Tap it and say or type its name to mend it.',before:()=>scrollToThing(d)}; }
+  if(!tipSeen('kana')&&Object.keys(S.words).length>=6) return {k:'kana',target:$('menuBtn'),line:'Want to practise kana letters? Try <b>Kana refresher</b> in the menu.'};
+  return null;
+}
+function guideTick(){
+  if(guideMode==='lesson') return;
+  const busy=sheet.classList.contains('open')||placing||$('placebar').classList.contains('show')||$('toast').classList.contains('show')||document.body.classList.contains('helping')||document.hidden;
+  const tip=busy?null:nextTip();
+  if(!tip){ if(guideMode) unpoint(); return; }
+  if(guideTip===tip.k) return;
+  if(tip.before) tip.before();
+  pointAt(tip.target,tip.line,tip.k,'village');
+}
+setInterval(guideTick,600);
+
+/* ============ WELCOME BACK (Lia, Dec 19) ============ */
+// After six hours or more away, a few residents tell her what they noticed: each line from a different living thing,
+// and every line checked against the village as it is now. Now and then one of them has heard a rumor of something new.
+const AWAY_MS=6*3600e3;
+// Lia: early on the rumor shows a picture; once she knows the words, it is described only with words she has learned.
+const RUMORS={
+  fuusha:['kaze','kusa','naya'], fune:['kawa','umi','mizu'], yama:['ishi','yuki','ki'], densha:['eki','kippu'],
+  basu:['basutei','kippu'], kame:['ike','kawa','ishi'], koi:['ike','sakana','mizu'], usagi:['kusa','happa'],
+  niwatori:['tamago','naya'], ushi:['kusa','naya'], uma:['kusa','naya'], kuma:['yama','sakana','ki'], kitsune:['yama','ki'],
+  tsuki:['kumo','yuki'], umi:['mizu','sakana','fune'], kawa:['mizu','sakana','ishi'], panya:['pan','mise'],
+  eki:['densha','kippu','basu'], pengin:['yuki','sakana'], hachi:['hana','chouchou'], chouchou:['hana','happa'],
+  kaeru:['ike','ame'], ahiru:['ike','kawa'], kumo:['ame','kaze'], kaze:['kumo','happa'], happa:['ki','kaze'],
+  ishi:['kawa','yama'], kafe:['pan','mise'], hoteru:['densha','eki','kippu'], ginkou:['okane','en','mise'],
+  saru:['ki','yama'], zou:['mizu','kusa'], nezumi:['naya','ie'], buta:['naya','kusa'], basutei:['basu','kippu']
+};
+function rumorPick(){
+  const held=new Set([...WANTS.map(r=>r.want),...COUNTERS]); // never steal a wish
+  const ok=Object.keys(RUMORS).filter(id=>wordOf(id)&&!learned(id)&&!held.has(id));
+  if(!ok.length) return null;
+  const score=id=>RUMORS[id].filter(learned).length, best=Math.max(...ok.map(score)), pool=ok.filter(id=>score(id)===best);
+  const id=pool[Math.floor(Math.random()*pool.length)], clues=RUMORS[id].filter(learned);
+  return {id, clues: clues.length>=Math.min(2,RUMORS[id].length)?clues:[]};
+}
+const rumorHTML=r=>r.clues.length
+  ? `<div class="rumor">${r.clues.map(c=>`<span class="chip" lang="ja">${wordOf(c).kana}</span>`).join('')}</div>`
+  : `<div class="rumor"><span class="rpic">${pictureSVG(r.id)}</span></div>`;
+function welcomeBack(away){
+  if(!S||!S.welcomed||!learned('ido')||sheet.classList.contains('open')||placing) return false;
+  const living=[...new Set([...SENDERS,'hachi','chouchou','koi','sakana','ki','hana'])].filter(id=>learned(id)&&V.querySelector(`.thing[data-id="${id}"] .art`));
+  if(!living.length) return false;
+  const pool=living.filter(id=>!isDue(id)).sort(()=>Math.random()-.5), used=new Set(), rows=[];
+  const who=()=>{ const x=pool.find(y=>!used.has(y)); if(x) used.add(x); return x; };
+  const k=id=>`<b lang="ja">${wordOf(id).kana}</b>`;
+  const un=unreadLetters().length;
+  if(un){ const s=who(); if(s) rows.push({s,t:un===1?`There's a letter for you in the ${k('mailbox')}!`:`There are ${un} letters for you in the ${k('mailbox')}!`,b:'Read it',go:()=>{ scrollToThing('mailbox'); openMail(); }}); }
+  const worn=Object.keys(S.words).filter(id=>isDue(id)&&V.querySelector(`.thing[data-id="${id}"]`));
+  if(worn.length){
+    const self=worn.find(id=>living.includes(id));
+    if(self){ used.add(self); rows.push({s:self,worn:true,t:`I'm feeling a little faded. Will you say my name?`,b:'Mend',go:()=>{ scrollToThing(self); openRepair(self); }}); }
+    else { const s=who(), x=worn[0]; if(s) rows.push({s,t:worn.length===1?`The ${k(x)} looks a little tired.`:`The ${k(x)} and ${worn.length-1} more look a little tired.`,b:'Mend',go:()=>{ scrollToThing(x); openRepair(x); }}); }
+  }
+  const lo=S.lessonOpen;
+  if(lo&&!learned(lo.id)&&wordOf(lo.id)&&Date.now()-lo.at<3*DAY){ const s=who(); if(s) rows.push({s,t:`You were learning ${k(lo.id)}. Want to finish?`,b:'Finish',go:()=>startLesson(lo.id,'meet')}); }
+  if(rows.length<3&&Date.now()-(S.rumorAt||0)>20*3600e3&&Math.random()<.7){
+    const r=rumorPick(), s=r&&who();
+    if(s){ S.rumor={id:r.id,from:s,clues:r.clues,at:Date.now()}; S.rumorAt=Date.now(); save();
+      rows.push({s,rumor:r,t:r.clues.length?`While you were away, I heard a rumor about something new. It goes with these…`:`While you were away, I heard a rumor about something new. It looks like this!`,b:'Find out',go:()=>startLesson(r.id,'meet')}); }
+  }
+  const n=Object.keys(S.words).length;
+  if(rows.length<3&&learned('mise')&&wallet()>0){ const s=who(); if(s) rows.push({s,t:`You've saved ¥${wallet().toLocaleString('en-US')}. Nice!`}); }
+  if(rows.length<3&&!worn.length){ const s=who(); if(s) rows.push({s,t:n>=5?`Everyone here is doing well. ${n} words live in our town now!`:`Everyone here is doing well.`}); }
+  if(!rows.length) return false;
+  const days=Math.floor(away/DAY);
+  openSheet(`<div class="ctop"><span class="step">${esc(S.name)}</span>${closeBtn}</div>
+    <div class="word" lang="ja" style="font-size:38px">おかえり！</div>
+    <div class="en">${days>=2?`It's been ${days} days. We missed you!`:'Welcome back!'}</div>
+    ${rows.map((r,i)=>`<div class="wbrow"><span class="wbpic">${pictureSVG(r.s,!!r.worn)}</span><div class="wbtxt"><b lang="ja">${wordOf(r.s).kana}</b><span>${r.t}</span>${r.rumor?rumorHTML(r.rumor):''}</div>${r.b?`<button class="hear" data-wb="${i}">${r.b}</button>`:''}</div>`).join('')}
+    <button class="big go" id="wbOk">Let's go</button>`,false);
+  fitPics(card);
+  card.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.wb]; closeSheet(); r.go(); });
+  $('wbOk').onclick=()=>closeSheet();
+  speak('おかえり');
+  return true;
+}
+
 load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollBack(); welcome();
+if(S.welcomed&&awaySince&&Date.now()-awaySince>=AWAY_MS) setTimeout(()=>welcomeBack(Date.now()-awaySince),600);
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 setInterval(()=>{ if(!sheet.classList.contains('open')) render(); else hud(); },60000);
 let mailT=Date.now(); setInterval(()=>{ const t=Date.now(), d=Math.min(t-mailT,30000); mailT=t; if(!document.hidden) mailTick(d); },15000);
-document.addEventListener('visibilitychange',()=>{ mailT=Date.now(); if(!document.hidden){ mailTick(0); if(!sheet.classList.contains('open')) render(); } });
+document.addEventListener('visibilitychange',()=>{ mailT=Date.now(); if(document.hidden){ save(); return; } const away=Date.now()-(ALL.lastSeen||Date.now()); mailTick(0); if(!sheet.classList.contains('open')){ render(); if(away>=AWAY_MS) welcomeBack(away); } });
 }
 </script>
 </body>

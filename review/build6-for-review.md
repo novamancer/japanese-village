@@ -146,3 +146,42 @@ The other thread's share (English fade, Help!, mailbox list, beat Done, answer b
 ### For Amelia (design)
 
 - **Pacing (M5)**: nothing paces new words. A tester learned all 92 in under five minutes, so all 92 wore down the next day and their labels piled up. A daily new-word allowance, or wear that only starts after a word's first good mend, are options. Nothing built.
+
+## Round 4 (Dec 19): the guided opening, welcome back, rumors, paused towns
+
+Lia approved question 10 as proposed, asked that towns she is not in pause in time, liked the welcome-back summary with each line from a different resident, and asked for occasional rumors in it ("a river boat or a windmill"), described with words she has learned or, early on, with a picture. Lia also chose that build 6 ships whole, after this round is built and reviewed.
+
+| Sheet | What it shows |
+|---|---|
+| [R10 the guided opening](build6-sheetR10-guided-opening.png) | The one welcome card, the pointer on the well, the line in each lesson step, the glowing keys, the pointer on Learn a new word. |
+| [R11 welcome back](build6-sheetR11-welcome-back.png) | おかえり！ with lines from residents (early and later villages), a rumor as a picture and as her own words, the rumor waiting in Look around, the new windmill ふうしゃ, and a paused town's welcome. |
+
+### Readings taken in round 4 (each one can be overruled)
+
+1. **First open**: one card, "Welcome to your village. Every Japanese word you learn comes to live in your village. Let's learn your first one." with Let's go, and "How to play is always in the menu ☰." The four pages (and the five newer ones) stay in the menu as How to play. A tap outside the card does not close it.
+2. **The pointer**: a yellow arrow that bobs, drawn in the game's outline. It never catches a tap. On small buttons in a card it points from the left so it never hides the word; on wide buttons it points at the right end.
+3. **The first word, step by step** (only for the well, only the first time; the line sits at the top of the card):
+   - Pointer on the well: "Tap the old well to learn its name." (a bubble with ✕)
+   - "This is its name in Japanese. Tap **Hear it**." then "Now tap **Next**." (without a voice: "This is its name in Japanese. Then tap **Next**.")
+   - "Pick the one that matches **いど**." (no pointer, so it is still her pick)
+   - "Japanese is written in kana, one letter per beat. Press the glowing keys." The next key glows from the start and the pointer follows it (い, と, then ゛). With her phone keyboard: "Now type it: **いど**."
+4. **Tips, one line each, shown once, closable with ✕, only when no card, toast or placing bar is up**:
+   - After the well: pointer on Learn a new word, "Tap here whenever you want a new word." (gone once she taps it).
+   - The first time something wears down: the village scrolls to it, pointer on it, "This is wearing down. Tap it and say or type its name to mend it."
+   - At 6 words: pointer on the menu, "Want to practise kana letters? Try **Kana refresher** in the menu."
+   - Players who started before the guided opening never see the wear and kana tips.
+5. **Paused towns (Lia)**: a town she is not in stops its clock (wear, mail, labels) and starts again from the same moment when she comes back: "Welcome back to Showoff. It waited just as you left it." The town she is in keeps its clock while the game is closed, as before. Towns from older saves pause from the moment this build first opens.
+6. **Welcome back (Lia)**: after six hours or more away, a card: おかえり！ (spoken) and "Welcome back!", or "It's been 3 days. We missed you!" from two days. Then up to three lines, each from a different living resident (with its picture and name), each checked against the village:
+   - "There's a letter for you in the ポスト!" [Read it]
+   - A faded resident speaks for itself, drawn faded: "I'm feeling a little faded. Will you say my name?" [Mend]; otherwise another resident: "The いど looks a little tired." / "The いど and 2 more look a little tired." [Mend]
+   - "You were learning うさぎ. Want to finish?" [Finish]
+   - A rumor (below) [Find out]
+   - "You've saved ¥800. Nice!" (once the shop is open); "Everyone here is doing well. 12 words live in our town now!" (only when nothing is worn)
+7. **Rumors (Lia)**: at most about once a day per town (70% of welcome-backs past that), a resident says "While you were away, I heard a rumor about something new." Early on: "It looks like this!" with its picture. Once she knows at least two of its clue words: "It goes with these…" and only those learned words, as chips (for example かぜ くさ なや for the windmill). Find out opens its lesson; it also waits at the top of Look around ("The rumor はな heard"); when it arrives: "… The rumor was true!" Rumors never pick a wish-strand word, a number or a counting word. The clue list is in the code (RUMORS).
+8. **New word ふうしゃ (windmill, 風車)**, Lia's example: a tower with a blue cap and four white sails that turn slowly (faster once かぜ lives here, very slowly when it is worn), next to the barn. Arrival: "A windmill went up by the farm! Its sails turn in the breeze." New art for review.
+
+### Fixes from the simulated native-speaker read of dc2fcc7 (the playtest thread, Lia's ask)
+
+- Villagers no longer say 「わあ！ わたしだ！」 or 「ください、いいね！」: for わたし they say 「ようこそ！」, and for numbers, counting words, ください, いくら and えん 「よく おぼえたね！」. The 「わあ！ Xだ！」 and 「X、いいね！」 lines stay for things and creatures.
+- Random letters no longer ask for ください, いくら or えん (a cat wrote 「いくらが ほしいです。」).
+- Wording, as the read suggested: 「もう 10こも おぼえたね！」 (was 「もう 10こ！ すごい！」), 「はつおん、じょうずだね！」 (was 「はつおん、じょうず！」), the heart letter ends 「…が ほしいな。」 (was ほしいです, next to だいすき！), まん's gloss "ten thousand (10,000 is いちまん)", のうか's gloss "farmer (a farming family)". Help! knows the new lines.
