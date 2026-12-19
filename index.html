@@ -316,7 +316,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 .ing.new{border-style:dashed;background:#fff}.ing .ien{font-size:10.5px;font-weight:600;color:var(--soft)}
 .ing.worn .ipic svg{filter:grayscale(.85) sepia(.25)}
 .ing.hint{background:#ffd9d2;border-color:var(--accent);animation:shake .35s 2}
-#sheet.hold #kbd{pointer-events:none;opacity:.6}
+#sheet.hold #kbd{opacity:.6} #sheet.hold #kbd>*{pointer-events:none} /* the keys go quiet, but a tap on them no longer falls through to the backdrop and closes the card (Amelia's テーブル bug) */
 .coat-dark ellipse[fill="#3b2b22"]{stroke:#fff8ea;stroke-width:1.4px}
 .room{display:block;width:100%;height:auto}.room .cin{cursor:pointer}.room .cin.worn .art{filter:grayscale(.85) sepia(.25) brightness(.95)}
 .room .cin.cpop .art{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
@@ -2001,10 +2001,13 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){endPlacing();unpoint();noBackdrop=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable);}
+function openSheet(html,kb){endPlacing();unpoint();noBackdrop=keepIn;keepIn=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable);}
 function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false}
 let lastKeyAt=0;
 let noBackdrop=false;
+// Inside the café (Amelia's bug, Dec 19: after テーブル arrived she was suddenly outside): the café, its menu, its customers and
+// the lessons for café words leave only by ✕, so a tap that lands beside the card as one screen replaces another keeps her inside.
+let keepIn=false;
 sheet.addEventListener('click',e=>{if(e.target===sheet&&!noBackdrop&&Date.now()-lastKeyAt>700)closeSheet()});
 const hearBtn=w=>synth?`<button class="hear" data-say="${w.kana}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
 const helpBtn=`<button class="helpbtn" data-help aria-label="Help: pause and tap any Japanese for English">Help!</button>`;
@@ -2227,9 +2230,10 @@ function openScene(){
 function startLesson(id,step,practice){
   const w=wordOf(id); currentWord=w;
   if(!practice&&step==='meet'&&!learned(id)){ S.lessonOpen={id,at:Date.now()}; save(); }
+  const inCafe=indoor(id)&&!practice;
   const lab=n=>practice?`Practice · ${n} of 3`:`New word · ${n} of 3`;
   if(step==='meet'){
-    openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
+    keepIn=inCafe; openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="word" lang="ja">${w.kana}</div>
       ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
@@ -2245,7 +2249,7 @@ function startLesson(id,step,practice){
     const kset=new Set([...toHira(w.kana)]), near=x=>[...toHira(x.kana)].filter(c=>kset.has(c)).length*2+(x.kana.length===w.kana.length?1:0)+(learned(x.id)?1:0);
     const others=WORDS.filter(x=>x.id!==id&&x.kana!==w.kana&&!x.num).sort(()=>Math.random()-.5).sort((a,b)=>near(b)-near(a)).slice(0,2);
     const opts=[w,...others].sort(()=>Math.random()-.5);
-    openSheet(`<div class="ctop"><span class="step">${lab(2)}</span>${closeBtn}</div>
+    keepIn=inCafe; openSheet(`<div class="ctop"><span class="step">${lab(2)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="prompt">Which word is this?</div>
       <div class="row">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o.id}">${o.kana}</button>`).join('')}</div>
@@ -2258,7 +2262,7 @@ function startLesson(id,step,practice){
   }
   if(step==='type'){
     let tries=0;
-    openSheet(`<div class="ctop"><span class="step">${lab(3)}</span>${closeBtn}</div>
+    keepIn=inCafe; openSheet(`<div class="ctop"><span class="step">${lab(3)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="prompt">${gloss(id)?`Now type it: <span style="color:var(--soft)">${gloss(id)}</span>`:'Now type its name.'}</div>
       <div class="fieldwrap">${fieldHTML()}</div>
@@ -2994,7 +2998,7 @@ function openFoodMenu(pop){
   const ds=dishesKnown(), need=MENU_NEEDS.find(id=>!learned(id));
   const row=d=>`<div class="mrow${pop===d||(pop&&DISHES[d].ing.includes(pop))?' mpop':''}"><button class="mpic" data-dish="${d}" aria-label="${wordOf(d).en}">${pictureSVG(d,isDue(d))}</button>
     <div class="mtxt"><div class="mname"><span lang="ja">${wordOf(d).kana}</span><span class="myen">¥${DISHES[d].yen.toLocaleString('en-US')}</span></div>${ingsHTML(d)}</div></div>`;
-  openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')} · ${ds.length} of ${Object.keys(DISHES).length}</span>${closeBtn}</div>
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Menu','menyuu')} · ${ds.length} of ${Object.keys(DISHES).length}</span>${closeBtn}</div>
     ${ds.length?ds.map(row).join(''):'<div class="note">Nothing on the menu yet.</div>'}
     <div class="note" style="margin:4px 0">Tap a picture with a dashed edge to learn that word.</div>
     ${need&&CAFE_NEEDS.every(learned)?`<button class="big go" id="mNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
@@ -3028,7 +3032,7 @@ function openDiet(fresh){
   if(fresh||!S.dietQ||!learned(S.dietQ.dish)||(S.dietQ.who&&!learned(S.dietQ.who))) { S.dietQ=newDietQ(fresh&&S.dietQ); save(); }
   const q=S.dietQ, d=q.dish, meat=hasMeat(d), showEn=(S.dietOk||0)<3;
   currentWord=null; kata=false; let answered=false;
-  openSheet(`<div class="ctop"><span class="step">A customer has a question</span>${closeBtn}</div>
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">A customer has a question</span>${closeBtn}</div>
     <div class="wbrow"><span class="wbpic">${dietFace(q.who)}</span><div class="wbtxt"><b lang="ja">${q.who?wordOf(q.who).kana:'おきゃくさん'}</b><span lang="ja" class="sayline" id="dietLine" style="font-weight:700">${DIET_Q}</span>${showEn?`<span class="ja2" style="font-family:inherit" lang="en" id="dietEn">${DIET_Q_EN}</span>`:'<span id="dietEn"></span>'}</div><button class="hear" id="dietHear">Hear</button></div>
     <div class="row" style="align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;margin:4px 0"><span class="pic" style="width:96px;flex:none">${pictureSVG(d)}</span><div style="text-align:left"><div class="word" lang="ja" style="font-size:26px;margin:0">${wordOf(d).kana}</div><div class="note" style="margin:0">¥${DISHES[d].yen.toLocaleString('en-US')}</div></div></div>
     <div id="dietIngs">${ingsHTML(d,q.missed)}</div>
@@ -3094,7 +3098,7 @@ function cafeRoom(pop){
 }
 function openCafe(pop){
   const need=CAFE_NEEDS.find(id=>!learned(id))||MENU_NEEDS.find(id=>!learned(id)), ask=need?(CAFE_ASK[need]||MENU_ASK[need]):MENU_DONE;
-  openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Inside the cafe','kafe')}</span>${closeBtn}</div>
     <div class="roomwrap">${cafeRoom(pop)}</div>
     <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${MASTER()}</svg></span><div class="wbtxt"><b>The owner</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit" lang="en">${ask[1]}</span></div></div>
     ${need?`<button class="big go" id="cNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}

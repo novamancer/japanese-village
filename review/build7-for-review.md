@@ -169,3 +169,11 @@ Amelia's final ruling: "learned → 3-day grace → faded → tap to peek". Plus
 - Words that were already known before this change start their 3 days the first time she sees them, so nothing disappears all at once on update day.
 - **Hide label / Show label** sits on every placed thing's card beside Move it and Recolor, and on the mailbox card. It overrides the rule for that one thing: Hide label keeps a label off, and Show label keeps a faded label on. Pressing it again hands the thing back to the rule. Tap-to-peek still works on hidden labels.
 - Worn things still show no label, as before, so a label never gives away a word she's being asked to remember.
+
+## Fix 7.3: staying inside the café (Amelia's bug, Dec 19)
+
+Bug: after テーブル arrived, she was suddenly outside the café. Reproduced on live 7.2. The lesson card sits at the top of the screen, and the café card that replaces it sits lower. So a tap just above the café card, where the lesson's picture had been, landed on the backdrop, which closes any card. A second, related leak: during the ✓ hold the keyboard was switched off by letting taps pass through it, so a tap there could also reach the backdrop.
+
+- The café, its menu, the customers with a question, and the lessons for café words now close only with ✕. A tap beside the card does nothing there. Outdoor cards still close with a tap outside, as before.
+- During the ✓ hold the keys still do nothing, but a tap on them no longer reaches the backdrop.
+- No text or art changed, so there's no sheet.
