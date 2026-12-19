@@ -153,6 +153,17 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 @keyframes dust{0%,100%{opacity:.2}50%{opacity:.7}}
 
 /* sheet */
+/* Help! (Amelia): always nearby; pauses the game, then any Japanese can be tapped for English */
+.helpbtn{height:44px;border-radius:999px;border:3px solid var(--line);background:#fff0a8;padding:0 12px;font-family:inherit;font-weight:800;font-size:15px;color:var(--ink);flex:none}
+#helpBar button{white-space:nowrap;margin-top:6px;height:40px;border-radius:999px;border:3px solid var(--line);background:#bfe8c8;padding:0 16px;font-family:inherit;font-weight:800;font-size:15px;color:var(--ink)}
+#helpBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:60;display:none;background:#fffaf0;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700;font-size:15px;text-align:center;width:max-content;max-width:min(92vw,440px)}
+body.helping .letter[lang]{outline:none}
+body.helping #helpBar{display:block}
+body.helping *,body.helping *::before,body.helping *::after{animation-play-state:paused!important}
+body.helping [lang="ja"]{outline:2px dashed #f0a0b8;outline-offset:2px;border-radius:4px}
+#helpPop{position:fixed;z-index:61;pointer-events:none;display:none;background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.45;max-width:min(86vw,320px);box-shadow:0 4px 0 rgba(74,56,44,.25)}
+#helpPop .hj{font-size:20px;font-weight:800}
+body.helping #helpPop [lang]{outline:none}
 #sheet{position:fixed;inset:0;display:none;flex-direction:column;background:rgba(74,56,44,.35);z-index:10}
 #sheet.open{display:flex}
 #card{margin:auto auto 10px;margin-top:calc(env(safe-area-inset-top) + 12px);width:calc(100% - 20px);max-width:480px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;overflow:auto;flex:0 1 auto;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
@@ -248,6 +259,8 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 #toast .jp{font-size:26px;display:block}
 .env{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px}
 .env.new{animation:qb 1.4s ease-in-out infinite;background:#fff3dc}
+.env.done{opacity:.75}
+.envtick{font-size:12px;font-weight:800;color:#3c8a55}.envtick.new{color:#d0506e}
 .letter{background:#fffdf6;border:2.5px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:18px}
 .letter p{margin:6px 0;font-size:22px;font-weight:700}.letter b{color:var(--accent)}
 .letter.heart{border-color:#e88aa3;background:#fff4f7}.letter.heart::before{content:'♥';display:block;text-align:center;color:#e86a8a;font-size:26px;line-height:1}
@@ -261,6 +274,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <div class="pill" aria-live="polite"><span class="dot">あ</span><span><b id="count">0</b> <span id="countlbl">words</span></span></div>
     <button class="pill wallet" id="walletPill" aria-live="polite" aria-label="Your wallet" hidden><span class="dot">¥</span><b id="wallet">0</b></button>
     <h1>Japanese Village</h1>
+    <button class="helpbtn" data-help aria-label="Help: pause and tap any Japanese for English">Help!</button>
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="stagewrap">
@@ -279,6 +293,8 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
 <div id="toast"></div>
 <div id="placebar"></div>
 
+<div id="helpBar">Paused. Tap any Japanese to see it in English.<br><button id="helpBack">Back to the game</button></div>
+<div id="helpPop" role="status"></div>
 <script>
 {
 /* ============ DATA: the starter words (from the brief) ============ */
@@ -522,6 +538,10 @@ function renameTown(id,raw){
 }
 const now=()=>Date.now()+(S.offset||0);
 const learned=id=>!!S.words[id];
+// Amelia (Dec 18): once a word is learned, its English never shows again; English stays only for words not yet learned.
+const gloss=id=>{ if(learned(id)) return ''; const w=wordOf(id)||W[id]; return w?w.en:''; };
+// Amelia: the interface tilts to Japanese too. ui('Mailbox','mailbox') shows ポスト once that word is learned.
+const ui=(en,id)=>{ const w=learned(id)&&(wordOf(id)||W[id]); return w?`<span lang="ja">${w.kana}</span>`:en; };
 const isDue=id=>learned(id)&&now()>=S.words[id].due;
 function learn(id){S.words[id]={step:0,due:now()+INTERVALS[0]*DAY,learnedAt:now(),reviews:0,misses:0};enc(id,'lesson');save()}
 // Encounters (version 5, report R4): every time she meets a word she has learned, and where. A word counts as "known" for the
@@ -1069,7 +1089,7 @@ function fitPics(root){
 }
 
 // a gift parcel from the town, its English word on the tag
-const tagText=w=>{const e=(w&&w.en||'').split(/[;,(]/)[0].trim(); return esc(e.length>14?e.slice(0,13)+'…':e)};
+const tagText=w=>{const e=(w&&learned(w.id)?w.kana:(w&&w.en||'')).split(/[;,(]/)[0].trim(); return esc(e.length>14?e.slice(0,13)+'…':e)};
 function parcelArt(w){ return G(`
   <rect x="-24" y="-40" width="48" height="40" rx="4" fill="#e7c9a0"/>
   <path d="M-24 -26 h48" fill="none" stroke-width="2"/>
@@ -1598,7 +1618,8 @@ function closeSheet(){autoW=null;clearTimeout(autoT);sheet.className='';onSubmit
 let lastKeyAt=0;
 sheet.addEventListener('click',e=>{if(e.target===sheet&&Date.now()-lastKeyAt>700)closeSheet()});
 const hearBtn=w=>synth?`<button class="hear" data-say="${w.kana}" aria-label="Hear it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2 3 0 6M19 6q5 6 0 12"/></svg>Hear it</button>`:'';
-const closeBtn=`<button class="iconbtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
+const helpBtn=`<button class="helpbtn" data-help aria-label="Help: pause and tap any Japanese for English">Help!</button>`;
+const closeBtn=helpBtn+`<button class="iconbtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
 card.addEventListener('click',e=>{
   const s=e.target.closest('[data-say]'); if(s){speak(s.dataset.say);return}
   if(e.target.closest('[data-close]')){closeSheet();return}
@@ -1632,6 +1653,16 @@ function buildKeys(){
 /* ============ KEY HINTS ============ */
 const RAINBOW=[['#ef5350','#fff'],['#ff9f43','#fff'],['#ffd93d','#4a382c'],['#43c56b','#fff'],['#3f9cf2','#fff'],['#a25ce8','#fff'],['#4f4fc8','#fff']]; // her order: red, orange, yellow, green, blue, purple, indigo
 let hintTarget=null, hintLevel=0;
+// playtest (v5): testers could not find how to type small kana or the dot marks. One line, only when the word needs it.
+function kbTip(w){
+  if(phoneKb) return '';
+  const tips=[];
+  if(isKata(w.kana[0])) tips.push('This word is in katakana: tap カナ first.');
+  for(const c of [...w.kana]){ const [b,kind]=unmodOf(toHira(c)); if(!kind) continue;
+    const sh=x=>isKata(c)?toKata(x):x;
+    tips.push(kind==='small'?`For small ${c}, type ${sh(b)} then 小.`:`For ${c}, type ${sh(b)} then ${kind==='daku'?'゛':'゜'}.`); break; }
+  return tips.join(' ');
+}
 function unmodOf(h){ if(UNDAKU[h]) return [UNDAKU[h],'daku']; if(UNHANDAKU[h]) return [UNHANDAKU[h],'handaku']; if(UNSMALL[h]) return [UNSMALL[h],'small']; return [h,null]; }
 function modChar(last,kind){ const kat=isKata(last),h=toHira(last),b=UNDAKU[h]||UNHANDAKU[h]||UNSMALL[h]||h,M={daku:DAKU,handaku:HANDAKU,small:SMALL}[kind]; const out=M[b]?(h===M[b]?b:M[b]):h; return kat?toKata(out):out; }
 const plainKey=c=>c==='ー'||/[？、。]/.test(c);
@@ -1754,6 +1785,8 @@ function listen(){
     rec.onerror=ev=>{stopListen(); setNote(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is not available here. Typing works just as well.':'I did not catch that. Try again, or type it.','')};
     rec.onend=()=>{rec=null;m&&m.classList.remove('on')};
     rec.start(); m&&m.classList.add('on'); setNote('Listening…','');
+    // playtest (v5): "Listening…" could hang forever. Give up kindly after 8 seconds.
+    const mine=rec; setTimeout(()=>{ if(rec===mine){ stopListen(); setNote('I did not hear anything. Tap the mic to try again, or type it.',''); } },8000);
   }catch(e){stopListen(); setNote('The microphone is not available here. Typing works just as well.','')}
 }
 function setNote(t,cls){const n=$('note'); if(n){n.textContent=t;n.className='note '+(cls||'')}}
@@ -1780,7 +1813,7 @@ function startLesson(id,step,practice){
     openSheet(`<div class="ctop"><span class="step">${lab(1)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
       <div class="word" lang="ja">${w.kana}</div>
-      <div class="en">${w.en}</div>
+      ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
       ${insideHTML(id)}
       <div class="row">${hearBtn(w)}</div>
       <button class="big go" id="next">Next</button>`,false);
@@ -1797,16 +1830,16 @@ function startLesson(id,step,practice){
       <div class="note" id="note"></div>`,false);
     card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
       if(b.dataset.o===id){ b.classList.add('yes'); speak(w.kana); setTimeout(()=>startLesson(id,'type',practice),700); }
-      else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o)||W[b.dataset.o]; speak(o.kana); setNote(`That one is ${o.kana}, “${o.en}”. Try another.`,''); }
+      else { b.classList.add('no'); b.disabled=true; const o=wordOf(b.dataset.o)||W[b.dataset.o]; speak(o.kana); setNote(gloss(o.id)?`That one is ${o.kana}, “${gloss(o.id)}”. Try another.`:`That one is ${o.kana}. Try another.`,''); }
     });
   }
   if(step==='type'){
     let tries=0;
     openSheet(`<div class="ctop"><span class="step">${lab(3)}</span>${closeBtn}</div>
       <div class="pic">${pictureSVG(id)}</div>
-      <div class="prompt">Now type it: <span style="color:var(--soft)">${w.en}</span></div>
+      <div class="prompt">${gloss(id)?`Now type it: <span style="color:var(--soft)">${gloss(id)}</span>`:'Now type its name.'}</div>
       <div class="fieldwrap">${fieldHTML()}</div>
-      <div class="note" id="note"></div>`,(kata=false,!phoneKb));
+      <div class="note" id="note">${kbTip(w)}</div>`,(kata=false,!phoneKb));
     wireField();
     autoW=w; hintTarget=w.kana;
     onSubmit=(text)=>{
@@ -2034,7 +2067,7 @@ function insideHTML(id){
   if(!parts) return '';
   const known=parts.filter(q=>q[2]&&learned(q[2])).map(q=>q[0]);
   return `<div class="note" style="font-size:16px;color:var(--ink);background:#fff3d6;border:2.5px dashed var(--line);border-radius:14px;padding:8px 10px;margin:2px 0">
-    <b>Inside this word:</b> ${parts.map(q=>`<span lang="ja" style="font-size:20px;font-weight:800">${q[0]}</span> = ${q[1]}`).join(' + ')}${gist?`. ${gist}`:''}
+    <b>Inside this word:</b> ${parts.map(q=>`<span lang="ja" style="font-size:20px;font-weight:800">${q[0]}</span>${q[2]&&learned(q[2])?'':` = ${q[1]}`}`).join(' + ')}${gist&&!learned(id)?`. ${gist}`:''}
     ${known.length?`<br>You already know <span lang="ja">${known.join('、')}</span>!`:''}</div>`;
 }
 
@@ -2091,9 +2124,10 @@ function openRepair(id){
   wireField();
   $('hintBtn').onclick=()=>{
     hint++;
-    if(hint===1) setNote(`It means “${w.en}”.`,'');
+    const g=gloss(id), mean=g?`It means “${g}”. `:'', len=[...w.kana].length;
+    if(hint===1) setNote(g?`It means “${g}”.`:`Its name has ${len} kana.`,'');
     else { miss=true; const cur=phoneKb&&$('typed')?$('typed').value:typed; const n=nextLetter(w,cur);
-      setNoteHTML(!n?`It means “${w.en}”. Check for an extra letter.`: n.head?`It means “${w.en}”. After <span lang="ja">${n.head}</span> comes ${MARK(n.next)}.`:`It means “${w.en}”. It starts with ${MARK(n.next)}.`,''); }
+      setNoteHTML(!n?`${mean}Check for an extra letter.`: n.head?`${mean}After <span lang="ja">${n.head}</span> comes ${MARK(n.next)}.`:`${mean}It starts with ${MARK(n.next)}.`,''); }
   };
   $('showBtn').onclick=()=>{ miss=true; setNote(`It's ${w.kana}. Type it in.`,'warm'); speak(w.kana); hintLevel=2; paintHints(); };
   autoW=w; hintTarget=w.kana;
@@ -2112,7 +2146,7 @@ function openInfo(id){
   openSheet(`<div class="ctop"><span class="step">In your village</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
     <div class="word" lang="ja">${w.kana}</div>
-    <div class="en">${w.en}</div>
+    ${gloss(id)?`<div class="en">${gloss(id)}</div>`:''}
     ${insideHTML(id)}
     <div class="row">${hearBtn(w)}<button class="hear" id="moveBtn" style="background:var(--butter)">${placeOf(id)?'Move it':'Place it in the village'}</button>${BUILDINGS.includes(id)?'<button class="hear" id="colorBtn" style="background:#f7d6e4">Recolor</button>':''}</div>
     ${RESIZABLE.includes(id)?sizeRow(id):''}
@@ -2568,19 +2602,23 @@ function beatGame(){
       <div class="prompt">Tap the drum once for each beat.</div>
       <div class="beats" id="beats"></div>
       <button class="drum" id="drum" aria-label="Drum">tap</button>
-      <div class="row">${hearBtn(w)}</div>
+      <div class="prompt" id="tapN" style="min-height:1.4em"></div>
+      <div class="row">${hearBtn(w)}<button class="hear" id="tapDone" style="background:var(--butter)">Done</button></div>
       <div class="note" id="note"></div>`,false);
     speak(w.kana);
-    const B=$('beats'), D=$('drum');
+    const B=$('beats'), D=$('drum'), N=$('tapN');
+    // playtest (v5): a lone tap could wait with no feedback, and fast taps were lost. Show the count, offer Done, and wait longer.
+    const count=()=>{ N.textContent=n?(n===1?'1 tap':n+' taps'):''; };
+    $('tapDone').onclick=()=>{ if(D.disabled||!n) return; clearTimeout(timer); check(); };
     const check=()=>{
-      D.disabled=true;
+      D.disabled=true; $('tapDone').disabled=true;
       B.innerHTML=m.map(x=>`<span class="b on" lang="ja">${x}</span>`).join('');
       if(n===m.length){ setNoteHTML('<span class="okmark">✓</span>'+m.length+' beats','good'); if(first) got++; speak(w.kana); i++; setTimeout(next,1500); }
       else { first=false; setNote(`That was ${n}. ${w.kana} has ${m.length} beats: one for each box. Listen, then try again.`,'warm'); speak(w.kana);
-        setTimeout(()=>{ n=0; D.disabled=false; B.innerHTML=''; setNote('Your turn: tap along.',''); },2600); }
+        setTimeout(()=>{ n=0; count(); D.disabled=false; $('tapDone').disabled=false; B.innerHTML=''; setNote('Your turn: tap along.',''); },2600); }
     };
     D.onpointerdown=e=>{ e.preventDefault(); if(D.disabled) return; n++; D.classList.add('hit'); setTimeout(()=>D.classList.remove('hit'),90);
-      B.insertAdjacentHTML('beforeend','<span class="b dot"></span>'); clearTimeout(timer); timer=setTimeout(check,1100); };
+      B.insertAdjacentHTML('beforeend','<span class="b dot"></span>'); count(); clearTimeout(timer); timer=setTimeout(check,1800); };
   }
   function pairStep(p){
     const ans=p[Math.random()<.5?0:1], opts=p.slice().sort(()=>Math.random()-.5);
@@ -2856,7 +2894,7 @@ function resultHTML(r,i){
   const w=r.cur?W[r.cur]:null, kana=w?w.kana:r.e.kana, kj=w?(w.kanji[0]||''):(r.e.kanji[0]||'');
   const id=w?w.id:'j'+r.e.jid, have=learned(id);
   // playtest (v5): カフェ showed its prewar "hostess bar" sense. Show the first (everyday) sense, plus the one she searched for if it is another.
-  const first=plainGloss(r.e?r.e.senses[0]:''), meaning=w?w.en:esc(first)+(r.en&&!first.toLowerCase().includes(r.en.toLowerCase())?' · '+esc(r.en):'');
+  const first=plainGloss(r.e?r.e.senses[0]:''), meaning=w?(learned(w.id)?'':w.en):esc(first)+(r.en&&!first.toLowerCase().includes(r.en.toLowerCase())?' · '+esc(r.en):'');
   return `<button class="big alt" data-r="${i}" style="width:100%;text-align:left;display:block;margin-bottom:8px;height:auto;line-height:1.3;white-space:normal">
     <span lang="ja" style="font-size:24px">${kana}</span>${kj&&kj!==kana?` <span lang="ja" style="font-size:15px;color:var(--soft)">${esc(kj)}</span>`:''}
     <span style="display:block;font-weight:600;font-size:15px">${meaning}</span>
@@ -2923,8 +2961,9 @@ function openLetter(i){
     <div class="letter ${l.kind==='heart'?'heart':''}" lang="ja">${t.html}
       ${l.kind==='sun'?'':`<div class="pic" style="width:96px;margin:4px auto">${pictureSVG(l.want)}</div>`}
       <div class="sign"><span>${t.sign}</span><span class="pic" style="width:64px">${pictureSVG(l.from)}</span></div></div>
-    <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}</div>
+    <div class="row">${synth?`<button class="hear" data-say="${t.say}">Hear it</button>`:''}<button class="hear" id="backMail" style="background:var(--butter)">Back to the mailbox</button></div>
     ${l.done?`<div class="note" lang="ja">ありがとう！</div>`:learned(l.want)?`<button class="big go" id="lGo">It is already here. Show them!</button>`:`<button class="big go" id="lGo">Learn <span lang="ja">${w.kana}</span></button>`}`,false);
+  $('backMail').onclick=()=>openMail();
   const b=$('lGo'); if(b) b.onclick=()=>{ if(learned(l.want)){ closeSheet(); scrollToThing(l.want); answerLetters(l.want); } else startLesson(l.want,'meet'); };
 }
 function openMail(){
@@ -2932,9 +2971,9 @@ function openMail(){
   const tile=id=>`<button class="choice" data-p="${id}" style="padding:4px;width:100%;aspect-ratio:1;background:#fff;display:grid;place-items:center" aria-label="${esc(wordOf(id).en)}">${pictureSVG(id,isDue(id))}</button>`;
   const due=ids.filter(isDue).length;
   // playtest (v5): every envelope said "A letter". Each now shows who sent it: their little picture as the stamp, and their name.
-  const env=(l,i)=>{ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${f.kana}より</span></button>`; };
-  openSheet(`<div class="ctop"><span class="step">Your mailbox${learned('mailbox')?' · <span lang="ja">ポスト</span>':''}</span>${closeBtn}</div>
-    ${ls.length?`<div class="prompt">${unreadLetters().length?'You have a letter! Tap it to open it.':'Letters'}</div><div class="row">${ls.map(env).join('')}</div>`:''}
+  const env=(l,i)=>{ const f=wordOf(l.from); return `<button class="choice env ${l.read?'':'new'} ${l.done?'done':''}" data-l="${i}" aria-label="A letter from ${esc(f.en)}" style="display:grid;justify-items:center;gap:2px;padding:6px 8px"><svg viewBox="-30 -22 60 44" width="72" height="54"><g stroke="${L}" stroke-width="2.6" stroke-linejoin="round"><rect x="-26" y="-18" width="52" height="36" rx="4" fill="${l.kind==='heart'?'#ffe3ea':'#fff3dc'}"/><path d="M-26 -18 l26 20 l26 -20" fill="none"/><rect x="8" y="-14" width="15" height="15" rx="2" fill="#fff" stroke-width="1.8" stroke-dasharray="2 1.5"/></g><svg x="8.5" y="-13.5" width="14" height="14" viewBox="-50 -84 100 96"><g class="art">${artOf(l.from)}</g></svg></svg><span lang="ja" style="font-size:14px;font-weight:700">${f.kana}より</span>${l.done?'<span class="envtick">✓ done</span>':l.read?'':'<span class="envtick new">new</span>'}</button>`; };
+  openSheet(`<div class="ctop"><span class="step">${ui('Your mailbox','mailbox')}</span>${closeBtn}</div>
+    ${ls.length?`<div class="prompt">${unreadLetters().length?'You have a letter! Tap it to open it.':'Letters'}</div><div class="row" style="flex-wrap:wrap">${ls.map((l,i)=>[l,i]).sort((a,b)=>(a[0].done-b[0].done)||(!!a[0].read-!!b[0].read)).map(([l,i])=>env(l,i)).join('')}</div>`:''}
     ${ids.length||!ls.length?`<div class="prompt">${due?(due===1?'One parcel is getting worn. Tap it to mend it.':`${due} parcels are getting worn. Tap one to mend it.`):'Parcels from the town, for the words you wrote.'}</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${ids.map(tile).join('')}</div>`:''}`,false);
   card.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openLetter(+b.dataset.l));
@@ -3045,6 +3084,64 @@ function confirmIt(title,body,keepTxt,goTxt,onGo){
 function setNote2(t,cls){const n=$('note2'); if(n){n.textContent=t;n.className='note '+(cls||'')}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 $('menuBtn').onclick=openMenu;
+/* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
+// Phrases the game itself writes; everything else is read word by word from the village's own words.
+const HELP_PHRASES={'こんにちは':'Hello!','とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_LITTLE={'が':'(marks who or what: “the one that…”)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
+const helpKey=t=>toHira(t).replace(/[\s、。！？!?・「」]/g,'');
+function helpTranslate(text){
+  const raw=(text||'').match(/[\u3040-\u30ff\u4e00-\u9fff々ー、。！？ 　]+/g); if(!raw) return null;
+  const jp=raw.join(' ').trim(), k=helpKey(jp); if(!k) return null;
+  for(const p in HELP_PHRASES) if(helpKey(p)===k) return {jp,lines:[[jp,HELP_PHRASES[p]]]};
+  // word by word, longest match first, from the village words (learned or not), extras, then little words and phrases
+  const dict=[];
+  for(const w of WORDS) dict.push([helpKey(w.kana),w.kana,w.en]);
+  if(ALL.extra) for(const id in ALL.extra){ const w=ALL.extra[id]; dict.push([helpKey(w.kana),w.kana,w.en]); }
+  for(const p in HELP_PHRASES) dict.push([helpKey(p),p,HELP_PHRASES[p]]);
+  for(const p in HELP_LITTLE) dict.push([helpKey(p),p,HELP_LITTLE[p]]);
+  dict.sort((a,b)=>b[0].length-a[0].length);
+  const lines=[]; let i=0, miss='';
+  while(i<k.length){
+    const d=dict.find(e=>e[0]&&k.startsWith(e[0],i));
+    if(d){ if(miss){ lines.push([miss,'']); miss=''; } lines.push([d[1],d[2]]); i+=d[0].length; }
+    else if(/[0-9０-９]/.test(k[i])){ i++; } else { miss+=k[i]; i++; }
+  }
+  if(miss) lines.push([miss,'']);
+  return {jp,lines};
+}
+let helping=false, helpPaused=[];
+function setHelp(on){
+  helping=on; document.body.classList.toggle('helping',on);
+  $('helpPop').style.display='none';
+  if(on){ helpPaused=document.getAnimations().filter(a=>a.playState==='running'); helpPaused.forEach(a=>a.pause()); try{speechSynthesis.cancel()}catch(e){} }
+  else { helpPaused.forEach(a=>{try{a.play()}catch(e){}}); helpPaused=[]; }
+}
+document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('[data-help]'); if(h&&!helping){ e.preventDefault(); e.stopImmediatePropagation(); setHelp(true); } },true);
+$('helpBack').addEventListener('click',e=>{ e.stopPropagation(); setHelp(false); });
+function helpShow(x,y,res){
+  const pop=$('helpPop');
+  pop.innerHTML=!res?'Nothing in Japanese here. Tap a word in Japanese.'
+    :res.lines.map(([j,e])=>`<div><span class="hj" lang="ja">${esc(j)}</span>${e?` = ${esc(e)}`:' <small>(no translation yet)</small>'}</div>`).join('');
+  pop.style.display='block';
+  const r=pop.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px';
+  pop.style.top=(y+r.height+24>innerHeight?Math.max(8,y-r.height-16):y+16)+'px';
+}
+const helpOwn=t=>t.closest&&t.closest('#helpPop,#helpBar');
+['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown'].forEach(type=>window.addEventListener(type,e=>{
+  if(!helping||helpOwn(e.target)) return;
+  if(type==='keydown'){ if(e.key==='Escape') setHelp(false); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  e.stopImmediatePropagation(); if(type!=='touchstart'&&type!=='pointerdown') e.preventDefault();
+},true));
+window.addEventListener('click',e=>{
+  if(!helping||helpOwn(e.target)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const t=e.target, thing=t.closest&&t.closest('[data-id]');
+  let res=null;
+  if(thing&&wordOf(thing.dataset.id)){ const w=wordOf(thing.dataset.id); res={jp:w.kana,lines:[[w.kana,w.en]]}; }
+  else { res=helpTranslate(t.textContent); if(!res){ const el=t.closest&&t.closest('[lang="ja"]'); if(el) res=helpTranslate(el.textContent); } }
+  helpShow(e.clientX,e.clientY,res);
+},true);
 $('learnBtn').onclick=openScene;
 
 // the first-ever opening: how the village works, before the well
