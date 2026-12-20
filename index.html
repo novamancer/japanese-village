@@ -433,7 +433,7 @@ body.placing #stage{cursor:crosshair;outline:4px dashed #e2b84a;outline-offset:-
     <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="stagewrap">
-    <div id="stage"><svg id="village" viewBox="-1500 0 2220 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
+    <div id="stage"><svg id="village" viewBox="-1640 0 2360 560" preserveAspectRatio="xMidYMax slice" aria-label="Your village"></svg></div>
     <div id="zoom"><button id="zoomIn" aria-label="Zoom in"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6M10 7v6"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5" fill="#fff"/><path d="M15 15l5.5 5.5M7 10h6"/></svg></button></div>
     <button id="askArrow" class="askarrow" hidden aria-label="Someone has a question"></button>
   </div>
@@ -678,6 +678,39 @@ const WORDS = [
   {id:'hoomu',      kana:'ホーム',     alt:['ほーむ'], kanji:[], en:'platform (where you get on the train)', home:'station'},
   {id:'iriguchi',   kana:'いりぐち',   alt:[], kanji:['入口'], en:'entrance', home:'station'},
   {id:'deguchi',    kana:'でぐち',     alt:[], kanji:['出口'], en:'exit', home:'station'},
+  // build 14: the clothing store (Lia, Dec 19: "build a fashion boutique so we can talk about clothes too ... lots of clothing words")
+  {id:'youfukuya', kana:'ようふくや', alt:['ブティック','ぶてぃっく'], kanji:['洋服屋'], en:'clothing store', home:'city'},
+  {id:'tenin',     kana:'てんいん',   alt:[], kanji:['店員'], en:'shop clerk', home:'boutique'},
+  {id:'hangaa',    kana:'ハンガー',   alt:['はんがー'], kanji:[], en:'clothes rack (hangers)', home:'boutique'},
+  {id:'kagami',    kana:'かがみ',     alt:[], kanji:['鏡'], en:'mirror', home:'boutique'},
+  {id:'shichakushitsu', kana:'しちゃくしつ', alt:[], kanji:['試着室'], en:'fitting room', home:'boutique'},
+  {id:'fuku',      kana:'ふく',       alt:[], kanji:['服'], en:'clothes', home:'clothes'},
+  {id:'shatsu',    kana:'シャツ',     alt:['しゃつ'], kanji:[], en:'shirt', home:'clothes'},
+  {id:'tiishatsu', kana:'ティーシャツ', alt:['Tシャツ','てぃーしゃつ'], kanji:[], en:'T-shirt', home:'clothes'},
+  {id:'seetaa',    kana:'セーター',   alt:['せーたー'], kanji:[], en:'sweater', home:'clothes'},
+  {id:'jaketto',   kana:'ジャケット', alt:['じゃけっと'], kanji:[], en:'jacket', home:'clothes'},
+  {id:'kooto',     kana:'コート',     alt:['こーと'], kanji:[], en:'coat', home:'clothes'},
+  {id:'wanpiisu',  kana:'ワンピース', alt:['わんぴーす'], kanji:[], en:'dress', home:'clothes'},
+  {id:'yukata',    kana:'ゆかた',     alt:[], kanji:['浴衣'], en:'yukata (summer kimono)', home:'clothes'},
+  {id:'kimono',    kana:'きもの',     alt:[], kanji:['着物'], en:'kimono', home:'clothes'},
+  {id:'zubon',     kana:'ズボン',     alt:['ずぼん'], kanji:[], en:'pants, trousers', home:'clothes'},
+  {id:'sukaato',   kana:'スカート',   alt:['すかーと'], kanji:[], en:'skirt', home:'clothes'},
+  {id:'jiinzu',    kana:'ジーンズ',   alt:['じーんず'], kanji:[], en:'jeans', home:'clothes'},
+  {id:'sandaru',   kana:'サンダル',   alt:['さんだる'], kanji:[], en:'sandals', home:'clothes'},
+  {id:'buutsu',    kana:'ブーツ',     alt:['ぶーつ'], kanji:[], en:'boots', home:'clothes'},
+  {id:'kutsushita', kana:'くつした',  alt:[], kanji:['靴下'], en:'socks', home:'clothes'},
+  {id:'boushi',    kana:'ぼうし',     alt:[], kanji:['帽子'], en:'hat', home:'clothes'},
+  {id:'megane',    kana:'めがね',     alt:['メガネ'], kanji:['眼鏡'], en:'glasses', home:'clothes'},
+  {id:'sangurasu', kana:'サングラス', alt:['さんぐらす'], kanji:[], en:'sunglasses', home:'clothes'},
+  {id:'mafuraa',   kana:'マフラー',   alt:['まふらー'], kanji:[], en:'scarf', home:'clothes'},
+  {id:'nekutai',   kana:'ネクタイ',   alt:['ねくたい'], kanji:[], en:'necktie', home:'clothes'},
+  {id:'tebukuro',  kana:'てぶくろ',   alt:[], kanji:['手袋'], en:'gloves', home:'clothes'},
+  // the words for putting clothes on: Japanese picks the verb by where it goes
+  {id:'kimasu',    kana:'きます',     alt:['きる'], kanji:['着ます'], en:'wear, put on (a shirt, dress, coat)', home:'clothes'},
+  {id:'hakimasu',  kana:'はきます',   alt:['はく'], kanji:['履きます'], en:'wear, put on (pants, a skirt, shoes, socks)', home:'clothes'},
+  {id:'kaburimasu', kana:'かぶります', alt:['かぶる'], kanji:['被ります'], en:'wear, put on (a hat)', home:'clothes'},
+  {id:'kakemasu',  kana:'かけます',   alt:['かける'], kanji:['掛けます'], en:'wear, put on (glasses)', home:'clothes'},
+  {id:'shimasu',   kana:'します',     alt:['する'], kanji:[], en:'wear (a scarf, tie, gloves); also "do"', home:'clothes'},
   {id:'ekiin',      kana:'えきいん',   alt:[], kanji:['駅員'], en:'station attendant', home:'station'},
   {id:'otona',      kana:'おとな',     alt:[], kanji:['大人'], en:'adult (an adult ticket)', home:'station'},
   {id:'ichimai',    kana:'いちまい',   alt:[], kanji:['一枚'], en:'one (ticket, or other flat thing)', home:'station'},
@@ -721,7 +754,7 @@ const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
 const NUM_ORDER=['hyaku','ichi','ni','san','go','juu','sen','man','yon','roku','nana','hachi8','kyuu'];
 const COUNTERS=['hitotsu','futatsu','mittsu'];
 // Build 6: buildings can be recolored (walls and roof separately) from 9 base colors, and things can be resized.
-const CITY=['panya','ginkou','hoteru','kapuseru','kafe'];
+const CITY=['panya','ginkou','hoteru','kapuseru','kafe','youfukuya'];
 const BUILDINGS=['ie','naya','umaya','monooki','eki','mise',...CITY];
 const RESIZABLE=[...BUILDINGS,'ido','ike'];
 const PALETTE=[['cream','#fff3dc',null],['white','#ffffff','shiro'],['black','#5f5b59','kuro'],['gray','#b9b8bd','haiiro'],['brown','#b07a4f','chairo'],['pink','#f7a8c0','pinku'],['red','#e9776a','aka'],['orange','#f6a96b','orenji'],['yellow','#ffd96b','kiiro'],['mint','#a8e0c0','midori'],['sky blue','#9fc6ec','mizuiro'],['blue','#4f7fc9','ao'],['lavender','#c9b6ec','murasaki']];
@@ -764,7 +797,7 @@ const ARRIVE = {
   daidokoro:'A kitchen! Now the house can cook.', nagashi:'A sink, with water running!', nabe:'A pot for cooking!', osara:'A stack of plates!', houchou:'A sharp kitchen knife. Careful!', reizouko:'A fridge, cool inside!', toire:'A toilet, with all its buttons!', senmendai:'A washbasin with a mirror!', ofuro:'A deep bath, warm and steamy!',
   onigiri:'A rice ball!', nori:'A sheet of nori!', shio:'A pinch of salt!', misoshiru:'Warm miso soup!', miso:'A tub of miso!', toufu:'A block of tofu!', negi:'A green onion!', wakame:'Soft seaweed!', kyuuri:'A crunchy cucumber!',
   booru:'A mixing bowl!', furaipan:'A frying pan!', mayoneezu:'A bottle of mayonnaise!', satou:'A jar of sugar!', tsunamayo:'A tuna-mayo rice ball!', tamagoyaki:'A sweet rolled omelet!',
-  shinshitsu:'A bedroom, quiet and cozy!', futon:'A soft futon to sleep on!', tokei:'A clock that rings in the morning!', kippuuriba:'A ticket counter, with ticket machines!', kaisatsu:'Ticket gates, beep beep!', hoomu:'A platform, with the yellow line to stand behind!', deguchi:'An exit, with a bright yellow sign!', iriguchi:'An entrance, this way in!', ekiin:'The station attendant, in a neat cap!', otona:'One adult ticket, please!', ichimai:'Just one!', karendaa:'A calendar for the wall!',
+  shinshitsu:'A bedroom, quiet and cozy!', futon:'A soft futon to sleep on!', tokei:'A clock that rings in the morning!', youfukuya:'A clothing store opened on the town street!', tenin:'The shop clerk, with a tape measure!', hangaa:'A rack full of clothes on hangers!', kagami:'A tall mirror!', shichakushitsu:'A fitting room with a curtain!', kippuuriba:'A ticket counter, with ticket machines!', kaisatsu:'Ticket gates, beep beep!', hoomu:'A platform, with the yellow line to stand behind!', deguchi:'An exit, with a bright yellow sign!', iriguchi:'An entrance, this way in!', ekiin:'The station attendant, in a neat cap!', otona:'One adult ticket, please!', ichimai:'Just one!', karendaa:'A calendar for the wall!',
   genkan:'An entryway, where shoes come off!', kutsu:'A pair of shoes!', senmenjo:'A washroom, with a towel and a washing machine!',
   naya:'A little red barn went up by the farm!', fuusha:'A windmill went up by the farm! Its sails turn in the breeze.',
   hachinosu:'A beehive went up! The bee buzzed right in.', toosuto:'Warm toast, ready for honey!', koori:'Clink! Ice for an icy drink.', reitouko:'A freezer arrived: a cold home for the penguin!', hoshikusa:'A bale of hay for the horse!', kafe:'A cafe opened on the town street!', nouka:'A farmer came to look after the farm!', hachimitsu:'A jar of honey from the beehive!',
@@ -840,7 +873,7 @@ const ARRIVE_JA={
   ofuro:"あたたかい おふろが できました！",
   onigiri:"おにぎり！", nori:"のり！", shio:"しお！", misoshiru:"あたたかい みそしる！", miso:"みそ！", toufu:"とうふ！", negi:"ねぎ！", wakame:"わかめ！", kyuuri:"きゅうり！",
   booru:"ボウル！", furaipan:"フライパン！", mayoneezu:"マヨネーズ！", satou:"さとう！", tsunamayo:"ツナマヨ！", tamagoyaki:"あまい たまごやき！",
-  shinshitsu:"しんしつが できました！", futon:"ふかふかの ふとん！", tokei:"とけい！ ジリリリ！", kippuuriba:"きっぷうりばが できました！", kaisatsu:"かいさつが できました！", hoomu:"ホームが できました！", deguchi:"でぐちが できました！", iriguchi:"いりぐち！", ekiin:"えきいんです！", otona:"おとな！", ichimai:"いちまい！", karendaa:"カレンダー！",
+  shinshitsu:"しんしつが できました！", futon:"ふかふかの ふとん！", tokei:"とけい！ ジリリリ！", youfukuya:"まちの とおりに ようふくやが できました！", hangaa:"ハンガーが できました！", kagami:"かがみが できました！", shichakushitsu:"しちゃくしつが できました！", kippuuriba:"きっぷうりばが できました！", kaisatsu:"かいさつが できました！", hoomu:"ホームが できました！", deguchi:"でぐちが できました！", iriguchi:"いりぐち！", ekiin:"えきいんです！", otona:"おとな！", ichimai:"いちまい！", karendaa:"カレンダー！",
   genkan:"げんかんが できました！", kutsu:"くつ！", senmenjo:"せんめんじょが できました！",
   fuusha:"のうじょうの そばに ふうしゃが できました！ かぜで はねが まわります。",
   hachinosu:"はちのすが できました！ はちが すぐに はいりました。",
@@ -965,9 +998,9 @@ const PLACE = {
   yuki:{x:392,y:190,s:.7}, kaze:{x:660,y:236,s:.8,wx:20,wd:'7s'},
   mailbox:{x:180,y:476,s:.85},
   watashi:{x:290,y:456,s:.95,wx:22,wd:'16s'},
-  // build 6: the town street, left of the market (x -1500 to -800)
+  // build 6: the town street, left of the market (x -1640 to -800)
   iro:{x:-1160,y:468,s:.9}, shiro:{x:-1320,y:540,s:.6}, kuro:{x:-1280,y:540,s:.6}, haiiro:{x:-1240,y:540,s:.6}, chairo:{x:-1200,y:540,s:.6}, pinku:{x:-1160,y:540,s:.6}, aka:{x:-1120,y:540,s:.6}, orenji:{x:-1080,y:540,s:.6}, kiiro:{x:-1040,y:540,s:.6}, midori:{x:-1000,y:540,s:.6}, mizuiro:{x:-960,y:540,s:.6}, murasaki:{x:-920,y:540,s:.6}, ao:{x:-880,y:540,s:.6},
-  kafe:{x:-1404,y:360,s:1.05}, panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
+  youfukuya:{x:-1536,y:360,s:1.05}, kafe:{x:-1404,y:360,s:1.05}, panya:{x:-880,y:360,s:1.05}, ginkou:{x:-1010,y:356,s:1.1}, hoteru:{x:-1140,y:352,s:1.1}, kapuseru:{x:-1272,y:358,s:1.05},
   // version 5: the market corner, left of the station (x -800 to -600)
   mise:{x:-700,y:372,s:1.15}, kudasai:{x:-764,y:430,s:.6}, ikura:{x:-626,y:390,s:.55},
   okane:{x:-704,y:452,s:.65}, en:{x:-642,y:450,s:.55},
@@ -985,12 +1018,12 @@ const PLACE = {
   tori:{x:40,y:214,s:.6,z:331}, chouchou:{x:78,y:322,s:.6,wx:16,wd:'6s'}, hachi:{x:100,y:376,s:.5,wx:10,wd:'5s'},
   pengin:{x:684,y:524,s:.7},
 };
-const INDOOR=new Set(['cafe','dish','food','house','verb','day','rail','station']); // build 9: doing words are learned where they happen
+const INDOOR=new Set(['cafe','dish','food','house','verb','day','rail','station','boutique','clothes']); // build 9: doing words are learned where they happen
 const indoor=id=>{ const w=wordOf(id); return !!w&&INDOOR.has(w.home); };
 const isVerb=id=>{ const w=wordOf(id); return !!w&&w.home==='verb'; };
 const ORDER = WORDS.filter(w=>!INDOOR.has(w.home)).map(w=>w.id); // cafe things, dishes and food live inside the cafe, not in the village
 const HIGH_SKY=['taiyou','tsuki','hoshi','kumo','kaze','yuki','ame','niji']; // sun, moon, stars, clouds, wind, snow, rain, rainbow: they live up in the sky
-const VX0 = -1500, VW = 2220; // village spans x -1500 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
+const VX0 = -1640, VW = 2360; // village spans x -1640 (town street) through -800 (market), -560 (station) and -360 (meadow) to 720 (sea); the stage scrolls sideways
 // the number flags hang on a bunting line over the market, in NUM_ORDER
 const bunY=x=>246-20*((x+700)/90)**2;
 NUM_ORDER.forEach((id,i)=>{ const x=-786+i*14.3; PLACE[id]={x,y:Math.round(bunY(x)+22),s:.3,z:200+i}; });
@@ -1789,6 +1822,137 @@ ART.ekiin=()=>G(`
   <path d="M-23 -62 q23 -18 46 0 v4 h-46 z" fill="#2f4a7a"/><rect x="-26" y="-60" width="52" height="6" rx="3" fill="#1f3358"/>
   <circle cx="0" cy="-68" r="3.5" fill="#ffd96b"/>
   ${face(0,-48,6)}${dust(26,-12)}`);
+/* ---------- build 14: the clothing store and its clothes (Lia: "lots of clothing words! we're gonna need more art") ---------- */
+const TEE=(c,sl)=>`<path d="M-14 -72 L-38 -60 L-30 ${sl?-36:-46} L-21 ${sl?-40:-50} L-21 -8 L21 -8 L21 ${sl?-40:-50} L30 ${sl?-36:-46} L38 -60 L14 -72 Q0 -64 -14 -72 Z" fill="${c}"/>`;
+ART.youfukuya=()=>G(`<g transform="scale(.86)">
+  <rect class="wall" x="-40" y="-60" width="80" height="60" rx="3" fill="#fde8ef"/>
+  <path class="roof" d="M-46 -60 L-40 -76 L40 -76 L46 -60 Z" fill="#f47c95"/>
+  <path d="M-46 -60 ${[...Array(8)].map(()=>'q5.75 8 11.5 0').join(' ')}" fill="#fff"/>
+  <rect x="-33" y="-46" width="36" height="34" rx="3" fill="#dff1fb"/>
+  <path d="M-15 -42 v6 M-21 -36 h12 l3 16 h-18 z" fill="#f7a8c0" stroke-width="2.2"/><circle cx="-15" cy="-43" r="2.5" fill="${L}" stroke="none"/><path d="M-15 -20 v6 M-20 -14 h10" fill="none" stroke-width="2"/>
+  <rect x="11" y="-40" width="22" height="40" rx="2" fill="#c99a6b"/><circle cx="28" cy="-20" r="1.6" fill="${L}" stroke="none"/>
+  <rect x="-24" y="-96" width="48" height="16" rx="8" fill="#fff"/><path d="M0 -92 q4 0 4 3 q0 3 -4 3 M0 -92 v-3 M-9 -84 l9 -5 l9 5 z" fill="none" stroke-width="2"/>
+  ${face(-15,-56,4)}${dust(32,-66)}</g>`);
+ART.tenin=()=>G(`
+  <path d="M-26 0 q0 -34 26 -34 q26 0 26 34 z" fill="#f7a8c0"/>
+  <path d="M-12 -32 h24 v32 h-24 z" fill="#fff"/><path d="M-8 -20 h16" fill="none" stroke-width="2"/>
+  <path d="M-24 -10 q24 -26 50 -16" fill="none" stroke="#ffd96b" stroke-width="4"/><path d="M-22 -12 q24 -26 48 -16" fill="none" stroke="${L}" stroke-width="1.2" stroke-dasharray="2 4"/>
+  <circle cx="0" cy="-52" r="20" fill="#fde0c8"/>
+  <path d="M-21 -54 Q-23 -76 0 -75 Q23 -76 21 -54 Q14 -64 0 -63 Q-14 -64 -21 -54 Z" fill="#3b2b22"/><circle cx="16" cy="-70" r="7" fill="#3b2b22"/>
+  ${face(0,-48,6)}${dust(26,-12)}`);
+ART.hangaa=()=>G(`
+  <path d="M-40 0 v-74 M40 0 v-74 M-44 -74 h88" fill="none" stroke-width="4"/><path d="M-48 0 h16 M32 0 h16" fill="none" stroke-width="4"/>
+  ${[[-26,'#9fc6ec'],[-6,'#f7a8c0'],[14,'#ffd96b'],[32,'#a8e0c0']].map(([x,c])=>`<path d="M${x} -74 q0 -5 3 -5" fill="none" stroke-width="2"/><path d="M${x-10} -64 l10 -8 l10 8" fill="none" stroke-width="2"/><path d="M${x-10} -64 h20 l2 34 h-24 z" fill="${c}"/>`).join('')}
+  ${face(-6,-50,4.5)}${dust(36,-84)}`);
+ART.kagami=()=>G(`
+  <path d="M-12 0 l12 -12 l12 12" fill="none" stroke-width="4"/>
+  <ellipse cx="0" cy="-50" rx="24" ry="38" fill="#c99a6b"/><ellipse cx="0" cy="-50" rx="18" ry="32" fill="#e3f3fb"/>
+  <path d="M-8 -70 l-6 14 M-2 -74 l-10 24" fill="none" stroke="#fff" stroke-width="3"/>
+  ${face(0,-44,5)}${dust(24,-86)}`);
+ART.shichakushitsu=()=>G(`
+  <rect x="-34" y="-84" width="68" height="84" rx="3" fill="#f6efe4"/>
+  <path d="M-34 -84 h68" stroke-width="4"/>
+  <path d="M-30 -82 q4 40 0 80 h16 q-4 -40 0 -80 z M-14 -82 q4 40 0 80 h16 q-4 -40 0 -80 z M2 -82 q4 40 0 80 h16 q-4 -40 0 -80 z" fill="#b48ad6"/>
+  <path d="M18 -82 q4 40 0 80 h12 v-80 z" fill="#b48ad6"/>
+  <ellipse cx="-12" cy="-4" rx="6" ry="3" fill="#8a6a55"/><ellipse cx="2" cy="-4" rx="6" ry="3" fill="#8a6a55"/>
+  ${face(0,-48,5)}${dust(30,-92)}`);
+ART.fuku=()=>G(`<g transform="translate(0 8)">
+  <path d="M-30 -80 q0 -6 4 -6 q4 0 4 4" fill="none" stroke-width="2.4"/><path d="M-44 -66 l18 -14 l18 14 z" fill="none" stroke-width="2.4"/>
+  <g transform="translate(-26 4) scale(.8)">${TEE('#9fc6ec')}</g>
+  <path d="M22 -78 q0 -6 4 -6 q4 0 4 4" fill="none" stroke-width="2.4"/><path d="M10 -64 l16 -14 l16 14 z" fill="none" stroke-width="2.4"/>
+  <path d="M18 -64 h16 l12 52 q-20 6 -40 0 z" fill="#f7a8c0"/><path d="M14 -40 h24" stroke="#fff" stroke-width="2.4"/>
+  ${face(-26,-36,4.5)}${face(26,-30,4.5)}${dust(44,-76)}</g>`);
+ART.shatsu=()=>G(`${TEE('#fff',1)}<path d="M-14 -72 L-4 -58 L0 -66 L4 -58 L14 -72 Q0 -64 -14 -72 Z" fill="#e8f0f8"/><path d="M0 -64 v54" fill="none" stroke-width="2"/>
+  ${[-52,-40,-28,-16].map(y=>`<circle cx="4" cy="${y}" r="1.8" fill="${L}" stroke="none"/>`).join('')}<rect x="8" y="-56" width="10" height="9" rx="1" fill="none" stroke-width="2"/>${face(-9,-30,4.5)}${dust(36,-74)}`);
+ART.tiishatsu=()=>G(`${TEE('#f47c95')}<path d="M-12 -71 q12 10 24 0" fill="none" stroke-width="2.4"/>
+  <text x="0" y="-14" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" stroke="none">T</text>${face(0,-50,4.5)}${dust(36,-74)}`);
+ART.seetaa=()=>G(`${TEE('#a8d47a',1)}<path d="M-12 -71 q12 8 24 0" fill="none" stroke-width="2.4"/>
+  <path d="M-21 -14 h42 M-30 -40 l9 -3 M30 -40 l-9 -3" fill="none" stroke-width="2"/>${[-14,-7,0,7,14].map(x=>`<path d="M${x} -14 v6" stroke-width="1.6"/>`).join('')}
+  <path d="M-8 -50 l8 8 l8 -8 l-8 -8 z M-8 -34 l8 8 l8 -8" fill="#fff" stroke-width="2"/>${face(0,-60,4)}${dust(36,-74)}`);
+ART.jaketto=()=>G(`${TEE('#4f6fa8',1)}<path d="M-8 -68 L0 -40 L8 -68" fill="#fff"/><path d="M-14 -72 L-6 -54 L-12 -52 L0 -40 M14 -72 L6 -54 L12 -52 L0 -40" fill="none" stroke-width="2.2"/>
+  <path d="M0 -40 v32" fill="none" stroke-width="2"/><circle cx="-4" cy="-30" r="2" fill="#ffd96b" stroke-width="1.4"/><circle cx="-4" cy="-18" r="2" fill="#ffd96b" stroke-width="1.4"/><path d="M-18 -34 h8" stroke-width="2"/>${face(10,-24,4)}${dust(36,-74)}`);
+ART.kooto=()=>G(`<path d="M-14 -80 L-36 -68 L-30 -36 L-22 -40 L-24 0 L24 0 L22 -40 L30 -36 L36 -68 L14 -80 Q0 -72 -14 -80 Z" fill="#c99a6b"/>
+  <path d="M-14 -80 L-4 -62 L0 -70 L4 -62 L14 -80" fill="#b5835a" stroke-width="2"/><path d="M-23 -36 h46" stroke="#8a5f3e" stroke-width="5"/><rect x="-4" y="-40" width="8" height="8" rx="1" fill="#ffd96b" stroke-width="1.6"/>
+  <path d="M0 -62 v62" fill="none" stroke-width="2"/>${[-54,-24,-12].map(y=>`<circle cx="-6" cy="${y}" r="2" fill="${L}" stroke="none"/><circle cx="6" cy="${y}" r="2" fill="${L}" stroke="none"/>`).join('')}${face(-12,-50,4)}${dust(36,-82)}`);
+ART.wanpiisu=()=>G(`<path d="M-12 -80 h24 l4 22 L32 -4 Q0 4 -32 -4 L-8 -58 Z" fill="#9fc6ec"/><path d="M-12 -80 l-8 10 l6 4 M12 -80 l8 10 l-6 4" fill="#9fc6ec" stroke-width="2"/>
+  <path d="M-10 -58 q10 4 20 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M-6 -80 q6 6 12 0" fill="none" stroke-width="2"/>
+  ${[[-14,-26],[4,-36],[16,-18],[-2,-14],[-20,-12],[22,-8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#fff" stroke="none"/>`).join('')}${face(0,-68,4)}${dust(34,-82)}`);
+ART.yukata=()=>G(`<path d="M-16 -80 L-40 -66 L-34 -40 L-20 -46 L-20 0 L20 0 L20 -46 L34 -40 L40 -66 L16 -80 Z" fill="#fff"/>
+  <path d="M-16 -80 L6 -40 M16 -80 L-2 -58" fill="none" stroke-width="2.4"/>${[[-28,-62],[28,-60],[-10,-20],[10,-12],[-12,-6],[12,-28],[-30,-48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#7fa8d8" stroke-width="1.4"/>`).join('')}
+  <rect x="-21" y="-44" width="42" height="12" fill="#f47c95"/><path d="M8 -44 l10 -8 v20 z" fill="#f47c95" stroke-width="2"/>${face(-6,-56,4)}${dust(36,-82)}`);
+ART.kimono=()=>G(`<path d="M-16 -80 L-42 -64 L-40 -26 L-21 -34 L-21 0 L21 0 L21 -34 L40 -26 L42 -64 L16 -80 Z" fill="#e9776a"/>
+  <path d="M-16 -80 L4 -40 L16 -80" fill="#fff" stroke-width="2.2"/><path d="M-12 -80 L4 -46 L12 -80" fill="#e9776a" stroke-width="1.6"/>
+  ${[[-30,-54],[28,-50],[-10,-16],[12,-10]].map(([x,y])=>`<path d="M${x} ${y-5} l1.6 3.4 l3.6 .5 l-2.6 2.6 l.6 3.6 l-3.2 -1.7 l-3.2 1.7 l.6 -3.6 l-2.6 -2.6 l3.6 -.5 z" fill="#ffd96b" stroke-width="1.2"/>`).join('')}
+  <rect x="-22" y="-44" width="44" height="14" fill="#ffd96b"/><path d="M-22 -37 h44" stroke="#f47c95" stroke-width="2.4"/>${face(0,-58,4)}${dust(38,-82)}`);
+const PANTS=(c,x)=>`<path d="M-22 -78 h44 l4 76 h-18 l-8 -56 l-8 56 h-18 z" fill="${c}"/><path d="M-22 -68 h44" fill="none" stroke-width="2"/>${x||''}`;
+ART.zubon=()=>G(`${PANTS('#6b7f99','<path d="M0 -68 v12" stroke-width="2"/><path d="M-14 -62 q4 6 8 0 M6 -62 q4 6 8 0" fill="none" stroke-width="2"/>')}${face(-12,-40,4)}${dust(30,-84)}`);
+ART.jiinzu=()=>G(`${PANTS('#4f7fc9','<path d="M-20 -64 q6 8 14 2 M20 -64 q-6 8 -14 2 M-18 -2 l-2 -58 M18 -2 l2 -58" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="0" cy="-73" r="2" fill="#ffd96b" stroke-width="1.4"/>')}${face(12,-40,4)}${dust(30,-84)}`);
+ART.sukaato=()=>G(`<rect x="-20" y="-74" width="40" height="10" rx="2" fill="#f47c95"/><path d="M-20 -64 h40 l14 56 q-34 8 -68 0 z" fill="#f7a8c0"/>
+  ${[-22,-11,0,11,22].map(x=>`<path d="M${x*.45} -64 L${x} -6" fill="none" stroke-width="1.8"/>`).join('')}${face(0,-30,4.5)}${dust(32,-80)}`);
+ART.sandaru=()=>{ const s1=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-26 0 q-2 -12 10 -12 h30 q10 0 10 6 q0 6 -10 6 z" fill="#e8c98a"/><path d="M-14 -12 q8 -12 16 0 M6 -12 q6 -10 12 -1" fill="none" stroke="#f47c95" stroke-width="4"/><path d="M-14 -12 q8 -12 16 0 M6 -12 q6 -10 12 -1" fill="none" stroke-width="1.4"/></g>`;
+  return G(`${s1(14,-16)}${s1(-10,0)}${face(-10,-30,4.5)}${dust(-34,-44)}`); };
+ART.buutsu=()=>{ const b=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-14 -50 h18 v34 q12 2 16 10 q2 6 -4 6 h-30 z" fill="#9b6b4a"/><path d="M-14 -50 h18 v8 h-18 z" fill="#c99a6b"/><rect x="-16" y="-3" width="40" height="5" rx="2" fill="#5a3e2b"/></g>`;
+  return G(`${b(12,-8)}${b(-12,0)}${face(-8,-26,4.5)}${dust(-34,-58)}`); };
+ART.kutsushita=()=>{ const k=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-10 -56 h18 v36 q0 10 -10 14 l-14 4 q-10 2 -10 -8 q0 -8 10 -10 l6 -2 z" fill="#fff"/><path d="M-10 -52 h18 M-10 -46 h18" stroke="#e9776a" stroke-width="3"/><path d="M-10 -56 h18" stroke-width="3"/></g>`;
+  return G(`${k(12,-6)}${k(-12,0)}${face(-12,-26,4)}${dust(30,-64)}`); };
+ART.boushi=()=>G(`<ellipse cx="0" cy="-22" rx="40" ry="10" fill="#e9776a"/><path d="M-24 -24 Q-24 -64 0 -64 Q24 -64 24 -24 Q0 -18 -24 -24 Z" fill="#e9776a"/>
+  <path d="M-24 -32 Q0 -26 24 -32 L24 -26 Q0 -20 -24 -26 Z" fill="#fff" stroke-width="2"/><circle cx="0" cy="-66" r="3" fill="#e9776a"/>${face(0,-46,5)}${dust(34,-60)}`);
+ART.megane=()=>G(`<circle cx="-18" cy="-36" r="14" fill="#e3f3fb"/><circle cx="18" cy="-36" r="14" fill="#e3f3fb"/><path d="M-4 -38 q4 -4 8 0 M-32 -38 l-10 -6 M32 -38 l10 -6" fill="none" stroke-width="3"/>
+  <path d="M-24 -42 l5 -4 M12 -42 l5 -4" stroke="#fff" stroke-width="3"/>${face(0,-14,5)}${dust(36,-58)}`);
+ART.sangurasu=()=>G(`<path d="M-32 -46 h26 q0 22 -13 22 q-13 0 -13 -22 z M6 -46 h26 q0 22 -13 22 q-13 0 -13 -22 z" fill="#3b2b22"/><path d="M-6 -44 q6 -4 12 0 M-32 -44 l-10 -4 M32 -44 l10 -4" fill="none" stroke-width="3"/>
+  <path d="M-26 -42 l6 0 M12 -42 l6 0" stroke="#fff" stroke-width="2.4"/>${face(0,-12,5)}${dust(36,-58)}`);
+ART.mafuraa=()=>G(`<path d="M-30 -58 q30 -14 60 0 q2 10 -2 14 q-28 -10 -56 0 q-4 -4 -2 -14 z" fill="#e9776a"/><path d="M8 -50 l6 40 h14 l-4 -42 z" fill="#e9776a"/>
+  ${[-18,-4,10,22].map(x=>`<path d="M${x} -60 v14" stroke="#fff" stroke-width="3"/>`).join('')}<path d="M14 -30 h12 M15 -20 h12" stroke="#fff" stroke-width="3"/><path d="M14 -10 v6 M19 -10 v6 M24 -10 v6" stroke-width="2"/>${face(-12,-36,4.5)}${dust(36,-70)}`);
+ART.nekutai=()=>G(`<path d="M-8 -76 h16 l-3 10 h-10 z" fill="#4f6fa8"/><path d="M-5 -66 h10 l10 50 l-15 14 l-15 -14 z" fill="#4f6fa8"/>
+  ${[-56,-42,-28].map(y=>`<path d="M-8 ${y} l14 -8" stroke="#ffd96b" stroke-width="3"/>`).join('')}${face(0,-24,4)}${dust(24,-74)}`);
+ART.tebukuro=()=>{ const m=(x,y,f)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-14 0 v-34 q0 -14 14 -14 q14 0 14 14 v34 z" fill="#f7a8c0"/><path d="M-14 -22 q-12 -4 -10 -16 q4 -6 10 2" fill="#f7a8c0"/><rect x="-16" y="-6" width="32" height="8" rx="3" fill="#fff"/></g>`;
+  return G(`${m(-18,0,1)}${m(18,-6,-1)}${face(-18,-26,4)}${dust(36,-62)}`); };
+// the putting-on words: a little head or body with the thing going on, and motion lines
+const MOTION=`<path d="M-40 -60 q-6 10 0 20 M-48 -56 q-5 8 0 14 M40 -60 q6 10 0 20 M48 -56 q5 8 0 14" fill="none" stroke="#c9b9a6" stroke-width="2.4"/>`;
+ART.kimasu=()=>G(`<circle cx="0" cy="-64" r="13" fill="#fde0c8"/>${face(0,-62,4)}<g transform="translate(0 8) scale(.8)">${TEE('#9fc6ec')}</g><path d="M-30 -80 v12 M-35 -73 l5 5 l5 -5 M30 -80 v12 M25 -73 l5 5 l5 -5" fill="none" stroke-width="2.4"/>${MOTION}`);
+ART.hakimasu=()=>G(`<g transform="translate(0 4) scale(.8)">${PANTS('#6b7f99')}</g><path d="M-10 -64 v-14 M-16 -72 l6 -6 l6 6 M10 -64 v-14 M4 -72 l6 -6 l6 6" fill="none" stroke-width="2.4"/>${face(0,-40,4)}${MOTION}`);
+ART.kaburimasu=()=>G(`<circle cx="0" cy="-22" r="22" fill="#fde0c8"/>${face(0,-18,6)}<g transform="translate(0 -32) scale(.75)"><ellipse cx="0" cy="-22" rx="40" ry="10" fill="#e9776a"/><path d="M-24 -24 Q-24 -64 0 -64 Q24 -64 24 -24 Q0 -18 -24 -24 Z" fill="#e9776a"/></g><path d="M36 -80 v14 M30 -72 l6 6 l6 -6" fill="none" stroke-width="2.4"/>${MOTION}`);
+ART.kakemasu=()=>G(`<circle cx="0" cy="-40" r="26" fill="#fde0c8"/><path d="M-8 -26 q8 6 16 0" fill="none" stroke-width="2.4"/><circle cx="-11" cy="-44" r="9" fill="#e3f3fb" fill-opacity=".7"/><circle cx="11" cy="-44" r="9" fill="#e3f3fb" fill-opacity=".7"/><path d="M-2 -45 q2 -2 4 0 M-20 -45 l-8 -2 M20 -45 l8 -2" fill="none" stroke-width="2.4"/><circle cx="-11" cy="-44" r="2.4" fill="${L}" stroke="none"/><circle cx="11" cy="-44" r="2.4" fill="${L}" stroke="none"/>${MOTION}`);
+ART.shimasu=()=>G(`<circle cx="0" cy="-52" r="22" fill="#fde0c8"/>${face(0,-50,6)}<path d="M-24 -32 q24 -10 48 0 q2 8 -2 12 q-22 -8 -44 0 q-4 -4 -2 -12 z" fill="#e9776a"/><path d="M8 -26 l4 26 h10 l-2 -28 z" fill="#e9776a"/>${[-14,0,14].map(x=>`<path d="M${x} -34 v10" stroke="#fff" stroke-width="3"/>`).join('')}${MOTION}`);
+// how each piece looks on わたし (her small body: torso y -24 to -4, feet at y -1, head at y -44)
+const WEAR_SVG={
+  shatsu:()=>`<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#fff"/><path d="M-7 -24 L-2 -18 L0 -22 L2 -18 L7 -24" fill="#e8f0f8" stroke-width="2"/><path d="M0 -21 v17" stroke-width="1.6"/>${[-16,-10].map(y=>`<circle cx="2.5" cy="${y}" r="1.1" fill="${L}" stroke="none"/>`).join('')}`,
+  tiishatsu:()=>`<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#f47c95"/><path d="M-6 -24 q6 5 12 0" fill="none" stroke-width="2"/><text x="0" y="-8" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="none">T</text>`,
+  seetaa:()=>`<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#a8d47a"/><path d="M-6 -24 q6 4 12 0 M-15 -8 h30" fill="none" stroke-width="2"/><path d="M-4 -17 l4 4 l4 -4 l-4 -4 z" fill="#fff" stroke-width="1.6"/>`,
+  jaketto:()=>`<path d="M-12 -24 L-16 -4 L16 -4 L12 -24 Z" fill="#4f6fa8"/><path d="M-5 -24 L0 -12 L5 -24 Z" fill="#fff" stroke-width="2"/><path d="M0 -12 v8" stroke-width="1.6"/>`,
+  kooto:()=>`<path d="M-12 -24 L-17 0 L17 0 L12 -24 Z" fill="#c99a6b"/><path d="M-15 -11 h30" stroke="#8a5f3e" stroke-width="3"/><path d="M0 -24 v24" stroke-width="1.6"/>${[-19,-5].map(y=>`<circle cx="-3.5" cy="${y}" r="1.1" fill="${L}" stroke="none"/><circle cx="3.5" cy="${y}" r="1.1" fill="${L}" stroke="none"/>`).join('')}`,
+  wanpiisu:()=>`<path d="M-10 -24 L-19 -1 Q0 3 19 -1 L10 -24 Z" fill="#9fc6ec"/><path d="M-11 -16 q11 3 22 0" fill="none" stroke="#fff" stroke-width="2"/>${[[-8,-7],[4,-9],[12,-4],[-2,-3]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" stroke="none"/>`).join('')}`,
+  yukata:()=>`<path d="M-12 -24 L-15 -1 L15 -1 L12 -24 Z" fill="#fff"/><path d="M-7 -24 L4 -12 M7 -24 L0 -18" fill="none" stroke-width="1.8"/>${[[-9,-20],[9,-19],[-7,-5],[8,-4]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#7fa8d8" stroke-width="1"/>`).join('')}<rect x="-14" y="-14" width="28" height="5" fill="#f47c95" stroke-width="2"/>`,
+  kimono:()=>`<path d="M-12 -24 L-15 -1 L15 -1 L12 -24 Z" fill="#e9776a"/><path d="M-7 -24 L2 -14 L7 -24" fill="#fff" stroke-width="1.8"/><rect x="-14" y="-15" width="28" height="6" fill="#ffd96b" stroke-width="2"/>${[[-8,-5],[8,-4]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#ffd96b" stroke="none"/>`).join('')}`,
+  zubon:()=>`<path d="M-13 -11 H13 L13 -2 H1.5 V-7 H-1.5 V-2 H-13 Z" fill="#6b7f99"/>`,
+  jiinzu:()=>`<path d="M-13 -11 H13 L13 -2 H1.5 V-7 H-1.5 V-2 H-13 Z" fill="#4f7fc9"/><path d="M-10 -9 v6 M10 -9 v6" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="1.5 1.5"/>`,
+  sukaato:()=>`<path d="M-12 -12 L12 -12 L18 -2 L-18 -2 Z" fill="#f7a8c0"/><path d="M-5 -12 l-2 10 M5 -12 l2 10 M0 -12 v10" fill="none" stroke-width="1.4"/>`,
+  kutsu:()=>feet(-6,6,-1,'#4f7fc9'),
+  sandaru:()=>`${feet(-6,6,-1,'#e8c98a')}<path d="M-10 -2 h8 M2 -2 h8" stroke="#f47c95" stroke-width="2"/>`,
+  buutsu:()=>`<rect x="-10" y="-9" width="8" height="8" fill="#9b6b4a"/><rect x="2" y="-9" width="8" height="8" fill="#9b6b4a"/>${feet(-6,6,-1,'#9b6b4a')}`,
+  kutsushita:()=>`<rect x="-9.5" y="-7" width="7" height="4" fill="#fff" stroke-width="1.8"/><rect x="2.5" y="-7" width="7" height="4" fill="#fff" stroke-width="1.8"/>`,
+  boushi:()=>`<ellipse cx="0" cy="-58" rx="27" ry="5.5" fill="#e9776a"/><path d="M-17 -59 Q-17 -80 0 -80 Q17 -80 17 -59 Q0 -55 -17 -59 Z" fill="#e9776a"/><path d="M-17 -64 Q0 -60 17 -64 L17 -60 Q0 -56 -17 -60 Z" fill="#fff" stroke-width="1.8"/>`,
+  megane:()=>`<circle cx="-8" cy="-42" r="6" fill="#e3f3fb" fill-opacity=".45" stroke-width="2.2"/><circle cx="8" cy="-42" r="6" fill="#e3f3fb" fill-opacity=".45" stroke-width="2.2"/><path d="M-2 -43 q2 -2 4 0 M-14 -43 l-5 -2 M14 -43 l5 -2" fill="none" stroke-width="2.2"/>`,
+  sangurasu:()=>`<path d="M-15 -46 h13 q0 9 -6.5 9 q-6.5 0 -6.5 -9 z M2 -46 h13 q0 9 -6.5 9 q-6.5 0 -6.5 -9 z" fill="#3b2b22"/><path d="M-2 -45 h4 M-15 -45 l-4 -2 M15 -45 l4 -2" fill="none" stroke-width="2.2"/><path d="M-12 -43 h3 M5 -43 h3" stroke="#fff" stroke-width="1.4"/>`,
+  mafuraa:()=>`<path d="M-14 -27 q14 -4 28 0 l1 5 q-15 -3 -30 0 z" fill="#e9776a"/><path d="M6 -23 l2 12 h5 l-2 -13 z" fill="#e9776a"/><path d="M-6 -28 v5 M2 -28 v5 M9 -16 h4" stroke="#fff" stroke-width="2"/>`,
+  nekutai:()=>`<path d="M-2.5 -24 h5 l-1 3 h-3 z" fill="#4f6fa8" stroke-width="1.6"/><path d="M-1.5 -21 h3 l3 11 l-4.5 4 l-4.5 -4 z" fill="#4f6fa8" stroke-width="1.6"/>`,
+  tebukuro:()=>`<circle cx="-17" cy="-11" r="4" fill="#f7a8c0" stroke-width="2"/><circle cx="17" cy="-11" r="4" fill="#f7a8c0" stroke-width="2"/>`,
+};
+// what each piece is, where it goes, and its price at the store (game prices)
+const CLOTHES={
+  shatsu:{slot:'top',y:2500}, tiishatsu:{slot:'top',y:1500}, seetaa:{slot:'top',y:3800}, jaketto:{slot:'top',y:6800},
+  kooto:{slot:'top',y:8800,long:1}, wanpiisu:{slot:'top',y:5800,long:1}, yukata:{slot:'top',y:7500,long:1}, kimono:{slot:'top',y:12000,long:1},
+  zubon:{slot:'bottom',y:3900}, sukaato:{slot:'bottom',y:3500}, jiinzu:{slot:'bottom',y:4900},
+  kutsu:{slot:'feet',y:5500}, sandaru:{slot:'feet',y:2900}, buutsu:{slot:'feet',y:8900}, kutsushita:{slot:'socks',y:500},
+  boushi:{slot:'hat',y:2800}, megane:{slot:'face',y:6000}, sangurasu:{slot:'face',y:3000},
+  mafuraa:{slot:'neck',y:2500}, nekutai:{slot:'neck',y:3500}, tebukuro:{slot:'hands',y:1800},
+};
+const SLOT_VERB={top:'kimasu',bottom:'hakimasu',feet:'hakimasu',socks:'hakimasu',hat:'kaburimasu',face:'kakemasu',neck:'shimasu',hands:'shimasu'};
+const WEAR_VERBS=['kimasu','hakimasu','kaburimasu','kakemasu','shimasu'];
+const VERB_FOR={kimasu:'shirts, dresses and coats: things you put your body into',hakimasu:'pants, skirts, shoes and socks: things your legs or feet go into',
+  kaburimasu:'hats: things that go on your head',kakemasu:'glasses',shimasu:'scarves, ties and gloves'};
+const RACKS=[['Tops and dresses',['shatsu','tiishatsu','seetaa','jaketto','kooto','wanpiisu','yukata','kimono']],['Pants and skirts',['zubon','jiinzu','sukaato']],
+  ['Shoes and socks',['kutsu','sandaru','buutsu','kutsushita']],['Hats, glasses and more',['boushi','megane','sangurasu','mafuraa','nekutai','tebukuro']]];
 ART.otona=()=>G(`
   <circle cx="-14" cy="-66" r="13" fill="#fde0c8"/><path d="M-27 -70 q13 -16 26 0 q-6 -6 -13 -6 q-7 0 -13 6z" fill="#7a5a44"/>
   <path d="M-30 0 q0 -42 16 -42 q16 0 16 42 z" fill="#f47c95"/>
@@ -2059,7 +2223,7 @@ const ME_HAIR=['bob','long','ponytail','two buns','short curls','pixie','braids'
 const ME_HC=[['dark brown','#6b4a3a'],['black','#3b2b22'],['light brown','#b07a4f'],['blonde','#e6c27a']];
 const ME_SKIN=[['','#ffe0c7'],['','#f3c9a3'],['','#d9a074'],['','#9c6a48']];
 const ME_HAT=['no hat','sun hat','pom-pom beanie','pink bandana','blue bandana'], ME_SHADES=['no sunglasses','cool shades','heart shades','star shades'];
-const meLook=()=>Object.assign({hair:0,outfit:0,hc:0,skin:0,hat:0,shades:0},(typeof S!=='undefined'&&S&&S.me)||{});
+const meLook=()=>Object.assign({hair:0,outfit:0,hc:0,skin:0,hat:0,shades:0,wear:{}},(typeof S!=='undefined'&&S&&S.me)||{});
 const curlArc=(cx,cy,R,a0,a1,n,r)=>[...Array(n)].map((_,i)=>{const a=(a0+(a1-a0)*i/(n-1))*Math.PI/180;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R,r]});
 function curls(pts,hc){
   return pts.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${hc}" stroke-width="2.2"/>`).join('')+
@@ -2109,14 +2273,17 @@ function meArt(o){
     `<path d="M-21 -52 Q-22 -79 0 -79 Q22 -79 21 -52 Z" fill="#9fc6ec"/><path d="M-7 -76 v20 M7 -76 v20 M-15 -70 v14 M15 -70 v14" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><rect x="-23" y="-57" width="46" height="10" rx="5" fill="#fff3dc"/><circle cx="0" cy="-82" r="6.5" fill="#fff"/>`,
     `<path d="M-23 -50 Q-25 -72 0 -72 Q25 -72 23 -50 Q0 -57 -23 -50 Z" fill="#f7a8c0"/>${[[-12,-62],[0,-66],[12,-62],[-6,-56],[7,-57],[17,-55],[-17,-55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7" fill="#fff" stroke="none"/>`).join('')}<path d="M21 -52 l11 -7 l-1 9 z M21 -51 l10 7 l-7 3 z" fill="#f7a8c0" stroke-width="2"/><circle cx="22" cy="-51" r="3.4" fill="#f7a8c0" stroke-width="2"/>`,
     `<path d="M-22 -55 Q0 -64 22 -55 L22 -48 Q0 -57 -22 -48 Z" fill="#7fa8d8"/>${[-15,-7,1,9,16].map((x,i)=>`<circle cx="${x}" cy="${(-55.5-Math.cos(x/14)*2.6).toFixed(1)}" r="1.5" fill="#fff" stroke="none"/>`).join('')}<path d="M-21 -53 l-10 -6 l1 9 z M-21 -51 l-9 7 l7 3 z" fill="#7fa8d8" stroke-width="2"/><circle cx="-22" cy="-52" r="3.2" fill="#7fa8d8" stroke-width="2"/>`][lk.hat];
-  return G(`${back}${body}${feet(-6,6,-1,'#8a6a55')}<circle cx="0" cy="-44" r="20" fill="${sk}"/>${bangs}${face(0,-40,7.5)}${shades}${hat}${dust(18,-68)}`);
+  // build 14: clothes from the clothing store go over the look (a long top hides the bottoms; boots hide the socks)
+  const W=lk.wear||{}, ws=k=>W[k]&&WEAR_SVG[W[k]]?WEAR_SVG[W[k]]():'', long=W.top&&CLOTHES[W.top]&&CLOTHES[W.top].long;
+  const torso=W.top?ws('top'):body, legs=long?'':ws('bottom'), shoes=(W.feet==='buutsu'?'':ws('socks'))+(W.feet?ws('feet'):feet(-6,6,-1,'#8a6a55'));
+  return G(`${back}${torso}${legs}${ws('hands')}${shoes}<circle cx="0" cy="-44" r="20" fill="${sk}"/>${ws('neck')}${bangs}${face(0,-40,7.5)}${W.face?ws('face'):shades}${W.hat?ws('hat'):hat}${dust(18,-68)}`);
 }
 ART.watashi=()=>meArt();
 function openMe(first){
   const lk=meLook();
   const pick=(key,list,draw,cols)=>`<div style="display:grid;grid-template-columns:repeat(${cols||list.length},1fr);gap:5px">${list.map((x,i)=>`<button class="choice" data-me="${key}" data-v="${i}" aria-label="${x[0]||x}" style="min-width:0;padding:2px;${lk[key]===i?'background:var(--butter);':''}display:grid;place-items:center">${draw(i,x)}</button>`).join('')}</div>`;
-  const mini=o=>`<svg viewBox="-34 -88 68 94" style="width:100%;max-width:52px">${meArt(o)}</svg>`;
-  const head=o=>`<svg viewBox="-29 -87 58 60" style="width:100%;max-width:56px">${meArt(o)}</svg>`;
+  const mini=o=>`<svg viewBox="-34 -88 68 94" style="width:100%;max-width:52px">${meArt(Object.assign({wear:{}},o))}</svg>`;
+  const head=o=>`<svg viewBox="-29 -87 58 60" style="width:100%;max-width:56px">${meArt(Object.assign({wear:{}},o))}</svg>`;
   const dot=c=>`<span style="display:block;width:26px;height:26px;border-radius:50%;background:${c};border:3px solid ${L}"></span>`;
   openSheet(`<div class="ctop"><span class="step">${first?'Welcome home!':'Change my look'}</span>${closeBtn}</div>
     <div class="pic" style="width:min(34vw,140px)">${pictureSVG('watashi')}</div>
@@ -2127,7 +2294,7 @@ function openMe(first){
     <div class="row" style="gap:16px;margin:6px 0 0;align-items:flex-start"><div style="flex:1"><div class="note" style="margin:0 0 2px">Hair color</div>${pick('hc',ME_HC,(i,x)=>dot(x[1]))}</div>
       <div style="flex:1"><div class="note" style="margin:0 0 2px">Skin</div>${pick('skin',ME_SKIN,(i,x)=>dot(x[1]))}</div></div>
     <button class="big go" id="meDone">Done</button>`,false);
-  card.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{ S.me=Object.assign(meLook(),{[b.dataset.me]:+b.dataset.v}); save(); render(); openMe(first); });
+  card.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{ S.me=Object.assign(meLook(),{[b.dataset.me]:+b.dataset.v}); { const k=b.dataset.me, w=S.me.wear=Object.assign({},S.me.wear||{}); if(k==='outfit') delete w.top; if(k==='hat') delete w.hat; if(k==='shades') delete w.face; } save(); render(); openMe(first); });
   $('meDone').onclick=()=>{ closeSheet(); render(); };
 }
 /* ---------- playtest (v5): カフェ and きっさてん used the parcel picture (a gift box). Their own picture: a little cafe
@@ -2477,11 +2644,11 @@ const V=document.getElementById('village');
 let popId=null, mendId=null;
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
-  <rect x="-1540" y="-2000" width="2660" height="1700" fill="#d9eef6"/>
-  <rect x="-1540" y="-400" width="2660" height="1400" fill="#fdf3e1"/>
-  <rect x="-1540" y="-400" width="2660" height="660" fill="url(#sky)"/>
-  <path d="M-1540 252 Q-1470 240 -1400 262 Q-1280 236 -1160 258 Q-1040 240 -920 256 Q-880 252 -840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-1540 1000 Z" fill="#cfe6bf"/>
-  <path d="M-1540 300 Q-1470 294 -1400 300 Q-1200 288 -1000 300 Q-920 296 -840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-1540 1000 Z" fill="#e3efcf"/>
+  <rect x="-1700" y="-2000" width="2820" height="1700" fill="#d9eef6"/>
+  <rect x="-1700" y="-400" width="2820" height="1400" fill="#fdf3e1"/>
+  <rect x="-1700" y="-400" width="2820" height="660" fill="url(#sky)"/>
+  <path d="M-1700 256 Q-1620 238 -1540 252 Q-1470 240 -1400 262 Q-1280 236 -1160 258 Q-1040 240 -920 256 Q-880 252 -840 262 Q-720 240 -600 262 Q-480 240 -400 270 Q-40 210 60 236 Q150 200 240 232 Q320 208 420 236 Q520 206 600 238 Q680 220 1120 250 L1120 1000 L-1700 1000 Z" fill="#cfe6bf"/>
+  <path d="M-1700 300 Q-1620 292 -1540 300 Q-1470 294 -1400 300 Q-1200 288 -1000 300 Q-920 296 -840 300 Q-720 290 -600 300 Q-500 290 -400 300 Q80 262 180 280 Q300 260 420 286 Q560 262 1120 292 L1120 1000 L-1700 1000 Z" fill="#e3efcf"/>
   <g stroke="${L}" stroke-linecap="round"><path d="M-600 414 H-372 M-600 422 H-372" stroke-width="3" fill="none"/>${[-590,-568,-546,-524,-502,-480,-458,-436,-414,-392].map(x=>`<rect x="${x}" y="410" width="10" height="16" rx="2" fill="#c99a6b" stroke-width="2"/>`).join('')}<path d="M-600 414 H-372 M-600 422 H-372" stroke="#b9c3cc" stroke-width="1.4" fill="none"/></g>
   <g stroke="${L}" stroke-width="3" stroke-linecap="round"><path d="M-170 404 H-6 M-170 422 H-6" fill="none" stroke-width="4"/><path d="M-170 404 H-6 M-170 422 H-6" fill="none" stroke="#e7c9a0" stroke-width="1.6"/>
     ${[-170,-128,-88,-48,-8].map(x=>`<rect x="${x-4}" y="394" width="8" height="38" rx="2" fill="#e7c9a0"/>`).join('')}</g>
@@ -2500,7 +2667,7 @@ function drawVillage(){
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
     return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${showY(id,p)}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q||holdBub(id)}${sparks}${telling(id)&&tellKind==='swim'?'<g class="ripple"><ellipse cx="0" cy="-6" rx="40" ry="12"/><ellipse cx="0" cy="-6" rx="40" ry="12"/></g>':''}${telling(id)&&tellKind==='eat'?'<g class="crumbs"><circle cx="-14" cy="-40" r="2.6"/><circle cx="12" cy="-44" r="2.2"/><circle cx="2" cy="-50" r="2"/></g>':''}${asleep(id)?'<g class="zzz" transform="translate(20 -96)"><text x="0" y="0" font-size="16">z</text><text x="9" y="-12" font-size="19">z</text><text x="20" y="-26" font-size="23">Z</text></g>':''}</g>`;
   }).join('');
-  const street=CITY.some(learned)?`<path d="M-1490 362 H-820 V380 H-1490 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(33)].map((_,i)=>`<path d="M${-1480+i*20} 366 h12 M${-1470+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
+  const street=CITY.some(learned)?`<path d="M-1630 362 H-820 V380 H-1630 Z" fill="#e8dcc8" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>${[...Array(40)].map((_,i)=>`<path d="M${-1620+i*20} 366 h12 M${-1610+i*20} 375 h12" stroke="#cdbb9f" stroke-width="2" stroke-linecap="round"/>`).join('')}`:'';
   const tub=inTub()?`<g id="tub" transform="translate(${TUB.x} ${TUB.y}) scale(${TUB.s})" stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="cursor:pointer">
     <path d="M-40 -22 L-34 4 Q0 12 34 4 L40 -22 Z" fill="#dcaa72"/><path d="M-26 -16 l2 22 M-10 -14 v24 M6 -14 v24 M22 -16 l-2 22" stroke="#b9824f" stroke-width="2" fill="none"/>
     <path d="M-38 -10 Q0 -2 38 -10" fill="none" stroke="#8a6a55" stroke-width="3"/><ellipse cx="0" cy="-22" rx="40" ry="9" fill="#a8daf2"/>
@@ -3052,6 +3219,9 @@ function arrive(id,note){
     if((cookBack&&cookBack.id===id)||wordOf(id).home==='house'){ const fromCook=!!(cookBack&&cookBack.id===id), back=fromCook?cookBack.back:id==='genkan'?()=>genkanStep():BED_WORDS.includes(id)?()=>openBedroom(id):()=>openHouse(id); cookBack=null;
       closeSheet(); learn(id); render(); back(); speak(wordOf(id).kana);
       if(!fromCook) toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]); answerLetters(id); return; } // in the kitchen the scene itself shows it arrive
+    if(['boutique','clothes'].includes(wordOf(id).home)){ const back=cookBack&&cookBack.id===id?cookBack.back:()=>openBoutique(id); cookBack=null;
+      closeSheet(); learn(id); render(); back(); speak(wordOf(id).kana);
+      toast(wordOf(id).kana,(ARRIVE[id]||(CLOTHES[id]?'It\u2019s on the rack at the clothing store.':WEAR_VERBS.includes(id)?'A word for putting clothes on!':''))+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]||'あたらしい ことば！'); answerLetters(id); return; }
     if(wordOf(id).home==='station'){ const back=cookBack&&cookBack.id===id?cookBack.back:()=>openStationIn(id); cookBack=null;
       closeSheet(); learn(id); render(); back(); speak(wordOf(id).kana);
       toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]); answerLetters(id); return; }
@@ -3505,7 +3675,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${RESIZABLE.includes(id)?sizeRow(id):''}
     ${id==='watashi'?'<button class="big go" id="meBtn" style="background:#f7d6e4">Change my look</button>':''}
     ${canTell(id)?`<button class="big go" id="tellBtn" style="background:#cfe8f3">Tell <span lang="ja">${w.kana}</span> something</button>`:''}
-    ${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}${id==='ie'?'<button class="big go" id="houseBtn">Go inside the house</button>':''}${id==='eki'?`<button class="big go" id="stInBtn">Go inside the station</button><button class="big alt" id="mapBtn">Look at the train map</button>`:''}${HOLDS[id]&&fitsIn(id).length?`<button class="big go" id="holdBtn">Go inside the <span lang="ja">${w.kana}</span></button>`:''}${holdBtnHTML(id)}
+    ${id==='youfukuya'?'<button class="big go" id="bqBtn">Go inside the clothing store</button>':''}${['boutique','clothes'].includes(w.home)&&learned('youfukuya')?'<button class="big alt" id="backBq">Back inside the clothing store</button>':''}${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}${id==='ie'?'<button class="big go" id="houseBtn">Go inside the house</button>':''}${id==='eki'?`<button class="big go" id="stInBtn">Go inside the station</button><button class="big alt" id="mapBtn">Look at the train map</button>`:''}${HOLDS[id]&&fitsIn(id).length?`<button class="big go" id="holdBtn">Go inside the <span lang="ja">${w.kana}</span></button>`:''}${holdBtnHTML(id)}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
     ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='house'?'<button class="big alt" id="backHouse">Back inside the house</button>':''}${RECIPE_WORDS().has(id)&&kitchenReady()?'<button class="big alt" id="backKitchen">Back to the kitchen</button>':''}${w.home==='dish'||w.home==='food'?`<button class="big alt" id="backMenu">${learned('menyuu')?'← <span lang="ja">メニュー</span>':'Back to the menu'}</button>`:''}
@@ -3522,6 +3692,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
   const mb=$('meBtn'); if(mb) mb.onclick=()=>openMe(false);
   { const tb=$('tellBtn'); if(tb) tb.onclick=()=>openTell(id); }
   const cfb=$('cafeBtn'); if(cfb) cfb.onclick=()=>openCafe();
+  { const b=$('bqBtn'); if(b) b.onclick=()=>openBoutique(); const b2=$('backBq'); if(b2) b2.onclick=()=>openBoutique(); }
   { const mb=$('mapBtn'); if(mb) mb.onclick=()=>openMap(); }
   { const sb=$('stInBtn'); if(sb) sb.onclick=()=>openStationIn(); }
   { const x=$('houseBtn'); if(x) x.onclick=()=>enterHouse(); const hb2=$('holdBtn'); if(hb2) hb2.onclick=()=>openHold(id); const bh=$('backHouse'); if(bh) bh.onclick=()=>openHouse(); const bk=$('backKitchen'); if(bk) bk.onclick=()=>openKitchen(); }
@@ -4429,6 +4600,7 @@ function newCalRound(){
   const events=evs.map((id,k)=>({id,d:days[k]}));
   const q=[{type:'today'},{type:'what',ev:events[0]},{type:'when',ev:events[1]}];
   q.push(WEEK.every(learned)?(Math.random()<.5?{type:'month'}:{type:'date'}):{type:'what',ev:events[2]});
+  if(Object.keys(CLOTHES).filter(learned).length>=3&&Math.random()<.7) q.push({type:'wear',ev:events[0]}); // build 14
   calR={t:t.getTime(),dow:t.getDay(),events,q,i:0,clean:0,miss:false};
 }
 const calDay=off=>WEEK[new Date(calR.t+off*DAY).getDay()];
@@ -4440,7 +4612,7 @@ function calStrip(hi){
 }
 function openCalendar(again){ if(again||!calR) newCalRound(); calAsk(); }
 function calAsk(){
-  const q=calR.q[calR.i]; if(!q) return calDone();
+  const q=calR.q[calR.i]; if(!q) return calDone(); if(q.type==='wear') return calWear(q);
   const t=new Date(calR.t), shuffle=a=>a.sort(()=>Math.random()-.5);
   const dayOpts=id=>shuffle([id,...shuffle(WEEK.filter(x=>x!==id)).slice(0,2)]);
   let ans, opts, ja, en, hi=null, first=null, note='', pics=false, also=[];
@@ -4482,6 +4654,26 @@ function calAsk(){
     if(isRight(o)){ b.classList.add('yes'); done(); }
     else { tries++; b.classList.add('no'); b.disabled=true; const k=pics||WEEK.includes(o)?wordOf(o).kana:o; speak(k); setNote(`That one is ${k}. Try another.`,''); } });
   onSubmit=text=>{ if(check(ans,text).ok) return done(); tries++; setNoteHTML(promptFor(ans,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries); };
+}
+// build 14: "What will you wear?" Any of her clothes is a fine answer; then the full sentence with the right putting-on word
+function calWear(q){
+  const e=q.ev, dayId=calDay(e.d), dk=wordOf(dayId).kana, mine=Object.keys(CLOTHES).filter(learned).sort(()=>Math.random()-.5).slice(0,3);
+  const ja=`${dk}は なにを きますか？`, en='What will you wear that day?';
+  const head=`<div class="ctop"><span class="step">${ui('Calendar','karendaa')} · ${calR.i+1} of ${calR.q.length}</span>${closeBtn}</div>${calStrip(e.d)}`;
+  keepIn=true; let over=false, tries=0;
+  openSheet(head+`<div class="calq"><span lang="ja" class="sayline">${ja}</span><span class="ja2" lang="en">${en}</span></div>
+    <div class="note" style="margin:2px 0">Any of these is a good answer. Pick what you'd like to wear.</div>
+    <div class="row ctiles" style="gap:6px">${mine.map(o=>`<button class="choice ctile" data-o="${o}">${pictureSVG(o)}<span lang="ja">${wordOf(o).kana}</span></button>`).join('')}</div>
+    <div class="fieldwrap">${fieldHTML()}</div><div class="note" id="note"></div>`,!phoneKb);
+  speak(ja); currentWord=null; kata=false; wireField(); autoW=null; hintTarget=null;
+  const done=id=>{ if(over) return; over=true; onSubmit=null; card.querySelectorAll('[data-o]').forEach(b=>b.disabled=true);
+    const v=SLOT_VERB[CLOTHES[id].slot], line=`${wordOf(id).kana}を ${wordOf(v).kana}。`; enc(id,'calendar'); enc(dayId,'calendar'); enc(v,'calendar');
+    if(!tries) calR.clean++; save(); speak(line);
+    setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${line}</span>${learned(v)?'':`<br><small><span lang="ja">${wordOf(v).kana}</span>: ${wordOf(v).en}</small>`}`,'good');
+    setTimeout(()=>{ if(sheet.classList.contains('open')&&card.querySelector('.calweek')){ calR.i++; calAsk(); } },2200); };
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ b.classList.add('yes'); done(b.dataset.o); });
+  onSubmit=text=>{ const h=toHira(clean(text)).replace(/を.*$/,''), hit=Object.keys(CLOTHES).filter(learned).find(x=>check(wordOf(x),h).ok); if(hit) return done(hit);
+    tries++; wobble(); setNoteHTML('Name any piece of clothing you know, like one of these.','warm'); };
 }
 function calDone(){
   enc('karendaa','calendar'); const c=S.cal||(S.cal={}); c.rounds=(c.rounds||0)+1; save();
@@ -5659,7 +5851,7 @@ function verbsFor(id){
   return vs;
 }
 // build 12 (Amelia's grammar order: に and で with places come next): residents go to a place, or eat, drink and sleep there
-const TELL_PLACES=['ie','kafe','eki','mise','panya','ginkou','hoteru','kapuseru','naya','umaya','ido','ike'];
+const TELL_PLACES=['ie','kafe','youfukuya','eki','mise','panya','ginkou','hoteru','kapuseru','naya','umaya','ido','ike'];
 const tellPlaces=id=>TELL_PLACES.filter(p=>p!==id&&wordOf(p)&&learned(p)&&!!placeOf(p)&&!insideOf(p));
 const AT_VERBS=['tabemasu','nomimasu','nemasu'];
 let tellId=null, tellKind='', tellUntil=0;
@@ -5844,6 +6036,190 @@ function openStationIn(pop){
   { const e=$('siEkiin'); if(e) e.onclick=()=>startLesson('ekiin','meet'); }
   $('ekiinPic').onclick=()=>{ if(learned('ekiin')) openInfo('ekiin'); else startLesson('ekiin','meet'); };
   card.querySelectorAll('[data-sn]').forEach(g=>g.onclick=()=>{ const id=g.dataset.sn; if(isDue(id)) openRepair(id); else if(id==='kippuuriba') ticketStart(); else openInfo(id); });
+}
+
+// ---- build 14: the clothing store (Lia, Dec 19: "build a fashion boutique so we can talk about clothes too", "lots of clothing
+// words"). Like the café and the station it starts empty and the clerk (てんいん) asks for one thing at a time. Then: the racks (learn
+// any piece of clothing by its picture), trying things on (she says what she'll do with it: シャツを きます, ズボンを はきます,
+// ぼうしを かぶります, めがねを かけます, マフラーを します; Japanese picks the verb by where it goes), buying with これを ください and coins,
+// and the fitting room, where she gets dressed from what she owns. What she wears shows on わたし in the village.
+const BQ_NEEDS=['hangaa','kagami','shichakushitsu','reji'];
+const BQ_ASK={
+  hangaa:['ハンガーが ほしいです。',"I'd like a clothes rack."],
+  kagami:['かがみが ほしいです。',"I'd like a mirror."],
+  shichakushitsu:['しちゃくしつが ほしいです。',"I'd like a fitting room."],
+  reji:['さいごに、レジが ほしいです。',"Last of all, I'd like a register."],
+};
+const BQ_DONE=['いらっしゃいませ！ すてきな みせに なりました！',"Welcome! It's a lovely shop now!"];
+function bqAsk(){ const need=BQ_NEEDS.find(id=>!learned(id)), empty=!BQ_NEEDS.some(learned);
+  return {need, ask:need?[(empty?'まだ なにも ありません。':'')+BQ_ASK[need][0],(empty?"There's nothing here yet. ":'')+BQ_ASK[need][1]]:BQ_DONE}; }
+const owned=id=>!!(S.closet&&S.closet[id]);
+function bqRoom(pop){
+  const at=(id,x,y,sc)=>learned(id)?`<g class="cin${isDue(id)?' worn':''}${pop===id?' cpop':''}" data-bq="${id}" transform="translate(${x} ${y}) scale(${sc})"><g class="art">${artOf(id)}</g></g>`:'';
+  return `<svg viewBox="0 0 400 240" class="room" role="img" aria-label="Inside the clothing store">
+    <rect width="400" height="240" fill="#fdf0f4"/>${[...Array(10)].map((_,k)=>`<path d="M${k*44} 0 v180" stroke="#f6dbe4" stroke-width="10"/>`).join('')}
+    <rect x="0" y="180" width="400" height="60" fill="#e8d6c4"/><path d="M0 180 H400" stroke="${L}" stroke-width="3"/>
+    ${[0,1,2,3,4,5,6,7,8].map(k=>`<path d="M${k*50} 180 l-14 60" stroke="#d8c3ad" stroke-width="2"/>`).join('')}
+    ${at('hangaa',92,196,1.15)}${at('kagami',196,194,1.05)}${at('shichakushitsu',290,196,1.05)}${at('reji',360,204,.8)}
+    ${learned('tenin')?`<g transform="translate(360 150) scale(.55)"><g class="art">${artOf('tenin')}</g></g>`:''}
+  </svg>`;
+}
+function openBoutique(pop){
+  const {need,ask}=bqAsk(), tn=learned('tenin');
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Inside the clothing store','youfukuya')}</span>${closeBtn}</div>
+    <div class="roomwrap">${bqRoom(pop)}</div>
+    <div class="wbrow" style="margin:6px 0 2px"><span class="wbpic" id="teninPic" style="cursor:pointer"><svg viewBox="-50 -84 100 96" class="fit">${artOf('tenin')}</svg></span><div class="wbtxt"><b${tn?' lang="ja"':''}>${tn?'てんいん':'The shop clerk'}</b><span lang="ja" class="sayline" style="font-weight:700">${ask[0]}</span><span class="ja2" style="font-family:inherit">${ask[1]}</span></div></div>
+    ${need?`<button class="big go" id="bqNeed">Learn <span lang="ja">${wordOf(need).kana}</span></button>`:''}
+    ${learned('hangaa')?`<button class="big ${need?'alt':'go'}" id="bqRack" style="background:#fde1ea">Look at the ${ui('clothes','fuku')}</button>`:''}
+    ${learned('shichakushitsu')&&Object.keys(S.closet||{}).length?`<button class="big alt" id="bqDress" style="background:#ece1f7">Get dressed in the ${ui('fitting room','shichakushitsu')}</button>`:''}
+    ${!tn?'<button class="link" id="bqTenin">Who is this? Learn <span lang="ja">てんいん</span></button>':''}`,false);
+  if(need) $('bqNeed').onclick=()=>startLesson(need,'meet');
+  if(!pop) speak(ask[0]);
+  { const b=$('bqRack'); if(b) b.onclick=()=>openRack(); const d=$('bqDress'); if(d) d.onclick=()=>openCloset(); const t=$('bqTenin'); if(t) t.onclick=()=>startLesson('tenin','meet'); }
+  $('teninPic').onclick=()=>{ if(learned('tenin')) openInfo('tenin'); else startLesson('tenin','meet'); };
+  card.querySelectorAll('[data-bq]').forEach(g=>g.onclick=()=>{ const id=g.dataset.bq; if(isDue(id)) openRepair(id); else if(id==='hangaa') openRack(); else if(id==='shichakushitsu'&&Object.keys(S.closet||{}).length) openCloset(); else openInfo(id); });
+}
+function openRack(){
+  keepIn=true;
+  if(!learned('fuku')){ openSheet(`<div class="ctop"><span class="step">The racks</span>${closeBtn}</div>
+      <div class="row" style="align-items:center;gap:10px;justify-content:center;flex-wrap:nowrap"><span class="wbpic" style="width:72px">${pictureSVG('fuku')}</span><div class="prompt" style="margin:0;text-align:left"><span lang="ja">ふくを みますか？</span><br><small>Would you like to look at the clothes? Learn the word for clothes first.</small></div></div>
+      <button class="big go" id="rkLearn">Learn <span lang="ja">ふく</span></button>`,false);
+    speak('ふくを みますか'); $('rkLearn').onclick=()=>{ cookBack={id:'fuku',back:()=>openRack()}; startLesson('fuku','meet'); }; return; }
+  const tile=id=>`<button class="choice ctile" data-rk="${id}" style="position:relative;min-width:0;width:100%;padding:4px 2px">${pictureSVG(id)}<span style="font-size:${learned(id)&&[...wordOf(id).kana].length>4?11:14}px;white-space:nowrap"${learned(id)?' lang="ja"':''}>${learned(id)?wordOf(id).kana:'？'}</span>${owned(id)?'<b style="position:absolute;top:2px;right:6px;color:#f47c95">♥</b>':''}</button>`;
+  openSheet(`<div class="ctop"><span class="step">${ui('Clothes','fuku')}</span>${closeBtn}</div>
+    <div class="note" style="margin:0 0 4px">Tap a <b>？</b> to learn it. Tap one you know to try it on.${Object.keys(S.closet||{}).length?' <b style="color:#f47c95">♥</b> = yours.':''}</div>
+    ${RACKS.map(([t,ids])=>`<div class="note" style="margin:6px 0 2px;font-weight:800">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${ids.map(tile).join('')}</div>`).join('')}
+    <button class="big alt" id="rkBack">Back inside the store</button>`,false);
+  card.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const id=b.dataset.rk;
+    if(!learned(id)){ cookBack={id,back:()=>openRack()}; startLesson(id,'meet'); } else tryOn(id); });
+  $('rkBack').onclick=()=>openBoutique();
+}
+function mirrorSVG(wear){ return `<svg viewBox="0 0 400 200" class="room" role="img" aria-label="In the mirror">
+  <rect width="400" height="200" fill="#fdf0f4"/><rect x="0" y="168" width="400" height="32" fill="#e8d6c4"/><path d="M0 168 H400" stroke="${L}" stroke-width="3"/>
+  <ellipse cx="200" cy="92" rx="70" ry="84" fill="#c99a6b" stroke="${L}" stroke-width="3"/><ellipse cx="200" cy="92" rx="58" ry="72" fill="#e3f3fb" stroke="${L}" stroke-width="2.4"/>
+  <path d="M168 40 l-14 30 M180 32 l-22 48" stroke="#fff" stroke-width="4"/>
+  <g transform="translate(200 152) scale(1.4)"><g class="art">${meArt({wear})}</g></g>
+  <g transform="translate(340 166) scale(.55)"><g class="art">${artOf('tenin')}</g></g></svg>`; }
+const wearWith=(id)=>{ const w=Object.assign({},meLook().wear||{}); w[CLOTHES[id].slot]=id; return w; };
+function tryOn(id){
+  const c=CLOTHES[id], v=SLOT_VERB[c.slot], back=()=>openRack();
+  keepIn=true;
+  if(!learned('shichakushitsu')){ openSheet(`<div class="ctop"><span class="step">Try it on</span>${closeBtn}</div>
+      <div class="prompt">The store needs a fitting room before you can try things on. The clerk will ask for one soon.</div>
+      <button class="big go" id="toBack">Back inside the store</button>`,false); $('toBack').onclick=()=>openBoutique(); return; }
+  if(!learned(v)){ openSheet(`<div class="ctop"><span class="step">Try it on</span>${closeBtn}</div>
+      <div class="row" style="align-items:center;gap:10px;justify-content:center;flex-wrap:nowrap"><span class="wbpic" style="width:64px">${pictureSVG(v)}</span><div class="prompt" style="margin:0;text-align:left">To put on <span lang="ja">${wordOf(id).kana}</span>, you need a word for putting it on. In Japanese, the word depends on where it goes.</div></div>
+      <button class="big go" id="toLearn">Learn <span lang="ja">${wordOf(v).kana}</span></button><button class="big alt" id="toBack">Back to the racks</button>`,false);
+    $('toLearn').onclick=()=>{ cookBack={id:v,back:()=>tryOn(id)}; startLesson(v,'meet'); }; $('toBack').onclick=back; return; }
+  const stf=S.staff||(S.staff={}), showEn=(stf.dozo||0)<3, ik=wordOf(id).kana, ans=wordOf(v);
+  const opts=[v,...WEAR_VERBS.filter(x=>x!==v).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+  let tries=0, over=false;
+  openSheet(`<div class="ctop"><span class="step">${ui('Fitting room','shichakushitsu')}</span>${closeBtn}</div>
+    <div class="wbrow" style="margin:4px 0"><span class="wbpic" style="width:56px">${pictureSVG(id)}</span><div class="wbtxt"><b lang="ja">${learned('tenin')?'てんいん':''}</b><span lang="ja" class="sayline" style="font-weight:700">どうぞ！ しちゃくしつは こちらです。</span>${showEn?'<span class="ja2" style="font-family:inherit">Go ahead! The fitting room is this way.</span>':''}</div></div>
+    <div class="prompt" style="margin:2px 0">Say what you'll do: <b lang="ja">${ik}を ＿＿＿</b></div>
+    <div class="row" style="gap:6px">${opts.map(o=>`<button class="choice" lang="ja" data-o="${o}" style="padding:6px 10px">${wordOf(o).kana}</button>`).join('')}</div>
+    <div class="fieldwrap">${fieldHTML()}</div><div class="note" id="note"></div>`,!phoneKb);
+  speak('どうぞ。しちゃくしつは こちらです'); stf.dozo=(stf.dozo||0)+1; save();
+  currentWord=ans; kata=false; wireField(); autoW=ans; hintTarget=ans.kana;
+  const done=()=>{ if(over) return; over=true; onSubmit=null; card.querySelectorAll('[data-o]').forEach(b=>b.disabled=true);
+    enc(id,'tryon'); enc(v,'tryon'); enc('fuku','tryon'); const line=`${ik}を ${ans.kana}。`; speak(line);
+    setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${line}</span>`,'good');
+    setTimeout(()=>{ if(!sheet.classList.contains('open')||!$('note')) return; const en2=(stf.niai||0)<3; stf.niai=(stf.niai||0)+1; save();
+      keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Fitting room','shichakushitsu')}</span>${closeBtn}</div>
+        ${mirrorSVG(wearWith(id))}
+        <div class="prompt" style="margin:4px 0"><span lang="ja">${line}</span></div>
+        <div class="prompt" style="margin:2px 0"><span lang="ja">${learned('tenin')?'てんいん: ':''}</span><button class="hear" id="toNiai" lang="ja">おにあいですね！</button>${en2?'<br><small>It suits you!</small>':''}</div>
+        ${owned(id)?'<button class="big go" id="toKeep">Keep it on</button>':`<button class="big go" id="toBuy">Buy it (¥${c.y.toLocaleString('en-US')})</button>`}
+        <button class="big alt" id="toMore">Try something else</button>`,false);
+      speak('おにあいですね'); $('toNiai').onclick=()=>speak('おにあいですね');
+      { const k=$('toKeep'); if(k) k.onclick=()=>{ S.me=Object.assign(meLook(),{wear:wearWith(id)}); save(); render(); openRack(); }; const b=$('toBuy'); if(b) b.onclick=()=>buyClothes(id); $('toMore').onclick=back; } },1500); };
+  const miss=o=>{ tries++; wobble(); hintAfterMiss(tries);
+    setNoteHTML(`We don't say <span lang="ja">${ik}を ${wordOf(o).kana}</span>. <span lang="ja">${wordOf(o).kana}</span> is for ${VERB_FOR[o]}.${tries>=2?` <span lang="ja">${ik}</span> takes <b lang="ja">${ans.kana}</b>.`:''}`,'warm'); };
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(over) return; const o=b.dataset.o; if(o===v){ b.classList.add('yes'); done(); } else { b.classList.add('no'); b.disabled=true; speak(wordOf(o).kana); miss(o); } });
+  onSubmit=text=>{ const t=clean(text), h=toHira(t), objs=[ik,...(wordOf(id).alt||[])].map(x=>toHira(x)+'を');
+    let rest=h; for(const o of objs) if(rest.startsWith(o)){ rest=rest.slice(o.length); break; }
+    if(check(ans,rest).ok) return done();
+    const other=WEAR_VERBS.find(x=>x!==v&&check(wordOf(x),rest).ok); if(other) return miss(other);
+    tries++; setNoteHTML(promptFor(ans,rest||text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries); };
+}
+// buying: これを ください (recast when を is left out), then pay the spoken price in coins
+function buyClothes(id){
+  const c=CLOTHES[id], ik=wordOf(id).kana; let tries=0, over=false; typed='';
+  const tiles=['これを ください','これは なんですか','いらっしゃいませ'].sort(()=>Math.random()-.5);
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Register','reji')}</span>${closeBtn}</div>
+    <div class="wbrow" style="margin:4px 0"><span class="wbpic" style="width:64px">${pictureSVG(id)}</span><div class="wbtxt"><b lang="ja">${ik}</b><span class="ja2" style="font-family:inherit">Tell the clerk you'll take it: "This one, please."</span></div></div>
+    <div class="row" style="gap:6px">${tiles.map(o=>`<button class="choice" lang="ja" data-o="${o}" style="padding:6px 10px">${o}</button>`).join('')}</div>
+    <div class="fieldwrap">${fieldHTML()}</div><div class="note" id="note"></div>`,!phoneKb);
+  const ans={id:'koreokudasai',kana:'これを ください',alt:['これをください'],kanji:[]}; currentWord=ans; kata=false; wireField(); autoW=null; hintTarget='これをください';
+  const done=bare=>{ if(over) return; over=true; onSubmit=null; card.querySelectorAll('[data-o]').forEach(b=>b.disabled=true);
+    ['kudasai'].filter(learned).forEach(x=>enc(x,'buy')); speak('これを ください');
+    setNoteHTML(`<span class="okmark">✓</span><span lang="ja">これを ください。</span>${bare?'<br><small>The clerk says it back the full way, with <span lang="ja">を</span>.</small>':''}`,'good');
+    setTimeout(()=>{ if(sheet.classList.contains('open')) payCoins({title:ui('Register','reji'),who:'tenin',yen:c.y,back:()=>openRack(),
+      onPaid:()=>{ (S.closet||(S.closet={}))[id]=1; S.me=Object.assign(meLook(),{wear:wearWith(id)}); enc(id,'buy'); save(); render(); bqBought(id); }}); },1700); };
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(over) return; const o=b.dataset.o; if(o==='これを ください'){ b.classList.add('yes'); done(false); }
+    else { tries++; b.classList.add('no'); b.disabled=true; speak(o); setNoteHTML(o==='これは なんですか'?'<span lang="ja">これは なんですか</span> asks "What is this?" Try another.':'<span lang="ja">いらっしゃいませ</span> is what the clerk says to welcome you. Try another.','warm'); } });
+  onSubmit=text=>{ const h=toHira(clean(text)); if(h==='これをください') return done(false); if(h==='これください') return done(true);
+    tries++; wobble(); hintAfterMiss(tries); setNoteHTML(tries>=2?'Say <b lang="ja">これを ください</b>: "This one, please."':'Ask for "this one, please." It starts with <span lang="ja">これを</span>…','warm'); };
+}
+function bqBought(id){
+  speak('ありがとうございました'); keepIn=true;
+  openSheet(`<div class="ctop"><span class="step">It's yours!</span>${closeBtn}</div>
+    <div class="pic" style="width:min(34vw,140px)">${pictureSVG('watashi')}</div>
+    <div class="prompt"><span lang="ja">ありがとうございました！</span><br><small>Thank you very much! You're wearing your new <span lang="ja">${wordOf(id).kana}</span>, and it shows in the village too.</small></div>
+    <button class="big go" id="bbMore">Keep shopping</button>
+    <button class="big alt" id="bbDress">Get dressed in the ${ui('fitting room','shichakushitsu')}</button>
+    <button class="big alt" id="bbHome">Back to the village</button>`,false);
+  $('bbMore').onclick=()=>openRack(); $('bbDress').onclick=()=>openCloset(); $('bbHome').onclick=()=>{ closeSheet(); render(); if(learned('watashi')) scrollToThing('watashi'); };
+}
+// the shared coin screen (like the ticket counter's): hear the price, pay it coin by coin
+function payCoins({title,who,yen,back,onPaid}){
+  const said=priceKana(yen)+'です';
+  if(wallet()<yen){ keepIn=true; openSheet(`<div class="ctop"><span class="step">${title}</span>${closeBtn}</div>
+      <div class="prompt"><span lang="ja">${said}</span><br>It's ¥${yen.toLocaleString('en-US')}, and your wallet has ¥${wallet().toLocaleString('en-US')}.</div>
+      <div class="note">Serve customers at the shop to earn some yen, then come back. Trying things on is always free.</div>
+      <button class="big alt" id="pcBack">Back</button>`,false); speak(said); $('pcBack').onclick=back; return; }
+  let paid=[], tries=0;
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${title} · pay</span>${closeBtn}</div>
+    <div style="display:flex;align-items:center;gap:10px"><svg viewBox="-50 -90 100 100" style="width:84px;flex:none"><g class="art">${artOf(who)}</g></svg>
+      <button class="hear" id="priceBtn" style="font-size:18px" aria-label="Hear the price again"><span lang="ja" id="priceTxt">？</span></button></div>
+    <div class="prompt">Listen to the price, then pay it.</div>
+    <button class="link" id="showIt" style="margin-top:-6px">Can't listen right now? Show the price</button>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0">${COINS.map(v=>`<button class="choice" data-c="${v}" aria-label="${v} yen" style="padding:3px;min-width:0;width:100%;background:#fff;display:grid;place-items:center">${coinSVG(v)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:center;gap:10px">${BILLS.map(v=>`<button class="choice" data-c="${v}" aria-label="${v} yen" style="padding:4px;background:#fff">${coinSVG(v)}</button>`).join('')}</div>
+    <div id="tray" style="min-height:64px;margin:8px 0;padding:6px;border:3px dashed #c9b9a6;border-radius:14px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center"></div>
+    <div class="row"><span style="display:grid;text-align:center;min-width:5em"><span id="paidTxt" style="font-size:20px;font-weight:800">¥0</span><small style="color:var(--soft);font-weight:700">wallet ¥${wallet().toLocaleString('en-US')}</small></span><button class="big go" id="payBtn" style="flex:1">Pay</button></div>
+    <div class="note" id="note">Tap a coin in the tray to take it back.</div>`,false);
+  const say=()=>speak(said); say(); $('priceBtn').onclick=say;
+  const show=()=>{ $('priceTxt').textContent=said+` (¥${yen.toLocaleString('en-US')})`; const s1=$('showIt'); if(s1) s1.remove(); }; $('showIt').onclick=show;
+  const sum=()=>paid.reduce((a,b)=>a+b,0);
+  const paint=()=>{ $('tray').innerHTML=paid.map((v,k)=>`<span data-k="${k}" style="cursor:pointer">${coinSVG(v)}</span>`).join(''); $('paidTxt').textContent='¥'+sum().toLocaleString('en-US');
+    $('tray').querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{paid.splice(+c.dataset.k,1);paint()}); };
+  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(paid.length<24){paid.push(+b.dataset.c);paint()} });
+  $('payBtn').onclick=()=>{
+    if(sum()===yen){ $('payBtn').disabled=true; card.querySelectorAll('[data-c]').forEach(b=>b.disabled=true); spend(yen); show(); ['en'].filter(learned).forEach(x=>enc(x,'buy'));
+      setNoteHTML('<span class="okmark">✓</span>','good'); setTimeout(onPaid,900); return; }
+    if(sum()>wallet()){ setNoteHTML(`Your wallet only has ¥${wallet().toLocaleString('en-US')}. Take some coins back.`,'warm'); return; }
+    tries++; say(); show();
+    setNoteHTML(tries===1?`${sum()<yen?'A little more.':'That is too much.'} They said <b lang="ja">${said}</b>.`:`They said <b lang="ja">${said}</b>: ¥${yen.toLocaleString('en-US')}.`,'warm');
+  };
+}
+// the fitting room: put on or take off anything she owns, and hear the sentence for it
+function openCloset(msg){
+  const mine=Object.keys(CLOTHES).filter(owned), w=meLook().wear||{};
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Fitting room','shichakushitsu')}</span>${closeBtn}</div>
+    ${mirrorSVG(w)}
+    <div class="note" style="margin:2px 0" id="clSay">${msg||'Tap something to put it on or take it off.'}</div>
+    <div class="row ctiles" style="gap:6px;flex-wrap:wrap;justify-content:flex-start">${mine.map(id=>`<button class="choice ctile" data-cl="${id}" style="${w[CLOTHES[id].slot]===id?'background:var(--butter)':''}">${pictureSVG(id)}<span lang="ja">${wordOf(id).kana}</span></button>`).join('')}</div>
+    <button class="big alt" id="clPlain">My usual look</button>
+    <button class="big alt" id="clBack">Back inside the store</button>`,false);
+  card.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ const id=b.dataset.cl, sl=CLOTHES[id].slot, ww=Object.assign({},meLook().wear||{}), on=ww[sl]===id, ik=wordOf(id).kana;
+    if(on) delete ww[sl]; else ww[sl]=id; S.me=Object.assign(meLook(),{wear:ww}); save(); render();
+    const vb=on?(learned('nugimasu')?'ぬぎます':null):wordOf(SLOT_VERB[sl]).kana, line=vb?`${ik}を ${vb}。`:'';
+    if(line){ speak(line); enc(id,'dress'); if(!on) enc(SLOT_VERB[sl],'dress'); else enc('nugimasu','dress'); }
+    openCloset(line?`<span lang="ja">${line}</span>${on&&learned('nugimasu')&&(S.staff&&S.staff.nugu||0)<3?' <small>(take it off)</small>':''}`:`You took off the <span lang="ja">${ik}</span>.`);
+    if(on){ const st=S.staff||(S.staff={}); st.nugu=(st.nugu||0)+1; save(); } });
+  $('clPlain').onclick=()=>{ S.me=Object.assign(meLook(),{wear:{}}); save(); render(); openCloset('Back to your usual look.'); };
+  $('clBack').onclick=()=>openBoutique();
 }
 
 // ---- people-watching (Lia, Dec 19: "we sit on a bench and watch people walk around and make small talk, then answer
@@ -6532,7 +6908,7 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 13</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 14</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
@@ -6667,7 +7043,7 @@ function openMedia(){
 $('menuBtn').onclick=openMenu;
 /* ============ HELP! (Amelia, Dec 18): the safety valve for the English fade ============ */
 // Phrases the game itself writes; everything else is read word by word from the village's own words.
-const HELP_PHRASES={'のりかえ':'change trains','いいてんきですね':'Nice weather, isn’t it?','そうですね':'Yes, it is.','だれがいましたか':'Who walked by?','またね':'See you!','これはなんですか':'What is this?','いらっしゃいませどちらまでですか':'Welcome. Where to?','どちらまでですか':'Where to?','まもなくでんしゃがまいります':'The train is arriving soon.','はいきっぷですありがとうございました':'Here is your ticket. Thank you very much.','いいえきになりました':"It's a lovely station now!",'ふくろはいりますか':'Do you need a bag?','はいおねがいします':'Yes, please.','いいえだいじょうぶです':"No, I'm fine.",'なんじですか':'What time is it?','ジリリリおはよう':'Brrring! Good morning!','おはよう':'Good morning!','ありがとううれしい':'Thank you! I’m so happy!','どうぞ':'Here you go.','こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
+const HELP_PHRASES={'どうぞしちゃくしつはこちらです':'Go ahead! The fitting room is this way.','おにあいですね':'It suits you!','ふくをみますか':'Would you like to look at the clothes?','すてきなみせになりました':'It\u2019s a lovely shop now!','これをください':'This one, please.','ありがとうございました':'Thank you very much.','なにをきますか':'What will you wear?','のりかえ':'change trains','いいてんきですね':'Nice weather, isn’t it?','そうですね':'Yes, it is.','だれがいましたか':'Who walked by?','またね':'See you!','これはなんですか':'What is this?','いらっしゃいませどちらまでですか':'Welcome. Where to?','どちらまでですか':'Where to?','まもなくでんしゃがまいります':'The train is arriving soon.','はいきっぷですありがとうございました':'Here is your ticket. Thank you very much.','いいえきになりました':"It's a lovely station now!",'ふくろはいりますか':'Do you need a bag?','はいおねがいします':'Yes, please.','いいえだいじょうぶです':"No, I'm fine.",'なんじですか':'What time is it?','ジリリリおはよう':'Brrring! Good morning!','おはよう':'Good morning!','ありがとううれしい':'Thank you! I’m so happy!','どうぞ':'Here you go.','こんにちは':'Hello!','たいへん':'Oh no!','きっぷがありません':"My ticket is gone! (I don't have my ticket!)",'とてもさむいです':'It is very cold.','いつもありがとう':'Thank you, as always!','ありがとう':'Thank you!','ありがとうございました':'Thank you very much!','だいすき':'I love it! (I really like you!)','はつおんじょうず':'Your pronunciation is great!','はつおんじょうずだね':'Your pronunciation is great!','よくおぼえたね':'You learned it well!','ようこそ':'Welcome!','おかえり':'Welcome back!','これなに':'What is this?','そうそう':'That’s right!','よくおぼえてたね':'You remembered it well!','あったかいありがとう':'So warm! Thank you!','いらっしゃいませ':'Welcome! (what shops say)','おなじおと':'Same sound (the rhyming game)','ひらがな':'hiragana','カタカナ':'katakana','いいね':'Nice!','すごい':'Amazing!','わあ':'Wow!','ください':'please (give me)'};
 const HELP_LITTLE={'ほしいって':'says (they) want it','って':'(passes on what someone said)','が':'(marks who or what: “the one that…”)','なくしました':'lost (it)','ほしいです':'want(s) it','ほしい':'want','です':'(is; polite ending)','だ':'(is; casual)','より':'from (signing a letter)','もう':'already','も':'(as many as)','おぼえたね':'you have learned (them)!','ほしいな':'I would love…','こ':'(counter for things)','とても':'very','さむい':'cold','いつも':'always','を':'(marks the thing acted on)','は':'(marks the topic)','と':'and','の':'(of; ’s)'};
 Object.assign(HELP_PHRASES,{'いつも ありがとう！':'Thank you, always!','えきの ちずに あります。':'It is on the station map.','あたらしい せんです！':'A new line!','あたらしい えきです！':'A new station!','ここで のりかえ できます！':'You can change trains here!','のりかえ':'changing trains','こんどは、てがみを かいてね！':'This time, you write a letter!'});
 // build 9: the lines the doing words, the entryway and the calendar use

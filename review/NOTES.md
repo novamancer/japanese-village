@@ -1,8 +1,17 @@
-Next: the fashion boutique (inside, try-on, clothes words, and "what will you wear?" on the calendar).
+Next: the listening counter and sound twins (the next mini-games from the approved list), plus café orders with changes.
 
 # Japanese Village notes
 
 One short note per build, newest first. Live game: https://novamancer.github.io/japanese-village/
+
+## Build 14 (live Dec 19 2026): the clothing store
+- **ようふくや** is a new building on the town street (learn it from Look around, In town). The village grew a little to the left to fit it.
+- **Inside:** it starts empty and the shop clerk (てんいん) asks for one thing at a time: clothes rack (ハンガー), mirror (かがみ), fitting room (しちゃくしつ), register (レジ).
+- **21 clothing words, all with new art:** シャツ, ティーシャツ, セーター, ジャケット, コート, ワンピース, ゆかた, きもの, ズボン, ジーンズ, スカート, くつ, サンダル, ブーツ, くつした, ぼうし, めがね, サングラス, マフラー, ネクタイ, てぶくろ, plus ふく (clothes).
+- **Trying on:** Japanese picks the putting-on word by where it goes. You finish 「シャツを ＿＿」 with きます (tops, dresses), はきます (pants, skirts, shoes, socks), かぶります (hats), かけます (glasses) or します (scarf, tie, gloves). A wrong pick gets a kind explanation, never a mark. Then you see it on わたし in the mirror and the clerk says おにあいですね！
+- **Buying:** これを ください (said back in full if を is left out), then pay the spoken price in coins. Trying on is free. Prices are game prices.
+- **Fitting room:** put on or take off anything you own (〜を ぬぎます for taking off). What you wear shows on わたし in the village. "My usual look" goes back to the look creator's outfit.
+- **Calendar:** the bedroom calendar sometimes asks 「どようびは なにを きますか？」 once you know three clothing words. Any piece is a good answer.
 
 ## Build 13 (live Dec 19 2026): inside the station
 - **Go inside the station** from the えき. It starts empty, and the station attendant (えきいん) asks for one thing at a time: ticket counter, ticket gates, platform, exit.
