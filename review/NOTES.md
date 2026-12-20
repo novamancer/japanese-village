@@ -1,4 +1,4 @@
-Next: Amelia plays build 15 (eight mini-games and the living room) and tells us what to tune.
+Next: Amelia plays build 16 (phrasebook, travel scenes, と・の・も, すき, kanji you'll see) and tells us what to tune.
 
 # Japanese Village notes
 
@@ -60,3 +60,12 @@ Doing words, Tell the village, げんかん, the bedroom calendar, kanji signs. 
 - Beat game: mora tapping, one box per beat (き・っ・て).
 - House: the いま (8 words: いま こたつ ざぶとん テレビ ほんだな ほん みかん リモコン) and a tidy-up game (XをYに おいてください).
 - Fixes: timers in beat/counter/twins/usual no longer reopen a screen after closing it.
+
+
+## Build 16 (Dec 19 2026, live): phrases, travel scenes, と・の・も, すき, kanji
+- Travel phrasebook (hotel and station cards, any phrase card, Look around "Travel phrases" tab): 11 ready-made phrases (みせて/おしえて/まって/かいて/もういちど いって/ゆっくり いって ください; いきたい/たべたい/のみたい/みたい です; すき) and 8 travel words (どこ まっすぐ みぎ ひだり よやく パスポート へや かぎ).
+- Scenes: hotel check-in (fast line → もういちど いってください, then slow replay) and ask the way (すみません、Xに いきたいです → arrows; ゆっくり いってください replays slowly).
+- Which phrase fits?: situation → the phrase.
+- Likes and dislikes (phrasebook + café "Chat about food"): Xが すきですか？ answered for herself; resident replies with わたしも; ends with AとBが すきです. サーモン added (food) with the trip line サーモンが すきじゃないです.
+- と・の・も: picture fill-in; learns p_to/p_no/p_mo; also on the Little words shelf.
+- Kanji you'll see (kanji signs on): 18 real signs (出口 入口 駅 改札 切符 円 肉 魚 男 女 お手洗い 営業中 準備中 禁煙 押 引 右 左), recognition only.
