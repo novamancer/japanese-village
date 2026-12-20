@@ -67,6 +67,11 @@ footer{padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .worn .wear{display:inline}
 .thing.pop .pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes pop{0%{transform:scale(.1)}100%{transform:scale(1)}}
+/* build 19 (Amelia): whatever is selected throbs with a soft golden glow, without changing size */
+.thing.sel .pop{animation:throb 1.2s ease-in-out infinite}
+.thing.pop.sel .pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both,throb 1.2s ease-in-out .7s infinite}
+@keyframes throb{0%,100%{filter:drop-shadow(0 0 0 rgba(255,213,77,0))}50%{filter:drop-shadow(0 0 7px #ffd54d) drop-shadow(0 0 3px #fff) brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.thing.sel .pop{animation:none;filter:drop-shadow(0 0 6px #ffd54d)}}
 .thing.mend .pop{animation:mend .8s ease both;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes mend{0%{transform:scale(1)}30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}100%{transform:scale(1)}}
 .unnamed .art{filter:grayscale(1) opacity(.6)}
@@ -2747,7 +2752,10 @@ const looseParcels=()=>parcelIds().filter(id=>!posOf(id));
 
 /* ============ VILLAGE ============ */
 const V=document.getElementById('village');
-let popId=null, mendId=null;
+let popId=null, mendId=null, selId=null;
+// build 19 (Amelia: "anytime we have an item selected… it flashes so we can see it"): one selected thing at a time
+function setSel(id){ selId=id||null; document.querySelectorAll('#village .thing.sel').forEach(x=>x.classList.remove('sel'));
+  if(selId){ const e=document.querySelector(`#village .thing[data-id="${selId}"]`); if(e) e.classList.add('sel'); } }
 function drawVillage(){
   const sky=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eef6"/><stop offset="1" stop-color="#fdf3e1"/></linearGradient></defs>
   <rect x="-1700" y="-2000" width="2820" height="1700" fill="#d9eef6"/>
@@ -2768,7 +2776,7 @@ function drawVillage(){
   const items = ORDER.filter(id=>(id==='ido'||learned(id))&&!insideOf(id)).concat(parcelIds().filter(posOf)).concat(!learned('mailbox')&&looseParcels().length?['mailbox']:[]).sort((a,b)=>zOf(a)-zOf(b)).map(id=>{
     const p=placeOf(id), worn=id==='mailbox'?(isDue('mailbox')||looseParcels().some(isDue)):isDue(id), unnamed=id==='ido'&&!learned(id);
     const mode=motionOf(id,p), walker=mode!=='still'&&p.wx?`style="--wx:${p.wx}px;--wd:${p.wd}"`:'';
-    const cls=[telling(id)?'telling t-'+tellKind:'',asleep(id)?'asleep':'','thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
+    const cls=[telling(id)?'telling t-'+tellKind:'',asleep(id)?'asleep':'','thing','amb-'+id,FISH.includes(id)?'fish':'',worn?'worn':'',unnamed?'unnamed':'',popId===id?'pop':'',mendId===id?'mend':'',selId===id?'sel':'',mode==='idle'?'idle idle-'+id:'',!posOf(id)?'home':'',windy?'windy':''].join(' ');
     const q = id==='mailbox'&&unreadLetters().length ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><g stroke="${L}" stroke-width="2.2" stroke-linejoin="round"><rect x="-10" y="-112" width="20" height="14" rx="2" fill="#fff3dc"/><path d="M-10 -112 l10 8 l10 -8" fill="none"/></g></g>` : unnamed ? `<g class="qbub"><path d="M-14 -118 h28 a10 10 0 0 1 10 10 v8 a10 10 0 0 1 -10 10 h-8 l-6 7 l-2 -7 h-12 a10 10 0 0 1 -10 -10 v-8 a10 10 0 0 1 10 -10z" fill="#fff" stroke="${L}" stroke-width="3"/><text x="0" y="-96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">?</text></g>` : '';
     const sparks = popId===id||mendId===id ? [[-30,-60],[30,-70],[0,-95],[-38,-20],[36,-26]].map(([x,y])=>`<path class="spark" d="M${x} ${y-7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd54d" stroke="${L}" stroke-width="1.5"/>`).join('') : '';
     return `<g class="${cls}${paintCls(id)}" style="${paintStyle(id)}" data-id="${id}" transform="translate(${p.x} ${showY(id,p)}) scale(${p.s})"><g class="${mode==='swim'?'swim':'walk'}" ${walker}><g class="${mode==='swim'?'turn':''}" ${mode==='swim'?walker:''}><g class="pop"><g class="bob">${['kawa','umi','yama'].includes(id)?'':id==='ike'?'<ellipse cx="0" cy="-40" rx="96" ry="40" fill="transparent"/>':'<rect x="-44" y="-100" width="88" height="104" fill="transparent"/>'}<g class="art">${artOf(id)}</g></g></g></g><g class="tagspot"></g></g>${q||holdBub(id)}${sparks}${telling(id)&&tellKind==='swim'?'<g class="ripple"><ellipse cx="0" cy="-6" rx="40" ry="12"/><ellipse cx="0" cy="-6" rx="40" ry="12"/></g>':''}${telling(id)&&tellKind==='eat'?'<g class="crumbs"><circle cx="-14" cy="-40" r="2.6"/><circle cx="12" cy="-44" r="2.2"/><circle cx="2" cy="-50" r="2"/></g>':''}${asleep(id)?'<g class="zzz" transform="translate(20 -96)"><text x="0" y="0" font-size="16">z</text><text x="9" y="-12" font-size="19">z</text><text x="20" y="-26" font-size="23">Z</text></g>':''}</g>`;
@@ -2996,8 +3004,8 @@ function autoCheck(){
     setTimeout(()=>{ if(onSubmit===f) f(t); },750); };
   if(longer) autoT=setTimeout(go,1400); else go();
 }
-function openSheet(html,kb){endPlacing();unpoint();noBackdrop=keepIn;keepIn=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable); if(toastEnd>Date.now()) showToast();}
-function closeSheet(){unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false;if(toastEnd>Date.now()) showToast();}
+function openSheet(html,kb){endPlacing(true);unpoint();noBackdrop=keepIn;keepIn=false;/* playtest (81ced44): the Tap a spot bar stayed on top of cards */autoW=null;hintTarget=null;hintLevel=0;autoDone=false;clearTimeout(autoT);if(!kb){allowAbc=false;abc=false} card.innerHTML=html;sheet.className='open'+(kb?' kb':'');fitPics(card);typed='';/* playtest: never carry the last answer into a new step */if(kb){buildKeys();cands()} card.querySelectorAll('.letter,.rumor .kw,.sayline').forEach(makeSayable); if(toastEnd>Date.now()) showToast();}
+function closeSheet(){if(!$('placebar').classList.contains('show')) setSel(null);unpoint();autoW=null;clearTimeout(autoT);sheet.className='';onSubmit=null;stopListen();allowAbc=false;abc=false;if(toastEnd>Date.now()) showToast();}
 let lastKeyAt=0;
 let noBackdrop=false;
 // Inside the café (Amelia's bug, Dec 19: after テーブル arrived she was suddenly outside): the café, its menu, its customers and
@@ -3356,6 +3364,7 @@ function arrive(id,note){
   if(S.lessonOpen&&S.lessonOpen.id===id){ delete S.lessonOpen; }
   const lostPurse=id==='okane'&&!S.purse&&!S.words.okane; // only the very first おかね is a dropped purse
   closeSheet(); learn(id); if(lostPurse){ S.purse='lost'; if(!S.pos) S.pos={}; S.pos.okane={...PURSE_DROP}; save(); }
+  if(RESIZABLE.includes(id)&&!(S.size&&S.size[id])){ (S.size||(S.size={}))[id]=SIZES[SIZES.length-1]; save(); } // build 19 (Amelia): new things arrive at their largest size
   const spot=placeOf(id)?id:'mailbox'; popId=spot; render(); scrollToThing(spot);
   setTimeout(()=>startPlacing(id,true),700);
   // Storyteller (7.5 playtest): residents only reacted to a loved thing moved by hand. Now they go to it when it arrives, wherever it lands.
@@ -3581,7 +3590,7 @@ function mailTick(activeMs){
 /* ============ PLACING THINGS (Amelia: she puts new things where she wants them) ============ */
 let placing=null, placeT=null;
 function startPlacing(id,arrival){
-  const w=wordOf(id), bar=$('placebar'); placing=null; clearTimeout(placeT);
+  const w=wordOf(id), bar=$('placebar'); placing=null; clearTimeout(placeT); setSel(id);
   const home=!!PLACE[id];
   if(arrival&&id==='okane'&&S.purse==='lost'){
     bar.innerHTML=`<span>Someone dropped <b lang="ja">${w.kana}</b>! Take it to the middle of town, by the <b lang="ja">いど</b>.</span><button class="hear" data-pb="move">Move it</button><button class="hear" data-pb="ok">Later</button>`;
@@ -3610,7 +3619,7 @@ function purseReturned(){
     <button class="big go" id="purseOk">You're welcome!</button>`,false);
   fitPics(card); speak('ありがとう！'); $('purseOk').onclick=()=>closeSheet();
 }
-function endPlacing(){ placing=null; clearTimeout(placeT); document.body.classList.remove('placing'); $('placebar').className=''; }
+function endPlacing(keepSel){ placing=null; clearTimeout(placeT); document.body.classList.remove('placing'); $('placebar').className=''; if(!keepSel) setSel(null); }
 function placeAt(e){
   const pt=V.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
   const q=pt.matrixTransform(V.getScreenCTM().inverse());
@@ -3785,7 +3794,7 @@ function openRepair(id){
     miss=true; tries++; setNoteHTML(promptFor(w,text,Math.min(tries,3)).html,'warm'); wobble(); hintAfterMiss(tries);
   };
 }
-function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the word is not said again (Lia, Dec 19)
+function openInfo(id,quiet){ if(placeOf(id)&&!insideOf(id)) setSel(id); // quiet: reopened after Size or Recolor, so the word is not said again (Lia, Dec 19)
   const w=wordOf(id); currentWord=w;
   openSheet(`<div class="ctop"><span class="step">${insideOf(id)?`In the <span lang="ja">${wordOf(insideOf(id)).kana}</span>`:w.home==='verb'?'A doing word':w.home==='day'?'On your calendar':w.home==='house'?'In your house':w.home==='cafe'?'In your cafe':w.home==='dish'?`On your ${ui('menu','menyuu')}`:w.home==='food'?(learned('daidokoro')?'In your kitchen':'In your cafe kitchen'):'In your village'}</span>${closeBtn}</div>
     <div class="pic">${pictureSVG(id)}</div>
@@ -7703,7 +7712,7 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 18</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 19</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);

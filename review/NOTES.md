@@ -1,4 +1,4 @@
-Next: Amelia plays build 18 (Before the trip checklist, story fixes) and tells us what to tune.
+Next: Amelia plays build 19 (selected things glow, new things arrive big) and tells us what to tune.
 
 # Japanese Village notes
 
@@ -84,3 +84,8 @@ Doing words, Tell the village, げんかん, the bedroom calendar, kanji signs. 
 - Design (Amelia asked for best practice): "Before the trip" in the menu: ride a train, order a drink, cook, try on clothes, check in at a hotel, ask the way, read a story. The ending letter now needs every word AND this list, so Write a word can't skip the game, and new players get an invitation inside.
 - Design: the Story scroll is always in the menu once two residents live in town; it teaches いきます and に itself.
 - Design: あめ in Write a word offers rain and candy with a note on pitch (rain high-low, candy low-high).
+
+
+## Build 19 (Dec 20 2026, live): selected things glow
+- Amelia: a new thing arrives at its largest size (buildings, well and pond: size 1.4, still changeable with Size) and throbs with a soft golden glow while the "Move it / Looks good" bar shows.
+- General rule: whatever is selected throbs without changing size: a new arrival, a thing being moved, and a thing whose word card is open. It stops when the card closes or placing ends. Reduced-motion users get a steady glow.
