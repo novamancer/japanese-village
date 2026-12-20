@@ -1,4 +1,4 @@
-Next: the listening counter and sound twins (the next mini-games from the approved list), plus café orders with changes.
+Next: Amelia plays build 15 (eight mini-games and the living room) and tells us what to tune.
 
 # Japanese Village notes
 
@@ -48,3 +48,15 @@ One short note per build, newest first. Live game: https://novamancer.github.io/
 
 ## Build 9 (live Dec 19 2026)
 Doing words, Tell the village, げんかん, the bedroom calendar, kanji signs. See build9-for-review.md.
+
+
+## Build 15 (Dec 19 2026, live): eight approved items
+- Listening counter (shop card): staff lines, tap the reply; audio first, words on request.
+- Sound twins (ふたご, kana screen): long vowels, small っ, small ゃゅょ pairs.
+- Café: "Order drinks with friends" (quantities ひとつ/ふたつ/みっつ, こおり/さとう なしで, recast without を; regulars: いつもの Xですか？).
+- Café: Menu detective (肉/魚 with kanji on, にく/さかな off; 🔍 shows ingredients; オムライス untagged on purpose), then order what she can eat.
+- Kitchen: sometimes an ingredient is missing; ask a neighbor すみません、Xが ありますか。
+- Calendar: plan clash (work 9 to 5), answer 〜じに いきます.
+- Beat game: mora tapping, one box per beat (き・っ・て).
+- House: the いま (8 words: いま こたつ ざぶとん テレビ ほんだな ほん みかん リモコン) and a tidy-up game (XをYに おいてください).
+- Fixes: timers in beat/counter/twins/usual no longer reopen a screen after closing it.
