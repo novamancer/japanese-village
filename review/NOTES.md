@@ -1,4 +1,4 @@
-Next: Amelia plays build 17 (story scrolls, Hakone/Fuji/KIX trains, the wish web) and tells us what to tune.
+Next: Amelia plays build 18 (Before the trip checklist, story fixes) and tells us what to tune.
 
 # Japanese Village notes
 
@@ -76,3 +76,11 @@ Doing words, Tell the village, げんかん, the bedroom calendar, kanji signs. 
 - Trains: Romancecar (OH01 しんじゅく, OH47 おだわら, OH51 はこねゆもと), Fuji Excursion (FJ01 おおつき, FJ18 かわぐちこ), Haruka (JR-S45 ひねの, JR-S47 かんさいくうこう), Nankai (NK01 なんば, NK03 しんいまみや, NK32 かんさいくうこう). Numbers checked against station pages; colors and fares close to real. Map grows to show the airport.
 - Okinawa trick question in Help a traveler: なはに いきたいです → でんしゃは ありません。ひこうきです！ (new words ひこうき, なは, はねだ).
 - Wish web: five new strands (cow → milk for the kitten or baby → cheese for the mouse; the bear and the hive cross the farm strand; river → boat; toast → bakery). Letters now say what set a wish off (うしを みました！). When a wish comes true, a neighbor notices (〜、よかったね！ 〜、いいな。).
+
+
+## Build 18 (Dec 20 2026, live): build 17 playtest fixes and three design calls
+- Fixed: story questions accept every right answer (and mark the others); stories never contradict (a disliked food is never eaten or liked, checked over 200 generated stories); learned words show in kana instead of leaving holes in the English; the ending recap covers trains, rides, hotel/directions, phrases, clothes, すき and stories; a word a letter asked for ends with the resident, not inside a building; fridge cards have no café-menu button; alarm wake-up hours are 5 to 9; the coin-purse status line pans to the purse; long words fit their tiles.
+- Stories vary more: the middle lines shuffle, foods rotate (no more パン every time), a third resident joins, and wish-web gifts appear (くまは はちみつが だいすきです！).
+- Design (Amelia asked for best practice): "Before the trip" in the menu: ride a train, order a drink, cook, try on clothes, check in at a hotel, ask the way, read a story. The ending letter now needs every word AND this list, so Write a word can't skip the game, and new players get an invitation inside.
+- Design: the Story scroll is always in the menu once two residents live in town; it teaches いきます and に itself.
+- Design: あめ in Write a word offers rain and candy with a note on pitch (rain high-low, candy low-high).

@@ -2963,7 +2963,7 @@ function capWear(){
 function render(){capWear();drawVillage();hud()}
 $('walletPill').onclick=()=>walletInfo();
 $('countPill').onclick=()=>{ if(S&&Object.keys(S.words).length) openMyWords(); };
-$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const ds=Object.keys(S.words).filter(isDue), d=ds.find(x=>!indoor(x)&&!insideOf(x))||ds[0]; if(d){ if(indoor(d)||insideOf(d)) openRepair(d); else scrollToThing(d); } }; // things inside the cafe are mended from here
+$('status').onclick=()=>{ if(mailboxDue()){ offerMailbox(); return; } if(S.purse==='lost'&&learned('okane')&&$('status').textContent.startsWith('Someone dropped')){ scrollToThing('okane'); return; } if(pendingAsk&&!pondDue()&&!unreadLetters().length){ scrollToThing(pendingAsk.who); openAsk(pendingAsk.who,[pendingAsk.id]); return; } if(mysteryNow()&&!pondDue()&&!unreadLetters().length){ scrollToThing('mailbox'); return; } if(pondDue()){ offerPond(); return; } if(unreadLetters().length){ scrollToThing('mailbox'); openMail(); return; } const ds=Object.keys(S.words).filter(isDue), d=ds.find(x=>!indoor(x)&&!insideOf(x))||ds[0]; if(d){ if(indoor(d)||insideOf(d)) openRepair(d); else scrollToThing(d); } }; // things inside the cafe are mended from here
 let toastT;
 // playtest (7.5): toasts floated over open cards and hid Help!, ✕ and the card's first button. When a card is open, the
 // toast now sits inside it, under its top row, and moves to the village view if the card closes before it is done.
@@ -3222,7 +3222,7 @@ function openScene(){
     ${rum?`<button class="big alt" id="rumorBtn" style="width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px;justify-content:center"><span class="pic" style="width:40px;height:40px">${S.rumor.kana?`<span style="font-size:15px;font-weight:800" lang="ja">${wordOf(rum).kana}</span>`:S.rumor.clues.length?`<span style="font-size:26px;font-weight:800">？</span>`:pictureSVG(rum)}</span>The rumor <span lang="ja">${wordOf(S.rumor.from)?wordOf(S.rumor.from).kana:''}</span> heard</button>`:''}
     <button class="big ${back?'alt':'go'}" id="writeBtn" style="width:100%">Write a word <span style="font-weight:600;font-size:15px">· English or kana</span></button>
     <div class="note">Look up any word you want to say, and learn that one.</div>
-    <div class="prompt">${left.length?'Or tap something to learn its name.':(S.ending?'You have met everything here. Your next steps are in the menu.':'You have met everything here. Write a word to find more.')}</div>${body}
+    <div class="prompt">${left.length?'Or tap something to learn its name.':(S.ending?'You have met everything here. Your next steps are in the menu.':WORDS.every(w=>learned(w.id))&&!TRIP.every(t=>t.done())?'You have met every word! Now use them: <b>Before the trip</b> in the menu.':'You have met everything here. Write a word to find more.')}</div>${body}
     ${saved?`<div class="note">${saved===1?'One word is':`${saved} words are`} saved for when a resident asks. They come here in a few days, and Write a word finds them any time.</div>`:''}`,false);
   $('writeBtn').onclick=()=>openLookup();
   if(back) $('backLesson').onclick=()=>startLesson(back,'meet');
@@ -3319,6 +3319,11 @@ function startLesson(id,step,practice){
 // if not, the usual show-pick-type steps follow.
 function startPractice(id){ startLesson(id,'recall',true); }
 function arrive(id,note){
+  // build 18 (playtest: the mouse asked for チーズ and the lesson ended in the café menu): a word a resident wrote for goes to them
+  if(indoor(id)&&!(cookBack&&cookBack.id===id)){ const l=letters().find(x=>x.want===id&&!x.done&&x.kind!=='recipe'); if(l){
+    if(S.lessonOpen&&S.lessonOpen.id===id) delete S.lessonOpen; closeSheet(); learn(id); render(); speak(wordOf(id).kana);
+    if(placeOf(l.from)) { scrollToThing(l.from); setTimeout(()=>sayBubble(l.from,`${wordOf(id).kana}！ ありがとう！`),700); }
+    toast(wordOf(id).kana,(ARRIVE[id]||'')+(note?`<br><small>${note}</small>`:''),ARRIVE_JA[id]); answerLetters(id); return; } }
   if(indoor(id)){
     if(S.lessonOpen&&S.lessonOpen.id===id) delete S.lessonOpen;
     // build 8: a word learned in the kitchen, or a house word, goes back to where it was learned
@@ -3797,7 +3802,7 @@ function openInfo(id,quiet){ // quiet: reopened after Size or Recolor, so the wo
     ${id==='hoteru'||id==='eki'||['phrase','travel'].includes(w.home)?'<button class="big go" id="pbBtn" style="background:#cfe8f3">Travel phrasebook</button>':''}${id==='youfukuya'?'<button class="big go" id="bqBtn">Go inside the clothing store</button>':''}${['boutique','clothes'].includes(w.home)&&learned('youfukuya')?'<button class="big alt" id="backBq">Back inside the clothing store</button>':''}${id==='kafe'?'<button class="big go" id="cafeBtn">Go inside the cafe</button>':''}${id==='ie'?'<button class="big go" id="houseBtn">Go inside the house</button>':''}${id==='eki'?`<button class="big go" id="stInBtn">Go inside the station</button><button class="big alt" id="mapBtn">Look at the train map</button>`:''}${HOLDS[id]&&fitsIn(id).length?`<button class="big go" id="holdBtn">Go inside the <span lang="ja">${w.kana}</span></button>`:''}${holdBtnHTML(id)}
     ${id==='mise'?'<button class="big go" id="shopBtn" style="background:#f7a8c0">Open the shop</button><button class="big go" id="buyBtn" style="background:#cfe8f3">Go shopping</button><button class="big alt" id="lcBtn" style="background:#fff3c4">The listening counter</button>':''}
     <button class="big ${id==='mise'?'alt':'go'}" id="practiceBtn">Practice</button>
-    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='house'?'<button class="big alt" id="backHouse">Back inside the house</button>':''}${RECIPE_WORDS().has(id)&&kitchenReady()?'<button class="big alt" id="backKitchen">Back to the kitchen</button>':''}${w.home==='dish'||w.home==='food'?`<button class="big alt" id="backMenu">${learned('menyuu')?'← <span lang="ja">メニュー</span>':'Back to the menu'}</button>`:''}
+    ${w.home==='cafe'?'<button class="big alt" id="backCafe">Back inside the cafe</button>':''}${w.home==='house'?'<button class="big alt" id="backHouse">Back inside the house</button>':''}${RECIPE_WORDS().has(id)&&kitchenReady()?'<button class="big alt" id="backKitchen">Back to the kitchen</button>':''}${(w.home==='dish'||w.home==='food')&&!((f=>(infoCtx=null,f))(infoCtx==='fridge'))?`<button class="big alt" id="backMenu">${learned('menyuu')?'← <span lang="ja">メニュー</span>':'Back to the menu'}</button>`:''}
     ${posOf(id)&&!(id==='okane'&&S.purse==='lost')?'<button class="link" id="homeBtn">'+(PLACE[id]?'Put it back where it lives':'Put it back in the mailbox')+'</button>':''}`,false);
   if(!quiet) speak(w.kana);
   { const mv=$('moveBtn'); if(mv) mv.onclick=()=>{if(insideOf(id)) takeOut(id); closeSheet();startPlacing(id,false)}; const bc=$('backCafe'); if(bc) bc.onclick=()=>openCafe(); const bm=$('backMenu'); if(bm) bm.onclick=()=>openFoodMenu(); }
@@ -4650,7 +4655,8 @@ function ringBell(){
 }
 function newClockRound(){
   const hs=hoursOk().sort(()=>Math.random()-.5), plans=CLOCK_PLANS().sort(()=>Math.random()-.5);
-  clockR={q:[0,1,2,3].map(k=>({type:k%2?'read':'set',h:hs[k%hs.length],plan:plans[k%plans.length]})),i:0,clean:0,miss:false};
+  const am=hs.filter(h=>h>=5&&h<=9), wake=am.length?am:hs; // build 18 (Professor): nobody gets up at 2 for swim class
+  clockR={q:[0,1,2,3].map(k=>({type:k%2?'read':'set',h:k%2?hs[k%hs.length]:wake[(k>>1)%wake.length],plan:plans[k%plans.length]})),i:0,clean:0,miss:false};
 }
 function openClock(again){
   if(hoursOk().length<3){ keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Clock','tokei')}</span>${closeBtn}</div>
@@ -4892,11 +4898,12 @@ function openFridge(){
   const items=FRIDGE.filter(id=>learned(id)||indoor(id));
   keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('In the fridge','reizouko')}</span>${closeBtn}</div>
     <div class="note" style="margin:2px 0 6px">Tap a <b>？</b> to learn it. A recipe comes in the mail once you know all its words.</div>
-    <div class="fridge">${items.map(id=>`<button class="choice ftile${learned(id)?'':' newi'}" data-fr="${id}">${pictureSVG(id)}<span${learned(id)?' lang="ja"':''}>${learned(id)?wordOf(id).kana:'？'}</span></button>`).join('')}</div>
+    <div class="fridge">${items.map(id=>`<button class="choice ftile${learned(id)?'':' newi'}" data-fr="${id}">${pictureSVG(id)}<span${learned(id)?' lang="ja"':''} style="font-size:${learned(id)&&wordOf(id).kana.length>4?12:15}px;overflow-wrap:anywhere;text-align:center">${learned(id)?wordOf(id).kana:'？'}</span></button>`).join('')}</div>
     <button class="big alt" id="fKitchen">Back to the kitchen</button>`,false);
-  card.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fr; if(learned(id)) openInfo(id); else { cookBack={id,back:()=>openFridge()}; startLesson(id,'meet'); } });
+  card.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fr; if(learned(id)){ infoCtx='fridge'; openInfo(id); } else { cookBack={id,back:()=>openFridge()}; startLesson(id,'meet'); } });
   $('fKitchen').onclick=()=>openKitchen();
 }
+let infoCtx=null; // build 18: where a word card was opened from (the fridge has its own way back)
 const TOOL_X={nabe:84,houchou:200,osara:322}, BASE_TOOLS=['nabe','houchou','osara'];
 // the build 8 recipes keep their counter (pot, board, plate); a recipe with a bowl or a frying pan sets out only its own tools
 const toolsOf=r=>{ const t=[...new Set(RECIPES[r].map(x=>x[1]))]; return t.every(x=>BASE_TOOLS.includes(x))?BASE_TOOLS:t; };
@@ -5841,6 +5848,10 @@ function openLookup(){
     if(res.length>1){ const fbOf=r=>r.e?r.e.fb:((DICT.find(e=>toHira(e.kana)===toHira(W[r.cur].kana))||{fb:0}).fb), f=res.map(fbOf), top=Math.max(...f);
       if(top>0&&f.filter(x=>x===top).length===1){ const b=box.querySelector(`[data-r="${f.indexOf(top)}"]`); b&&b.insertAdjacentHTML('beforeend','<span style="display:block;font-size:13px;color:#3f8f52;font-weight:700">Most used</span>'); } }
     box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>pickResult(res[+b.dataset.r]));
+    // build 18: two village words with the same sound (あめ: rain and candy) are both offered, and the note says how Japanese tells them apart
+    const same=res.filter(r=>r.cur).map(r=>r.cur), twin=same.find(a=>same.some(b=>b!==a&&toHira(wordOf(b).kana)===toHira(wordOf(a).kana)));
+    if(twin){ const pair=same.filter(b=>toHira(wordOf(b).kana)===toHira(wordOf(twin).kana)), pp=PITCH_PAIRS.find(p=>p.some(x=>x.id===twin));
+      box.insertAdjacentHTML('afterbegin',`<div class="note" style="margin:0 0 6px">Same sound, ${pair.length} words: ${pair.map(b=>`<span lang="ja">${wordOf(b).kana}</span> (${wordOf(b).en}${(wordOf(b).kanji||[])[0]?', '+wordOf(b).kanji[0]:''})`).join(' and ')}.${pp?` People tell them apart by pitch: ${pp.map(x=>`${wordOf(x.id).en} goes ${x.hl==='HL'?'high, then low':'low, then high'}`).join('; ')}. The picture or the sentence shows which one.`:' The picture or the sentence shows which one.'}</div>`); }
   };
 }
 function pickResult(r){
@@ -6654,33 +6665,59 @@ const STORY_PLACES=['kafe','mise','eki','ie','ike','umi','yama','hoteru','panya'
 const STORY_EATS=['pan','ringo','ninjin','tamago','gohan','onigiri','toosuto','candy','sakana','chiizu','hachimitsu','tsuna','ebi'];
 const STORY_DRINKS=['koohii','mizu','gyuunyuu','kaferate','mirukutii','koucha'];
 const storyTok=line=>line.replace(/[。、！？]/g,' ').split(/\s+/).filter(Boolean).flatMap(t=>{ const m=t.match(/^(.+?)(は|が|を|に|で|と|も)$/); return m&&m[1].length>0?[m[1],m[2]]:[t]; });
+const enOr=x=>gloss(x)||`<span lang="ja">${wordOf(x).kana}</span>`; // build 18: a learned word shows in kana, never as a hole in the English
 function makeStory(){
-  const pick=a=>a[Math.floor(Math.random()*a.length)], ok=x=>wordOf(x)&&learned(x)&&!isDue(x);
-  const ppl=SENDERS.filter(x=>ok(x)&&ART[x]).sort(()=>Math.random()-.5), places=STORY_PLACES.filter(ok), eats=STORY_EATS.filter(ok), drinks=STORY_DRINKS.filter(ok);
+  const pick=a=>a[Math.floor(Math.random()*a.length)], ok=x=>wordOf(x)&&learned(x)&&!isDue(x), shuf=a=>a.slice().sort(()=>Math.random()-.5);
+  const last=S.storyLast||[], fresh1=a=>{ const f=a.filter(x=>!last.includes(x)); return f.length?f:a; }; // build 18 (Professor: 7 of 10 liked パン)
+  const ppl=shuf(SENDERS.filter(x=>ok(x)&&ART[x])), places=shuf(STORY_PLACES.filter(ok)), eats=shuf(STORY_EATS.filter(ok)), drinks=shuf(STORY_DRINKS.filter(ok));
   const L=id=>lLearned(id), k=x=>wordOf(x).kana;
   if(ppl.length<2||!places.length||!learned('ikimasu')||!L('p_ni')) return null;
-  const [A,B]=ppl, P=pick(places), lines=[], qs=[];
-  const add=(ja,pics,en)=>lines.push({ja,pics,en});
-  add(`${k(A)}は ${k(P)}に いきます。`,[A,P],`The ${gloss(A)} goes to the ${gloss(P)}.`); qs.push({q:`だれが ${k(P)}に いきますか？`,qen:`Who goes to the ${gloss(P)}?`,a:A,opts:ppl.slice(0,3)});
-  if(L('p_mo')) add(`${k(B)}も いきます。`,[B],`The ${gloss(B)} goes too.`); else add(`${k(B)}は ${k(P)}に いきます。`,[B,P],`The ${gloss(B)} goes to the ${gloss(P)}.`);
-  if(eats.length&&learned('tabemasu')){ const F=pick(eats); add(L('p_de')?`${k(P)}で ${k(F)}を たべます。`:`${k(A)}は ${k(F)}を たべます。`,[F],`They eat ${gloss(F)}${L('p_de')?' at the '+gloss(P):''}.`); if(eats.length>=3) qs.push({q:`なにを たべますか？`,qen:'What do they eat?',a:F,opts:[F,...eats.filter(x=>x!==F).sort(()=>Math.random()-.5).slice(0,2)]}); }
-  if(drinks.length&&learned('nomimasu')){ const D=pick(drinks); add(L('p_to')?`${k(A)}と ${k(B)}は ${k(D)}を のみます。`:`${k(A)}は ${k(D)}を のみます。`,[D],`${L('p_to')?'They both drink':'It drinks'} ${gloss(D)}.`); }
-  if(learned('suki')&&eats.length){ const F2=pick(eats); add(`${k(A)}は ${k(F2)}が すきです。`,[A,F2],`The ${gloss(A)} likes ${gloss(F2)}.`);
-    const F3=pick(eats.filter(x=>x!==F2).concat(drinks)); if(F3) add(`${k(B)}は ${k(F3)}が すきじゃないです。`,[B,F3],`The ${gloss(B)} doesn't like ${gloss(F3)}.`); }
-  // a third resident joins when there is one, so the story is long enough to carry a new word
-  if(ppl.length>=3){ const C=ppl[2]; add(`${k(C)}は ${k(P)}に いきます。`,[C,P],''); if(learned('suki')&&eats.length){ const F4=pick(eats); add(`${k(C)}は ${k(F4)}が すきです。`,[C,F4],''); if(L('p_mo')) add(`${k(B)}も ${k(F4)}が すきです。`,[B,F4],''); } }
-  if(eats.length&&learned('tabemasu')){ const F5=pick(eats); add(`${k(B)}は ${k(F5)}を たべます。`,[B,F5],''); }
-  const P2=pick(places.filter(x=>x!==P)); if(P2) add(`${k(A)}と ${k(B)}は ${k(P2)}に いきます。`.replace(L('p_to')?'@':`${k(A)}と ${k(B)}は`,`${k(A)}は`),[P2],`Then off to the ${gloss(P2)}.`);
-  // the one new word, preferring one she has already met in a story, so it comes back
+  const cast=ppl.slice(0,Math.min(3,ppl.length)), [A,B]=cast, C=cast[2], P=places[0], lines=[], used=[];
+  const likes={}, hates={}, ate={}, goers=new Set();
+  const add=(ja,pics)=>lines.push({ja,pics});
+  // whatever one resident eats or drinks, they never say they dislike, and the other way round (playtest: くまは えびが すきじゃないです… くまは えびを たべます)
+  const canEat=(x,f)=>!(hates[x]||[]).includes(f), canHate=(x,f)=>!(ate[x]||[]).includes(f)&&!(likes[x]||[]).includes(f);
+  const eat=(x,f)=>(ate[x]||(ate[x]=[])).push(f);
+  // the wish web walks into the stories: something a resident asked for and got (Storyteller)
+  const gift=shuf([...WANT_IDS].filter(x=>ok(x)&&!indoor(x)&&ART[x])).find(x=>wishOwners(x).some(o=>cast.includes(o)));
+  add(`${k(A)}は ${k(P)}に いきます。`,[A,P]); goers.add(A);
+  if(L('p_mo')) add(`${k(B)}も いきます。`,[B]); else add(`${k(B)}も ${k(P)}に いきます。`.replace('も','は'),[B,P]); goers.add(B);
+  const mid=[];
+  if(eats.length&&learned('tabemasu')) mid.push(()=>{ const ef=eats.filter(f=>canEat(A,f)&&canEat(B,f)); if(!ef.length) return null; const F=pick(fresh1(ef)); used.push(F); eat(A,F); eat(B,F); add(L('p_de')?`${k(P)}で ${k(F)}を たべます。`:`${k(A)}は ${k(F)}を たべます。`,[F]); return {q:L('p_de')?`${k(P)}で なにを たべますか？`:`${k(A)}は なにを たべますか？`,qen:L('p_de')?`What do they eat at the ${enOr(P)}?`:`What does the ${enOr(A)} eat?`,a:[F],lazyEat:F}; });
+  if(drinks.length&&learned('nomimasu')) mid.push(()=>{ const df=drinks.filter(d=>canEat(A,d)&&(!L('p_to')||canEat(B,d))); if(!df.length) return null; const D=pick(df); eat(A,D); if(L('p_to')) eat(B,D); add(L('p_to')?`${k(A)}と ${k(B)}は ${k(D)}を のみます。`:`${k(A)}は ${k(D)}を のみます。`,[D]); return null; });
+  if(learned('suki')&&eats.length>1) mid.push(()=>{ const F2=pick(fresh1(eats.filter(f=>canEat(A,f)||(ate[A]||[]).includes(f)))); used.push(F2); (likes[A]||(likes[A]=[])).push(F2); add(`${k(A)}は ${k(F2)}が すきです。`,[A,F2]);
+    const F3=pick([...eats,...drinks].filter(f=>f!==F2&&canHate(B,f))); if(F3){ (hates[B]||(hates[B]=[])).push(F3); add(`${k(B)}は ${k(F3)}が すきじゃないです。`,[B,F3]); }
+    return {q:`だれが ${k(F2)}が すきですか？`,qen:`Who likes ${enOr(F2)}?`,a:[A],lazyLike:F2}; });
+  if(C) mid.push(()=>{ add(`${k(C)}も ${k(P)}に いきます。`,[C,P]); goers.add(C);
+    if(learned('suki')&&eats.length){ const F4=pick(eats.filter(f=>canEat(C,f))); if(F4){ (likes[C]||(likes[C]=[])).push(F4); add(`${k(C)}は ${k(F4)}が すきです。`,[C,F4]);
+      if(L('p_mo')&&!(hates[A]||[]).includes(F4)) { (likes[A]||(likes[A]=[])).push(F4); add(`${k(A)}も ${k(F4)}が すきです。`,[A,F4]); } } } return null; });
+  if(gift&&learned('suki')&&Math.random()<.5) mid.push(()=>{ const o=wishOwners(gift).find(x=>cast.includes(x)); if((hates[o]||[]).includes(gift)) return null; (likes[o]||(likes[o]=[])).push(gift); add(`${k(o)}は ${k(gift)}が だいすきです！`,[o,gift]); return null; });
+  const qs=[]; shuf(mid).forEach(f=>{ const q=f(); if(q) qs.push(q); });
+  if(eats.length&&learned('tabemasu')){ const F5=pick(eats.filter(f=>canEat(B,f))); if(F5){ eat(B,F5); add(`${k(B)}は ${k(F5)}を たべます。`,[B,F5]); } }
+  const P2=places.find(x=>x!==P); if(P2) add(L('p_to')?`${k(A)}と ${k(B)}は ${k(P2)}に いきます。`:`${k(A)}は ${k(P2)}に いきます。`,[P2]);
+  // who went to P: every resident who went counts (playtest: only the first one was accepted), with at least one who didn't as a choice
+  const stay=ppl.filter(x=>!goers.has(x)); if(stay.length) qs.push({q:`だれが ${k(P)}に いきますか？`,qen:`Who goes to the ${enOr(P)}? (Pick one.)`,a:[...goers],opts:shuf([...goers].slice(0,2).concat(stay.slice(0,1)))});
+  // the one new word, preferring one already met in a story, so it comes back
   const met=S.storyMet||(S.storyMet={}), held=new Set([...WORDS.filter(w=>indoor(w.id)).map(w=>w.id),...COUNTERS,...NOT_THINGS,...COLOR_IDS,'iro']);
-  const fresh=WORDS.filter(w=>!learned(w.id)&&ART[w.id]&&!w.num&&!held.has(w.id)&&!heldWish(w.id)).map(w=>w.id).sort((a,b)=>(met[b]||0)-(met[a]||0)||Math.random()-.5);
+  const freshW=WORDS.filter(w=>!learned(w.id)&&ART[w.id]&&!w.num&&!held.has(w.id)&&!heldWish(w.id)).map(w=>w.id).sort((a,b)=>(met[b]||0)-(met[a]||0)||Math.random()-.5);
   let toks=lines.flatMap(l=>storyTok(l.ja)), nw=null;
-  if(fresh.length&&toks.length+5>=50){ nw=fresh[0]; add(`${k(A)}は ${k(nw)}が ほしいです。`,[A,nw],`The ${gloss(A)} wants a ${wordOf(nw).en}.`); }
-  add('おしまい。',[],'The end.'); toks=lines.flatMap(l=>storyTok(l.ja));
+  if(freshW.length&&toks.length+5>=50){ nw=freshW[0]; add(`${k(A)}は ${k(nw)}が ほしいです。`,[A,nw]); }
+  add('おしまい。',[]); toks=lines.flatMap(l=>storyTok(l.ja));
+  // answers are settled once the whole story is written, so a later line can't make a wrong choice right
+  qs.forEach(q=>{ if(q.lazyEat){ q.opts=shuf([q.lazyEat,...eats.filter(x=>x!==q.lazyEat&&!lines.some(l=>l.pics.includes(x))).slice(0,2)]); }
+    if(q.lazyLike){ q.a=cast.filter(x=>(likes[x]||[]).includes(q.lazyLike)); q.opts=cast; if(q.a.length===cast.length) q.drop=true; } });
+  for(let i=qs.length-1;i>=0;i--) if(qs[i].drop||!qs[i].opts||qs[i].opts.length<2||qs[i].opts.every(o=>qs[i].a.includes(o))) qs.splice(i,1);
+  S.storyLast=[...used,...last].slice(0,6);
   return {lines,qs,nw,from:A,total:toks.length,known:toks.length-(nw?1:0)};
 }
 function playStory(lines,onLine){ if(!synth) return; try{ synth.cancel(); lines.forEach((l,i)=>{ const u=new SpeechSynthesisUtterance(l.ja); u.lang='ja-JP'; if(jaVoice) u.voice=jaVoice; u.rate=.8; u.onstart=()=>onLine&&onLine(i); synth.speak(u); }); }catch(e){} }
 function openStory(){
+  // build 18 (playtest: testers at 175 and 195 words never found the scroll): the button is always there; what a story needs is taught here
+  if(SENDERS.filter(learned).length>=2&&!learned('ikimasu')&&needFirst(['ikimasu'],openStory,'Story scroll',closeSheet)) return;
+  if(learned('ikimasu')&&!lLearned('p_ni')){ keepIn=true; openSheet(`<div class="ctop"><span class="step">Story scroll</span>${closeBtn}</div>
+      <div class="prompt" lang="ja" style="font-size:24px">カフェ<span class="hit">に</span> いきます。</div>
+      <div class="note"><b lang="ja">に</b> ${LW.p_ni.en}. Stories use it all the time.</div><button class="big go" id="niOk">Got it</button>`,false);
+    speak('カフェに いきます'); $('niOk').onclick=()=>{ lLearn('p_ni','カフェに いきます'); openStory(); }; return; }
   let st=makeStory();
   if(!st){ keepIn=true; openSheet(`<div class="ctop"><span class="step">Story scroll</span>${closeBtn}</div><div class="note">Stories need two residents, a place to go, and the doing word <span lang="ja">いきます</span> with <span lang="ja">に</span>. Tell a resident to go somewhere first, then come back.</div>`,false); return; }
   const pct=Math.floor(st.known/st.total*100), en=(S.staff&&S.staff.story||0)<2;
@@ -6705,7 +6742,7 @@ function openStory(){
       <div class="row" style="gap:8px;justify-content:center;margin:10px 0">${opts.map(o=>`<button class="choice" data-sq="${o}" style="width:86px;padding:4px">${pictureSVG(o)}</button>`).join('')}</div><div class="note" id="note"></div>
       <button class="big go" id="sqNew">Another story</button>`,false);
     speak(x.q); $('sqQ').onclick=()=>speak(x.q); $('sqNew').onclick=()=>openStory();
-    card.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{ if(over) return; if(b.dataset.sq===x.a){ over=true; b.classList.add('yes'); speak(wordOf(x.a).kana); setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${wordOf(x.a).kana}</span>`,'good'); }
+    card.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{ if(over) return; if(x.a.includes(b.dataset.sq)){ over=true; b.classList.add('yes'); speak(wordOf(b.dataset.sq).kana); const also=x.a.filter(y=>y!==b.dataset.sq&&opts.includes(y)); also.forEach(y=>{ const o=card.querySelector(`[data-sq="${y}"]`); o&&o.classList.add('yes'); }); setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${wordOf(b.dataset.sq).kana}</span>${also.length?` <small>(and <span lang="ja">${also.map(y=>wordOf(y).kana).join('、')}</span> too)</small>`:''}`,'good'); }
       else { b.classList.add('no'); b.disabled=true; setNoteHTML('Not quite. Read the story again if you like.','warm'); } }); };
 }
 // ==== build 16 (Amelia, Dec 19): phrasebook, travel scenes, と・の・も, すき, kanji you'll see ====
@@ -6713,12 +6750,12 @@ const PHRASES=['misete','oshiete','matte','kaite','mouichido','yukkuri','ikitai'
 const TRAVEL_W=['doko','massugu','migi','hidari','yoyaku','pasupooto','heya','kagi'];
 const strip=t=>toHira(clean(t||'')).replace(/[\s、。！？!?,.・]/g,'');
 // learn what a scene needs first, one word at a time, then come straight back
-function needFirst(ids,back,title){ const miss=ids.filter(x=>!learned(x)); if(!miss.length) return false; const id=miss[0];
+function needFirst(ids,back,title,notNow){ const miss=ids.filter(x=>!learned(x)); if(!miss.length) return false; const id=miss[0];
   keepIn=true; openSheet(`<div class="ctop"><span class="step">${title}</span>${closeBtn}</div>
     <div class="prompt">First, a few words you'll need here</div>
     <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${miss.map(x=>`<span style="width:62px;text-align:center"><span class="pic" style="width:56px;height:56px;display:block">${pictureSVG(x)}</span><small>${gloss(x)||''}</small></span>`).join('')}</div>
     <button class="big go" id="nfGo">Learn <span lang="ja">${wordOf(id).kana}</span></button><button class="big alt" id="nfBack">Not now</button>`,false);
-  $('nfGo').onclick=()=>{ cookBack={id,back}; startLesson(id,'meet'); }; $('nfBack').onclick=()=>openPhrasebook(); return true; }
+  $('nfGo').onclick=()=>{ cookBack={id,back}; startLesson(id,'meet'); }; $('nfBack').onclick=()=>notNow?notNow():openPhrasebook(); return true; }
 function openPhrasebook(pop){
   const got=[...PHRASES,...TRAVEL_W].filter(learned), st=S.staff||(S.staff={});
   keepIn=true; openSheet(`<div class="ctop"><span class="step">Travel phrasebook</span>${closeBtn}</div>
@@ -6847,7 +6884,7 @@ function openLikes(){
     const f=order[i], fk=wordOf(f).kana, who=SENDERS.filter(x=>learned(x)&&ART[x]).sort(()=>Math.random()-.5)[0]||'onna', theirs=Math.random()<.6, q=`${fk}が すきですか？`; let over=false;
     keepIn=true; openSheet(`<div class="ctop"><span class="step">${T} · ${i+1} of ${order.length}</span>${closeBtn}</div>
       <div class="row" style="justify-content:center"><span style="width:90px">${pictureSVG(f)}</span></div>
-      <div class="wbrow" style="margin:4px 0"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${artOf(who)}</svg></span><div class="wbtxt"><b lang="ja">${wordOf(who).kana}</b><button class="hear" id="lkLine" lang="ja" style="font-size:17px">${q}</button>${en?`<span class="ja2" style="font-family:inherit">Do you like ${gloss(f)||'it'}?</span>`:''}</div></div>
+      <div class="wbrow" style="margin:4px 0"><span class="wbpic"><svg viewBox="-50 -84 100 96" class="fit">${artOf(who)}</svg></span><div class="wbtxt"><b lang="ja">${wordOf(who).kana}</b><button class="hear" id="lkLine" lang="ja" style="font-size:17px">${q}</button>${en?`<span class="ja2" style="font-family:inherit">Do you like ${enOr(f)}?</span>`:''}</div></div>
       <div class="prompt">Answer for yourself: there's no wrong answer.</div>
       <div style="display:grid;gap:6px"><button class="choice" data-a="y" lang="ja" style="font-size:18px;padding:8px">${LIKE_YES}</button><button class="choice" data-a="n" lang="ja" style="font-size:18px;padding:8px">${LIKE_NO}</button></div>
       ${f==='saamon'?`<div class="note">For the trip: <span lang="ja">サーモンが すきじゃないです。</span> (I don't like salmon.)</div>`:MEAT.has(f)?`<div class="note">Handy on the trip: <span lang="ja">にくは たべません。</span> (I don't eat meat.)</div>`:''}
@@ -6879,9 +6916,9 @@ function openTNM(){
   if(ppl.length<2||things.length<3){ keepIn=true; openSheet(`<div class="ctop"><span class="step">${T}</span>${closeBtn}</div><div class="note">This needs two residents and a few food words. Come back once your village has a few more.</div><button class="big alt" id="tB">Back</button>`,false); $('tB').onclick=()=>openPhrasebook(); return; }
   const pick=a=>a[Math.floor(Math.random()*a.length)], two=a=>a.slice().sort(()=>Math.random()-.5).slice(0,2);
   const mk={
-    to:()=>{ const [a,b]=two(things); return {p:'と',pics:[a,'+',b],pre:`${wordOf(a).kana}`,post:` ${wordOf(b).kana}を ください。`,en:`${gloss(a)||''} and ${gloss(b)||''}, please.`}; },
-    no:()=>{ const a=pick(ppl), b=own.length?pick(own):pick(things); return {p:'の',pics:[a,'→',b],pre:`${wordOf(a).kana}`,post:` ${wordOf(b).kana}です。`,en:`It's the ${gloss(a)||''}'s ${gloss(b)||''}.`}; },
-    mo:()=>{ const [a,b]=two(ppl), f=pick(things); return {p:'も',pics:[a,b,f],lead:`${wordOf(a).kana}は ${wordOf(f).kana}が すきです。`,pre:`${wordOf(b).kana}`,post:` ${wordOf(f).kana}が すきです。`,en:`The ${gloss(b)||''} likes ${gloss(f)||''} too.`}; }};
+    to:()=>{ const [a,b]=two(things); return {p:'と',pics:[a,'+',b],pre:`${wordOf(a).kana}`,post:` ${wordOf(b).kana}を ください。`,en:`${enOr(a)} and ${enOr(b)}, please.`}; },
+    no:()=>{ const a=pick(ppl), b=own.length?pick(own):pick(things); return {p:'の',pics:[a,'→',b],pre:`${wordOf(a).kana}`,post:` ${wordOf(b).kana}です。`,en:`It's the ${enOr(a)}'s ${enOr(b)}.`}; },
+    mo:()=>{ const [a,b]=two(ppl), f=pick(things); return {p:'も',pics:[a,b,f],lead:`${wordOf(a).kana}は ${wordOf(f).kana}が すきです。`,pre:`${wordOf(b).kana}`,post:` ${wordOf(f).kana}が すきです。`,en:`The ${enOr(b)} likes ${enOr(f)} too.`}; }};
   const order=['to','no','mo','to','no','mo','to','no'].sort(()=>Math.random()-.5).map(k=>mk[k]()); let i=0, got=0;
   const step=()=>{ if(i>=order.length) return sceneEnd(T,`${got} of ${order.length} on the first try. <span lang="ja">と</span> joins, <span lang="ja">の</span> owns, <span lang="ja">も</span> adds "too".`,'と・の・も！',openTNM);
     const x=order[i], id={'と':'p_to','の':'p_no','も':'p_mo'}[x.p], isNew=!lLearned(id), opts=['と','の','も','が'].sort(()=>Math.random()-.5); let first=true, over=false;
@@ -7093,7 +7130,7 @@ function ticketStart(){
   const pick=sts.slice().sort(()=>Math.random()-.5).slice(0,4);
   keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('Ticket counter','kippuuriba')}</span>${closeBtn}</div>
     <div class="prompt">Where do you want to go today?</div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${pick.map(st=>`<button class="choice" data-go="${st}" style="padding:6px;background:#fff;display:grid;place-items:center;gap:2px"><span style="width:84px">${pictureSVG(st)}</span><span lang="ja" style="font-size:16px">${wordOf(st).kana}</span></button>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${pick.map(st=>`<button class="choice" data-go="${st}" style="padding:6px;background:#fff;display:grid;place-items:center;gap:2px"><span style="width:84px">${pictureSVG(st)}</span><span lang="ja" style="font-size:${wordOf(st).kana.length>7?13:16}px;line-height:1.2;text-align:center;overflow-wrap:anywhere">${wordOf(st).kana}</span></button>`).join('')}</div>
     <button class="big alt" id="tkBack">Back inside the station</button>`,false);
   card.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>ticketAsk(b.dataset.go));
   $('tkBack').onclick=()=>openStationIn();
@@ -7476,7 +7513,26 @@ const ENDING_STEPS=[
   ['Listen every day.','Three minutes a day with NHK\u2019s free Easy Japanese. The Media page has songs and shows with your village words.','https://www.nhk.or.jp/lesson/','NHK Easy Japanese'],
   ['Go.','Read the signs, count your yen, order your coffee, find the station. You practiced all of it here.','',''],
 ];
-const endingReady=()=>!!S&&!S.ending&&WORDS.every(w=>learned(w.id));
+// build 18 (playtest: Write a word reached the ending in 18 minutes without using any of it). Research on transfer says words stick
+// when they are used where they'll be needed, so the last letter waits for the words AND one go at each trip scene.
+const goPlace=(id,fn)=>()=>learned(id)?fn():startLesson(id,'meet');
+const TRIP=[
+  {t:'Ride a train',ja:'でんしゃに のります',done:()=>Object.keys(S.rides||{}).length>0,go:goPlace('eki',()=>openStationIn())},
+  {t:'Order a drink at the café',ja:'カフェで ちゅうもん',done:()=>Object.keys(S.usual||{}).some(k=>k!=='_skip'),go:goPlace('kafe',()=>openCafe())},
+  {t:'Cook something at home',ja:'いえで りょうり',done:()=>Object.keys(S.cooked||{}).length>0,go:goPlace('ie',()=>enterHouse())},
+  {t:'Try on clothes',ja:'ふくを きます',done:()=>Object.keys(S.closet||{}).length>0,go:goPlace('youfukuya',()=>openBoutique())},
+  {t:'Check in at a hotel',ja:'ホテルの チェックイン',done:()=>!!(S.staff&&S.staff.hotel),go:goPlace('hoteru',()=>hotelScene())},
+  {t:'Ask the way',ja:'みちを ききます',done:()=>!!(S.staff&&S.staff.way),go:()=>wayScene()},
+  {t:'Read a story scroll',ja:'おはなしを よみます',done:()=>!!(S.staff&&S.staff.story),go:()=>openStory()}];
+function openTrip(){
+  const n=TRIP.filter(t=>t.done()).length, words=WORDS.filter(w=>learned(w.id)).length;
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">Before the trip · ${n} of ${TRIP.length}</span>${closeBtn}</div>
+    <div class="note" style="margin:0 0 6px">Do each of these once, the way you will in Japan. The village's last letter comes when you know every word <i>and</i> this list is done.</div>
+    <div style="display:grid;gap:6px">${TRIP.map((t,i)=>`<button class="choice${t.done()?' yes':''}" data-tr="${i}" style="padding:8px 10px;text-align:left;display:flex;align-items:center;gap:8px"><b style="font-size:20px">${t.done()?'✓':'○'}</b><span>${t.t}<br><small lang="ja">${t.ja}</small></span></button>`).join('')}</div>
+    <div class="note">${words} of ${WORDS.length} words so far.</div>`,false);
+  card.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>TRIP[+b.dataset.tr].go());
+}
+const endingReady=()=>!!S&&!S.ending&&WORDS.every(w=>learned(w.id))&&TRIP.every(t=>t.done());
 function endingCheck(){
   if(!endingReady()) return;
   if(sheet.classList.contains('open')||placing){ setTimeout(endingCheck,5000); return; }
@@ -7503,6 +7559,13 @@ function openEnding(step,i){
       lLearned('p_ga')&&'You can tell someone what to do: <span lang="ja">ねこが たべます</span>.',
       (S.shoesOff||0)>0&&'You can take your shoes off at the door: <span lang="ja">くつを ぬぎます</span>.',
       WEEK.every(learned)&&'You can read the days of the week on a calendar.',
+      LINE_ORDER.some(learned)&&`You can read a real train map: ${LINE_ORDER.filter(learned).length} lines and ${Object.values(LINES).flatMap(x=>x.st.map(y=>y[0])).filter((x,i,a)=>a.indexOf(x)===i&&learned(x)).length} stations, from Tokyo to Hakone, Kyoto, Osaka and the airport.`,
+      Object.keys(S.rides||{}).length&&`You bought tickets and rode to ${Object.keys(S.rides).length} ${Object.keys(S.rides).length===1?'station':'stations'}.`,
+      (S.staff&&(S.staff.hotel||S.staff.way))&&'You can check in at a hotel and ask the way: <span lang="ja">えきに いきたいです</span>.',
+      PHRASES.filter(learned).length&&`You have ${PHRASES.filter(learned).length} ready-made phrases, like <span lang="ja">もういちど いってください</span>.`,
+      Object.keys(S.closet||{}).length&&`You can shop for clothes and say what you wear: <span lang="ja">${wordOf(Object.keys(S.closet)[0]).kana}を ${wordOf(SLOT_VERB[CLOTHES[Object.keys(S.closet)[0]].slot]||'kimasu').kana}</span>.`,
+      learned('suki')&&'You can say what you like and don\u2019t: <span lang="ja">サーモンが すきじゃないです</span>.',
+      (S.staff&&S.staff.story)&&`You read ${S.staff.story} story ${S.staff.story===1?'scroll':'scrolls'}.`,
       `You know ${WORDS.filter(w=>learned(w.id)).length} words.`].filter(Boolean);
     openSheet(top('Look how far you\u2019ve come')+`<ul class="ecan">${lines.map(x=>`<li>${x}</li>`).join('')}</ul>
       <div class="note" style="font-size:16px;color:var(--ink)">That\u2019s a real start. Next come more verbs, real sentences, and real people. Here\u2019s where to find them.</div>
@@ -7623,7 +7686,8 @@ function openMenu(){
     <button class="big alt" id="wantedBtn">Wanted list · ${(ALL.wanted||[]).length}</button>
     <div class="note" id="note"></div>
     <div class="step" style="margin-top:6px">Settings</div>
-    ${learned('ikimasu')?'<button class="big alt" id="storyBtn" style="background:#fff3c4">Story scroll</button>':''}
+    ${SENDERS.filter(learned).length>=2?'<button class="big alt" id="storyBtn" style="background:#fff3c4">Story scroll</button>':''}
+    ${Object.keys(S.words).length>=20?`<button class="big alt" id="tripBtn" style="background:#cfe8f3">Before the trip · ${TRIP.filter(t=>t.done()).length} of ${TRIP.length}</button>`:''}
     <button class="big alt" id="kanjiBtn">Kanji signs · ${ALL.kanji?'on':'off'}</button>
     <div class="note">Optional. Shows kanji on the calendar, price tags and number words, just to recognize. You never need them.</div>
     <div class="note">Your towns save themselves on this device.</div>
@@ -7639,13 +7703,13 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 17</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 18</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
   $('myWordsBtn').onclick=()=>openMyWords();
   $('kanjiBtn').onclick=()=>{ ALL.kanji=!ALL.kanji; save(); openMenu(); };
-  { const lb=$('littleBtn'); if(lb) lb.onclick=()=>openShelf(); const sb=$('storyBtn'); if(sb) sb.onclick=()=>openStory(); }
+  { const lb=$('littleBtn'); if(lb) lb.onclick=()=>openShelf(); const sb=$('storyBtn'); if(sb) sb.onclick=()=>openStory(); const tb=$('tripBtn'); if(tb) tb.onclick=()=>openTrip(); }
   $('mediaBtn').onclick=()=>openMedia();
   { const sb=$('stepsBtn'); if(sb) sb.onclick=()=>openEnding(3); }
   $('wantedBtn').onclick=()=>openWanted();
@@ -8176,7 +8240,7 @@ function welcomeBack(away){
 load(); VH=ALL.zoomH||560; mailTick(0); render(); scrollBack(); welcome();
 if(S.welcomed&&awaySince&&Date.now()-awaySince>=AWAY_MS) setTimeout(()=>welcomeBack(Date.now()-awaySince),600);
 // build 9: once, point out that residents can now be told what to do
-setTimeout(()=>{ try{ endingCheck(); }catch(e){} },6000);
+setTimeout(()=>{ try{ endingCheck(); }catch(e){} },6000); setInterval(()=>{ try{ endingCheck(); }catch(e){} },60000); // build 18: trip scenes finish without a new word
 setTimeout(()=>{ if(S.welcomed&&!tipSeen('tell9')&&!(S.told>0)&&!sheet.classList.contains('open')&&!placing&&TELLERS().some(canTell)){ markTip('tell9'); toast('','New: tap a resident, then tap <b>Tell</b>. Tell them what to do, and they do it.'); } },9000);
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
