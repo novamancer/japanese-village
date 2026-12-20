@@ -660,6 +660,9 @@ const WORDS = [
   {id:'yoyaku',    kana:'よやく', alt:[], kanji:['予約'], en:'reservation', home:'travel'},
   {id:'pasupooto', kana:'パスポート', alt:['ぱすぽーと'], kanji:[], en:'passport', home:'travel'},
   {id:'heya',      kana:'へや', alt:[], kanji:['部屋'], en:'room', home:'travel'},
+  {id:'hikouki',   kana:'ひこうき', alt:[], kanji:['飛行機'], en:'airplane', home:'travel'},
+  {id:'naha',      kana:'なは', alt:[], kanji:['那覇'], en:'Naha (Okinawa’s main city, on an island)', home:'travel'},
+  {id:'haneda',    kana:'はねだ', alt:[], kanji:['羽田'], en:'Haneda (Tokyo’s airport)', home:'travel'},
   {id:'kagi',      kana:'かぎ', alt:[], kanji:['鍵'], en:'key', home:'travel'},
   {id:'tabemasu',  kana:'たべます',   alt:['たべる'], kanji:['食べます'], en:'eat', home:'verb'},
   {id:'nomimasu',  kana:'のみます',   alt:['のむ'],   kanji:['飲みます'], en:'drink', home:'verb'},
@@ -752,6 +755,18 @@ const WORDS = [
   {id:'ln_nara', kana:'ならせん', alt:[], kanji:['奈良線'], en:'Nara Line (JR, Kyoto to Nara, letter D)', home:'rail'},
   {id:'ln_kyoto', kana:'きょうとせん', alt:[], kanji:['JR京都線'], en:'JR Kyoto Line (Kyoto to Osaka, letter A)', home:'rail'},
   {id:'ln_loop', kana:'おおさかかんじょうせん', alt:[], kanji:['大阪環状線'], en:'Osaka Loop Line (JR, the loop around Osaka, letter O)', home:'rail'},
+  // build 17 (Amelia's route): Hakone, Kawaguchiko, and the airport lines home from KIX
+  {id:'ln_romance', kana:'ロマンスカー', alt:['ろまんすかー'], kanji:['ロマンスカー'], en:'Romancecar (Odakyu limited express, Shinjuku to Hakone, letters OH)', home:'rail'},
+  {id:'ln_fuji', kana:'ふじかいゆう', alt:['ふじえくすかーしょん','富士回遊'], kanji:['富士回遊'], en:'Fuji Excursion (limited express, Shinjuku to Kawaguchiko by Mt Fuji, letters FJ)', home:'rail'},
+  {id:'ln_haruka', kana:'はるか', alt:['ハルカ'], kanji:['はるか'], en:'Haruka (JR limited express to Kansai Airport, letter S)', home:'rail'},
+  {id:'ln_nankai', kana:'なんかいでんてつ', alt:['なんかい','南海'], kanji:['南海電鉄'], en:'Nankai Railway (Namba to Kansai Airport, letters NK)', home:'rail'},
+  {id:'st_odawara', kana:'おだわら', alt:[], kanji:['小田原'], en:'Odawara (a castle town, the door to Hakone)', home:'rail'},
+  {id:'st_hakoneyumoto', kana:'はこねゆもと', alt:[], kanji:['箱根湯本'], en:'Hakone-Yumoto (hot spring town in the mountains)', home:'rail'},
+  {id:'st_otsuki', kana:'おおつき', alt:[], kanji:['大月'], en:'Otsuki (where the Fuji line begins)', home:'rail'},
+  {id:'st_kawaguchiko', kana:'かわぐちこ', alt:[], kanji:['河口湖'], en:'Kawaguchiko (the lake at the foot of Mt Fuji)', home:'rail'},
+  {id:'st_namba', kana:'なんば', alt:[], kanji:['難波'], en:'Namba (Osaka’s south side, near Dotonbori)', home:'rail'},
+  {id:'st_hineno', kana:'ひねの', alt:[], kanji:['日根野'], en:'Hineno (the last stop before the airport bridge)', home:'rail'},
+  {id:'st_kansaiairport', kana:'かんさいくうこう', alt:[], kanji:['関西空港'], en:'Kansai Airport (KIX, on an island in the sea)', home:'rail'},
   {id:'st_shibuya', kana:'しぶや', alt:[], kanji:['渋谷'], en:'Shibuya (the famous scramble crossing)', home:'rail'},
   {id:'st_omotesando', kana:'おもてさんどう', alt:[], kanji:['表参道'], en:'Omotesando (a tree-lined shopping avenue)', home:'rail'},
   {id:'st_shimbashi', kana:'しんばし', alt:[], kanji:['新橋'], en:'Shimbashi (the old steam train plaza)', home:'rail'},
@@ -2187,6 +2202,10 @@ ART.ln_yamanote=()=>trainFace('#9ACD32','JY');
 ART.ln_nara=()=>trainFace('#a37640','D');
 ART.ln_kyoto=()=>trainFace('#026ea8','A');
 ART.ln_loop=()=>trainFace('#ca474f','O');
+ART.ln_romance=()=>trainFace('#2288CC','OH');
+ART.ln_fuji=()=>trainFace('#d7261e','FJ');
+ART.ln_haruka=()=>trainFace('#1f7ac0','S');
+ART.ln_nankai=()=>trainFace('#f08a2e','NK');
 ART.ln_shinkansen=()=>G(`
   <path d="M-46 -8 V-40 Q-46 -54 -30 -56 L10 -58 Q40 -58 48 -22 Q50 -8 36 -8 Z" fill="#ffffff"/>
   <path d="M-46 -26 H44" fill="none" stroke="#1d5fb3" stroke-width="5"/>
@@ -2217,6 +2236,16 @@ ART.st_nishikujo=()=>lm(`<circle cx="0" cy="-40" r="28" fill="#7db7e0"/><path d=
 ART.st_tennoji=()=>lm(`<path d="M-20 0 V-72 H6 V-60 H16 V-40 H24 V0 Z" fill="#c7d6e2"/><path d="M-14 -62 h14 M-14 -50 h14 M-14 -38 h28 M-14 -26 h28 M-14 -14 h28" fill="none" stroke="#fff" stroke-width="3"/>`,'O01','#ca474f');
 ART.st_tsuruhashi=()=>lm(`<path d="M-44 -10 Q0 -40 44 -10" fill="none" stroke="#d94f4f" stroke-width="6"/><ellipse cx="0" cy="-52" rx="18" ry="11" fill="#fff"/><path d="M14 -56 q12 -10 18 -2" fill="none" stroke-width="3"/><circle cx="31" cy="-60" r="3" fill="#d94f4f"/><path d="M-16 -52 l-18 6 M-4 -42 v12 M4 -42 v12" fill="none" stroke-width="3"/>`,'O04','#ca474f');
 ART.st_osakajokoen=()=>lm(`<path d="M-40 0 H40 L32 -14 H-32 Z" fill="#cfc6ba"/><rect x="-24" y="-34" width="48" height="20" fill="#fff"/><path d="M-32 -34 H32 L22 -46 H-22 Z" fill="#5a8a8a"/><rect x="-14" y="-60" width="28" height="14" fill="#fff"/><path d="M-22 -60 H22 L12 -74 H-12 Z" fill="#5a8a8a"/><path d="M-10 -74 l-4 -6 M10 -74 l4 -6" fill="none" stroke="#f0c33c" stroke-width="3"/>`,'O07','#ca474f');
+ART.st_odawara=()=>lm(`<path d="M-30 0 V-22 H30 V0 Z" fill="#e7e2d8"/><path d="M-36 -22 L0 -40 L36 -22 Z" fill="#5b7a8c"/><path d="M-18 -40 V-54 H18 V-40" fill="#fff"/><path d="M-26 -54 L0 -70 L26 -54 Z" fill="#5b7a8c"/><path d="M-6 0 V-12 H6 V0" fill="${L}"/>`,'OH47','#2288CC',true);
+ART.st_hakoneyumoto=()=>lm(`<path d="M-34 -14 q34 22 68 0 v6 q-34 18 -68 0 z" fill="#9fc6ec"/><path d="M-14 -24 q-6 -10 0 -18 q6 -8 0 -18 M0 -24 q-6 -10 0 -18 q6 -8 0 -18 M14 -24 q-6 -10 0 -18 q6 -8 0 -18" fill="none" stroke="#c7d6e2" stroke-width="4"/>`,'OH51','#2288CC',true);
+ART.st_otsuki=()=>lm(`<path d="M-40 0 L-12 -46 L4 -24 L18 -40 L40 0 Z" fill="#8fbf7a"/><path d="M-12 -46 l-6 10 h12 z" fill="#fff"/>`,'FJ01','#d7261e',true);
+ART.st_kawaguchiko=()=>lm(`<path d="M-40 -16 L-10 -66 H10 L40 -16 Z" fill="#7d9fc9"/><path d="M-10 -66 H10 L18 -52 q-6 6 -10 0 q-4 6 -8 0 q-4 6 -8 0 q-6 6 -10 0 Z" fill="#fff"/><path d="M-44 -10 q44 14 88 0 v10 h-88 z" fill="#9fc6ec"/>`,'FJ18','#d7261e',true);
+ART.st_namba=()=>lm(`<rect x="-28" y="-62" width="56" height="62" fill="#3b3550"/><rect x="-22" y="-56" width="44" height="14" rx="3" fill="#f7a8c0"/><rect x="-22" y="-36" width="18" height="12" rx="3" fill="#ffd96b"/><rect x="2" y="-36" width="20" height="12" rx="3" fill="#9fc6ec"/>`,'NK01','#f08a2e',true);
+ART.st_hineno=()=>lm(`<path d="M-40 -10 H40" fill="none" stroke-width="5"/><path d="M-30 -10 q30 -40 60 0" fill="none" stroke-width="3"/><path d="M-44 0 q44 12 88 0" fill="#9fc6ec"/>`,'S45','#1f7ac0');
+ART.st_kansaiairport=()=>lm(`<path d="M-44 -30 L36 -40 q10 0 10 6 q0 6 -10 6 L-44 -20 Z" fill="#fff"/><path d="M-8 -36 L-24 -60 h10 l20 22 z M-8 -26 L-20 -6 h10 l16 -22 z M-40 -28 l-6 -14 h7 l8 12 z" fill="#c7d6e2"/><path d="M-44 0 q44 10 88 0" fill="none" stroke="#9fc6ec" stroke-width="4"/>`,'S47','#1f7ac0');
+ART.hikouki=()=>G(`<path d="M-46 -34 L34 -46 q12 0 12 8 q0 8 -12 8 L-46 -26 Z" fill="#fff"/><path d="M-4 -42 L-22 -72 h12 l24 28 z M-4 -28 L-18 -2 h12 l18 -28 z M-42 -32 l-6 -16 h8 l10 14 z" fill="#9fc6ec"/>${face(24,-38,4)}`);
+ART.naha=()=>G(`<path d="M-44 -14 q44 -20 88 0 v14 h-88 z" fill="#9fc6ec"/><path d="M-26 -18 q26 -16 52 0 z" fill="#f2d9a0"/><path d="M6 -22 q-2 -26 4 -46" fill="none" stroke="#a37640" stroke-width="5"/><path d="M10 -68 q-20 -6 -28 6 M10 -68 q18 -8 28 4 M10 -68 q-6 -14 -20 -16 M10 -68 q12 -12 24 -10" fill="none" stroke="#5aa469" stroke-width="5"/>`);
+ART.haneda=()=>G(`<rect x="-40" y="-36" width="80" height="34" rx="4" fill="#e7e2d8"/><path d="M-40 -36 h80" fill="none"/><path d="M-32 -26 h64 M-32 -16 h64" fill="none" stroke="#9fc6ec" stroke-width="4"/><path d="M10 -40 V-72 M2 -72 h16" fill="none" stroke-width="3"/><path d="M-20 -60 L14 -66 q6 0 6 3 q0 3 -6 3 L-20 -56 Z" fill="#fff"/>`);
 ART.st_shinimamiya=()=>lm(`<path d="M-18 0 L-8 -56 H8 L18 0 Z" fill="#c7d6e2"/><path d="M-12 -56 H12 V-72 H-12 Z" fill="#e7e2d8"/><path d="M0 -72 V-84" fill="none" stroke-width="3"/><path d="M-12 -30 h24" fill="none" stroke-width="3"/>`,'O19','#ca474f');
 
 const CARD_ART={};
@@ -3437,6 +3466,12 @@ const WANTS=[
   {from:['pengin'], want:'reitouko', needs:['koori','yuki']},                      // then a freezer for his home
   {from:['uma'], want:'hoshikusa', needs:['kusa']},                         // the horse: hay, dried grass
   {from:['uma'], want:'umaya', needs:['naya']},                             // build 8: the horse sees the barn and wants a stable of its own
+  // build 17 (Amelia: "if you give a mouse a cookie"): more strands that branch, cross and loop
+  {from:['koneko','akachan'], want:'gyuunyuu', needs:['ushi']},             // a cow moves in: the kitten (or the baby) wants milk
+  {from:['nezumi'], want:'chiizu', needs:['gyuunyuu']},                     // milk arrives: the mouse wants cheese (and the kitchen gets it too)
+  {from:['kuma'], want:'hachimitsu', needs:['hachinosu']},                  // crosses the farm strand: the bear smells the hive too
+  {from:['ahiru','kame'], want:'fune', needs:['kawa']},                     // a river: the duck or turtle wants a boat on it
+  {from:['onna'], want:'panya', needs:['toosuto']},                         // loops back to town: after toast, someone wants a bakery
 ];
 const WANT_IDS=new Set(WANTS.filter(r=>!r.hearts).map(r=>r.want));
 // build 8 (Newbie and the Storyteller: Look around gave away wishes before the story asked for them).
@@ -3464,7 +3499,8 @@ function askWish(only){
     if(only&&!r.hearts) continue;
     if(!r.hearts&&(!learned('mailbox')||letters().filter(l=>!l.done).length>=MAIL_CAP)) continue;
     const f=wishFrom(r,only); if(!f) continue;
-    letters().push({kind:r.hearts?'heart':'want',want:r.want,from:f,read:false,done:false,at:now()}); save(); render(); return true;
+    const saw=r.hearts?null:(r.needs||[]).filter(learned).sort((a,b)=>((S.words[b]||{}).learnedAt||0)-((S.words[a]||{}).learnedAt||0))[0];
+    letters().push(Object.assign({kind:r.hearts?'heart':'want',want:r.want,from:f,read:false,done:false,at:now()},saw?{saw}:{})); save(); render(); return true;
   }
   return false;
 }
@@ -3485,6 +3521,9 @@ function answerLetters(id){
   const ls=letters().filter(x=>x.want===id&&!x.done&&x.kind!=='recipe'); if(!ls.length) return;
   ls.forEach(l=>{l.done=true;l.read=true}); save(); render();
   const l=ls[0]; setTimeout(()=>toast(wordOf(l.from).kana,l.kind==='sun'?'あったかい！ ありがとう！':'ありがとう！'),3400);
+  // build 17 (wish web): a neighbor notices, and says so in words she knows
+  if(WANT_IDS.has(id)||l.story){ const o=SENDERS.filter(x=>learned(x)&&x!==l.from&&!isDue(x)).sort(()=>Math.random()-.5)[0];
+    if(o) setTimeout(()=>{ if(!learned(id)) return; toast(wordOf(o).kana,`<span lang="ja">${wordOf(l.from).kana}、よかったね！ ${wordOf(id).kana}、いいな。</span>`); if(placeOf(o)&&!insideOf(o)) sayBubble(o,'いいな！'); },8200); }
 }
 // Mail timing (Amelia, Dec 18): one letter every 10 minutes while she plays, and one a day while she is away.
 // Each letter is a resident asking for something new; at most 5 unanswered letters wait at once.
@@ -5834,6 +5873,8 @@ function letterText(l){
     :l.kind==='sun'?['こんにちは！','とても さむいです。',`<b>${w.kana}</b>が ほしいです。`]
     :l.want==='kippu'?['たいへん！',`<b>${w.kana}</b>が ありません！`]
     :l.kind==='heart'?['いつも ありがとう！','だいすき！','<b>'+w.kana+'</b>が ほしいな。']
+    :l.story?['こんにちは！','おはなしの',`<b>${w.kana}</b>が ほしいです！`]
+    :l.saw&&wordOf(l.saw)?['こんにちは！',`<b>${wordOf(l.saw).kana}</b>を みました！`,`<b>${w.kana}</b>が ほしいです。`]
     :l.via&&wordOf(l.via)?['こんにちは！',`${wordOf(l.via).kana}は <b>${w.kana}</b>が ほしいって。`]:['こんにちは！',`<b>${w.kana}</b>が ほしいです。`];
   return {html:body.map(x=>`<p>${x}</p>`).join(''), say:body.join('').replace(/<[^>]+>/g,'')+f.kana+'より', sign:`${f.kana}より`};
 }
@@ -6148,7 +6189,8 @@ const TICKET_WORDS=['otona','ichimai'];
 // bullet train from Tokyo (Nozomi, reserved seat)
 const FARE_KIND={metro:180,jre:170,jrw:190}, SHIN_FARE={st_nagoya:11300,st_kyoto:14170,st_shinosaka:14720};
 function rideLine(st){ const ls=LINE_ORDER.filter(l=>learned(l)&&LINES[l].st.some(x=>x[0]===st)); return ls.find(l=>LINES[l].kind!=='shin')||ls[0]; }
-const fareOf=st=>{ const l=rideLine(st); return LINES[l].kind==='shin'?(SHIN_FARE[st]||14170):FARE_KIND[LINES[l].kind]; };
+const PVT_FARE={st_odawara:2200,st_hakoneyumoto:2470,st_otsuki:2600,st_kawaguchiko:4130,st_hineno:1800,st_kansaiairport:1490,st_namba:180,st_shinimamiya:180}; // build 17: limited-express fares, close to real
+const fareOf=st=>{ const l=rideLine(st); return LINES[l].kind==='shin'?(SHIN_FARE[st]||14170):PVT_FARE[st]||FARE_KIND[LINES[l].kind]||190; };
 function stationAsk(){ const need=STATION_NEEDS.find(id=>!learned(id)), empty=!STATION_NEEDS.some(learned);
   return {need, ask:need?[(empty?'まだ なにも ありません。':'')+STATION_ASK[need][0],(empty?"There's nothing here yet. ":'')+STATION_ASK[need][1]]:STATION_DONE}; }
 function stSign(id,x,y,w,bg,fg){ const W1=wordOf(id), K=ALL.kanji&&W1.kanji&&W1.kanji[0];
@@ -6606,6 +6648,66 @@ function tidyDone(who,misses){ speak('きれいに なりました！ ありが�
     <button class="big go" id="tdAgain">Play again</button><button class="big alt" id="tdBack">Back to the ${ui('living room','ima')}</button>`,false);
   $('tdAgain').onclick=()=>openTidy(); $('tdBack').onclick=()=>openLiving(); }
 
+// ==== build 17 (Amelia): story scrolls on demand, with audio. Built only from words she knows, checked at 98% known or
+// better, with at most one new word (only in a story long enough to hold it). A new word met in three stories becomes a letter.
+const STORY_PLACES=['kafe','mise','eki','ie','ike','umi','yama','hoteru','panya','youfukuya','kawa','naya'];
+const STORY_EATS=['pan','ringo','ninjin','tamago','gohan','onigiri','toosuto','candy','sakana','chiizu','hachimitsu','tsuna','ebi'];
+const STORY_DRINKS=['koohii','mizu','gyuunyuu','kaferate','mirukutii','koucha'];
+const storyTok=line=>line.replace(/[。、！？]/g,' ').split(/\s+/).filter(Boolean).flatMap(t=>{ const m=t.match(/^(.+?)(は|が|を|に|で|と|も)$/); return m&&m[1].length>0?[m[1],m[2]]:[t]; });
+function makeStory(){
+  const pick=a=>a[Math.floor(Math.random()*a.length)], ok=x=>wordOf(x)&&learned(x)&&!isDue(x);
+  const ppl=SENDERS.filter(x=>ok(x)&&ART[x]).sort(()=>Math.random()-.5), places=STORY_PLACES.filter(ok), eats=STORY_EATS.filter(ok), drinks=STORY_DRINKS.filter(ok);
+  const L=id=>lLearned(id), k=x=>wordOf(x).kana;
+  if(ppl.length<2||!places.length||!learned('ikimasu')||!L('p_ni')) return null;
+  const [A,B]=ppl, P=pick(places), lines=[], qs=[];
+  const add=(ja,pics,en)=>lines.push({ja,pics,en});
+  add(`${k(A)}は ${k(P)}に いきます。`,[A,P],`The ${gloss(A)} goes to the ${gloss(P)}.`); qs.push({q:`だれが ${k(P)}に いきますか？`,qen:`Who goes to the ${gloss(P)}?`,a:A,opts:ppl.slice(0,3)});
+  if(L('p_mo')) add(`${k(B)}も いきます。`,[B],`The ${gloss(B)} goes too.`); else add(`${k(B)}は ${k(P)}に いきます。`,[B,P],`The ${gloss(B)} goes to the ${gloss(P)}.`);
+  if(eats.length&&learned('tabemasu')){ const F=pick(eats); add(L('p_de')?`${k(P)}で ${k(F)}を たべます。`:`${k(A)}は ${k(F)}を たべます。`,[F],`They eat ${gloss(F)}${L('p_de')?' at the '+gloss(P):''}.`); if(eats.length>=3) qs.push({q:`なにを たべますか？`,qen:'What do they eat?',a:F,opts:[F,...eats.filter(x=>x!==F).sort(()=>Math.random()-.5).slice(0,2)]}); }
+  if(drinks.length&&learned('nomimasu')){ const D=pick(drinks); add(L('p_to')?`${k(A)}と ${k(B)}は ${k(D)}を のみます。`:`${k(A)}は ${k(D)}を のみます。`,[D],`${L('p_to')?'They both drink':'It drinks'} ${gloss(D)}.`); }
+  if(learned('suki')&&eats.length){ const F2=pick(eats); add(`${k(A)}は ${k(F2)}が すきです。`,[A,F2],`The ${gloss(A)} likes ${gloss(F2)}.`);
+    const F3=pick(eats.filter(x=>x!==F2).concat(drinks)); if(F3) add(`${k(B)}は ${k(F3)}が すきじゃないです。`,[B,F3],`The ${gloss(B)} doesn't like ${gloss(F3)}.`); }
+  // a third resident joins when there is one, so the story is long enough to carry a new word
+  if(ppl.length>=3){ const C=ppl[2]; add(`${k(C)}は ${k(P)}に いきます。`,[C,P],''); if(learned('suki')&&eats.length){ const F4=pick(eats); add(`${k(C)}は ${k(F4)}が すきです。`,[C,F4],''); if(L('p_mo')) add(`${k(B)}も ${k(F4)}が すきです。`,[B,F4],''); } }
+  if(eats.length&&learned('tabemasu')){ const F5=pick(eats); add(`${k(B)}は ${k(F5)}を たべます。`,[B,F5],''); }
+  const P2=pick(places.filter(x=>x!==P)); if(P2) add(`${k(A)}と ${k(B)}は ${k(P2)}に いきます。`.replace(L('p_to')?'@':`${k(A)}と ${k(B)}は`,`${k(A)}は`),[P2],`Then off to the ${gloss(P2)}.`);
+  // the one new word, preferring one she has already met in a story, so it comes back
+  const met=S.storyMet||(S.storyMet={}), held=new Set([...WORDS.filter(w=>indoor(w.id)).map(w=>w.id),...COUNTERS,...NOT_THINGS,...COLOR_IDS,'iro']);
+  const fresh=WORDS.filter(w=>!learned(w.id)&&ART[w.id]&&!w.num&&!held.has(w.id)&&!heldWish(w.id)).map(w=>w.id).sort((a,b)=>(met[b]||0)-(met[a]||0)||Math.random()-.5);
+  let toks=lines.flatMap(l=>storyTok(l.ja)), nw=null;
+  if(fresh.length&&toks.length+5>=50){ nw=fresh[0]; add(`${k(A)}は ${k(nw)}が ほしいです。`,[A,nw],`The ${gloss(A)} wants a ${wordOf(nw).en}.`); }
+  add('おしまい。',[],'The end.'); toks=lines.flatMap(l=>storyTok(l.ja));
+  return {lines,qs,nw,from:A,total:toks.length,known:toks.length-(nw?1:0)};
+}
+function playStory(lines,onLine){ if(!synth) return; try{ synth.cancel(); lines.forEach((l,i)=>{ const u=new SpeechSynthesisUtterance(l.ja); u.lang='ja-JP'; if(jaVoice) u.voice=jaVoice; u.rate=.8; u.onstart=()=>onLine&&onLine(i); synth.speak(u); }); }catch(e){} }
+function openStory(){
+  let st=makeStory();
+  if(!st){ keepIn=true; openSheet(`<div class="ctop"><span class="step">Story scroll</span>${closeBtn}</div><div class="note">Stories need two residents, a place to go, and the doing word <span lang="ja">いきます</span> with <span lang="ja">に</span>. Tell a resident to go somewhere first, then come back.</div>`,false); return; }
+  const pct=Math.floor(st.known/st.total*100), en=(S.staff&&S.staff.story||0)<2;
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">Story scroll</span>${closeBtn}</div>
+    <div class="scroll" style="background:#fff8ec;border:3px solid ${L};border-radius:14px;padding:10px 12px">
+    ${st.lines.map((l,i)=>`<div class="sline" data-sl="${i}" style="display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px">${l.pics.slice(0,2).map(x=>`<span style="width:34px;flex:none">${pictureSVG(x)}</span>`).join('')}<span lang="ja" style="font-size:19px;${l.pics.includes(st.nw)?'':''}">${st.nw&&l.pics.includes(st.nw)?l.ja.replace(wordOf(st.nw).kana,`<u>${wordOf(st.nw).kana}</u>`):l.ja}</span></div>`).join('')}
+    </div>
+    <div class="note" style="margin:4px 0">${st.known} of ${st.total} words you know (${pct}%)${st.nw?`. New word: <span lang="ja">${wordOf(st.nw).kana}</span>, ${wordOf(st.nw).en}.`:'.'} Tap a line to hear it.</div>
+    <button class="big go" id="stPlay">▶ Read it to me</button>${st.qs.length?'<button class="big alt" id="stQ">A question about the story</button>':''}<button class="big alt" id="stNew">Another story</button>`,false);
+  const hl=i=>card.querySelectorAll('[data-sl]').forEach(x=>x.style.background=+x.dataset.sl===i?'#fff3c4':'');
+  card.querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{ hl(+x.dataset.sl); speak(st.lines[+x.dataset.sl].ja); });
+  $('stPlay').onclick=()=>playStory(st.lines,hl); $('stNew').onclick=()=>openStory();
+  const ss=S.staff||(S.staff={}); ss.story=(ss.story||0)+1;
+  st.lines.forEach(l=>l.pics.forEach(x=>{ if(learned(x)) enc(x,'story'); }));
+  if(st.nw){ const met=S.storyMet||(S.storyMet={}); met[st.nw]=(met[st.nw]||0)+1;
+    // met in three stories: the resident writes asking for it
+    if(met[st.nw]>=3&&learned('mailbox')&&letters().filter(l=>!l.done).length<MAIL_CAP&&!letters().some(l=>l.want===st.nw&&!l.done)){ letters().push({kind:'want',want:st.nw,from:st.from,story:1,read:false,done:false,at:now()}); met[st.nw]=0; setTimeout(()=>toast('','A letter came to your mailbox!','ポストに てがみが きました！'),1500); } }
+  save();
+  const q=$('stQ'); if(q) q.onclick=()=>{ const x=st.qs[Math.floor(Math.random()*st.qs.length)], opts=[...new Set(x.opts)].sort(()=>Math.random()-.5); let over=false;
+    keepIn=true; openSheet(`<div class="ctop"><span class="step">Story scroll · a question</span>${closeBtn}</div>
+      <button class="hear" id="sqQ" lang="ja" style="font-size:20px">${x.q}</button>${en?`<div class="en">${x.qen}</div>`:''}
+      <div class="row" style="gap:8px;justify-content:center;margin:10px 0">${opts.map(o=>`<button class="choice" data-sq="${o}" style="width:86px;padding:4px">${pictureSVG(o)}</button>`).join('')}</div><div class="note" id="note"></div>
+      <button class="big go" id="sqNew">Another story</button>`,false);
+    speak(x.q); $('sqQ').onclick=()=>speak(x.q); $('sqNew').onclick=()=>openStory();
+    card.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{ if(over) return; if(b.dataset.sq===x.a){ over=true; b.classList.add('yes'); speak(wordOf(x.a).kana); setNoteHTML(`<span class="okmark">✓</span><span lang="ja">${wordOf(x.a).kana}</span>`,'good'); }
+      else { b.classList.add('no'); b.disabled=true; setNoteHTML('Not quite. Read the story again if you like.','warm'); } }); };
+}
 // ==== build 16 (Amelia, Dec 19): phrasebook, travel scenes, と・の・も, すき, kanji you'll see ====
 const PHRASES=['misete','oshiete','matte','kaite','mouichido','yukkuri','ikitai','tabetai','nomitai','mitai','suki'];
 const TRAVEL_W=['doko','massugu','migi','hidari','yoyaku','pasupooto','heya','kagi'];
@@ -7149,13 +7251,23 @@ const LINES={
     st:[['st_tennoji','JR-O01'],['st_tsuruhashi','JR-O04'],['st_osakajokoen','JR-O07'],['st_osaka','JR-O11'],['st_nishikujo','JR-O14'],['st_shinimamiya','JR-O19']],
     pts:[[196,852],[250,822],[250,774],[128,748],[50,796],[112,852]], path:'M76 748 H224 Q250 748 250 774 V826 Q250 852 224 852 H76 Q50 852 50 826 V774 Q50 748 76 748 Z'},
 };
-const LINE_ORDER=['ln_ginza','ln_yamanote','ln_shinkansen','ln_nara','ln_kyoto','ln_loop'];
+// build 17: station numbers checked against each station's page (OH01/OH47/OH51, FJ01/FJ18, JR-S45/JR-S47, NK01/NK03/NK32); line colors close to the real ones
+Object.assign(LINES,{
+  ln_romance:{code:'OH', color:'#2288CC', ink:'#fff', kind:'pvt', runs:'しんじゅく → おだわら → はこねゆもと',
+    st:[['st_shinjuku','OH01'],['st_odawara','OH47'],['st_hakoneyumoto','OH51']], pts:[[70,120],[34,440],[34,490]], path:'M70 120 H34 V490'},
+  ln_fuji:{code:'FJ', color:'#d7261e', ink:'#fff', kind:'pvt', runs:'しんじゅく → おおつき → かわぐちこ',
+    st:[['st_shinjuku',''],['st_otsuki','FJ01'],['st_kawaguchiko','FJ18']], pts:[[70,120],[96,300],[96,372]], path:'M70 120 L50 140 V280 L96 300 V372'},
+  ln_haruka:{code:'S', color:'#1f7ac0', ink:'#fff', kind:'jrw', runs:'てんのうじ → ひねの → かんさいくうこう',
+    st:[['st_tennoji',''],['st_hineno','JR-S45'],['st_kansaiairport','JR-S47']], pts:[[196,852],[196,930],[250,970]], path:'M196 852 V930 L236 970 H250'},
+  ln_nankai:{code:'NK', color:'#f08a2e', ink:'#fff', kind:'pvt', runs:'なんば → しんいまみや → かんさいくうこう',
+    st:[['st_namba','NK01'],['st_shinimamiya','NK03'],['st_kansaiairport','NK32']], pts:[[150,794],[112,852],[250,994]], path:'M150 794 L112 852 V994 H250'}});
+const LINE_ORDER=['ln_ginza','ln_yamanote','ln_shinkansen','ln_nara','ln_kyoto','ln_loop','ln_romance','ln_fuji','ln_haruka','ln_nankai'];
 // where each station's name sits on the map [dx, dy, anchor]
 const ST_LABEL={st_shibuya:[-8,18,'end'],st_omotesando:[0,-12,'middle'],st_shimbashi:[0,22,'middle'],st_ginza:[-10,4,'end'],st_kanda:[-10,4,'end'],st_ueno:[-10,-6,'end'],st_asakusa:[0,-12,'middle'],
   st_tokyo:[14,-12,'start'],st_akihabara:[12,4,'start'],st_ikebukuro:[0,-12,'middle'],st_shinjuku:[12,4,'start'],st_harajuku:[12,4,'start'],st_shinagawa:[0,22,'middle'],
   st_shinyokohama:[14,4,'start'],st_nagoya:[14,4,'start'],st_kyoto:[0,-14,'middle'],st_shinosaka:[14,4,'start'],st_inari:[12,-4,'start'],st_nara:[0,22,'middle'],
-  st_osaka:[-10,-8,'end'],st_nishikujo:[12,4,'start'],st_tennoji:[0,22,'middle'],st_tsuruhashi:[-12,4,'end'],st_osakajokoen:[-12,4,'end'],st_shinimamiya:[0,22,'middle']};
-const AREA_LABEL=[['とうきょう','Tokyo','東京',20,22],['きょうと','Kyoto','京都',20,560],['おおさか','Osaka','大阪',20,700]];
+  st_osaka:[-10,-8,'end'],st_odawara:[12,4,'start'],st_hakoneyumoto:[12,4,'start'],st_otsuki:[12,4,'start'],st_kawaguchiko:[0,22,'middle'],st_namba:[-10,4,'end'],st_hineno:[-12,4,'end'],st_kansaiairport:[0,-14,'middle'],st_nishikujo:[12,4,'start'],st_tennoji:[0,22,'middle'],st_tsuruhashi:[-12,4,'end'],st_osakajokoen:[-12,4,'end'],st_shinimamiya:[0,22,'middle']};
+const AREA_LABEL=[['とうきょう','Tokyo','東京',20,22,'st_tokyo'],['きょうと','Kyoto','京都',20,560,'st_kyoto'],['おおさか','Osaka','大阪',20,700,'st_osaka'],['はこね','Hakone','箱根',14,522,'st_hakoneyumoto']];
 const linesOf=st=>LINE_ORDER.filter(l=>LINES[l].st.some(([x])=>x===st));
 const numOf=(st,l)=>(LINES[l].st.find(([x])=>x===st)||[])[1]||'';
 const lineReady=l=>{ const k=LINE_ORDER.indexOf(l); if(k<=0) return true; const p=LINE_ORDER[k-1], sts=LINES[p].st.map(([x])=>x);
@@ -7167,6 +7279,7 @@ const stOpen=st=>linesOf(st).some(learned);
 function stBadge(l,st,sz){ const L1=LINES[l], n=numOf(st,l); if(!n) return '';
   if(L1.kind==='metro') return `<span class="sbadge metro" style="border-color:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><b>${L1.code}</b><i>${n.slice(1)}</i></span>`;
   if(L1.kind==='jre') return `<span class="sbadge jre" style="border-color:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><b style="background:#000;color:#fff">${L1.code}</b><i>${n.slice(2)}</i></span>`;
+  if(L1.kind==='pvt') return `<span class="sbadge metro" style="border-color:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><b style="font-size:.3em">${L1.code}</b><i>${n.slice(L1.code.length)}</i></span>`;
   return `<span class="sbadge jrw" style="background:${L1.color};width:${sz}px;height:${sz}px;font-size:${sz}px"><small>JR</small><b>${L1.code}</b><i>${n.slice(4)}</i></span>`; }
 // build 12 (Lia: "in time folks ask us in town what line they need to take", as the knowledge test and refresh):
 // a resident says 「しぶやに いきたいです。」 (I want to go to Shibuya) and she picks or writes a line that stops there.
@@ -7216,7 +7329,26 @@ function trainTransfer(tr){
     const r=$('trMap').parentNode; r.insertAdjacentHTML('afterbegin','<button class="big go" id="taNext" style="flex:1">Another traveler</button>'); $('taNext').onclick=()=>trainAsk(); };
   draw();
 }
+// build 17: the Okinawa trick question. No train goes to なは: it's on an island, so you fly from はねだ.
+function okinawaTrick(){
+  const who=SENDERS.filter(x=>learned(x)&&ART[x]).sort(()=>Math.random()-.5)[0]||'onna', Q='なはに いきたいです。', mine=LINE_ORDER.filter(learned).sort(()=>Math.random()-.5).slice(0,3);
+  const NO='でんしゃは ありません。ひこうきです！'; S.okiAt=Date.now(); save(); let over=false;
+  keepIn=true; openSheet(`<div class="ctop"><span class="step">${ui('The train map','eki')} · a traveler</span>${closeBtn}</div>
+    <div style="display:flex;align-items:center;gap:10px"><svg viewBox="-50 -90 100 100" style="width:90px;flex:none"><g class="art">${artOf(who)}</g></svg>
+      <button class="hear" id="okQ" lang="ja" style="font-size:20px">${Q}</button><span style="width:60px">${pictureSVG('naha')}</span></div>
+    ${learned('naha')?'':`<div class="en">I want to go to Naha.</div>`}
+    <div class="prompt">Which line goes there?</div>
+    <div class="lchips">${mine.map(l=>{ const L1=LINES[l]; return `<button class="choice lchip on" data-ok="${l}"><span class="lbadge" style="background:${L1.color};color:${L1.ink}">${L1.code||'新'}</span><span lang="ja">${wordOf(l).kana}</span></button>`; }).join('')}
+      <button class="choice lchip on" data-ok="no" lang="ja">✈︎ ${NO}</button></div><div class="note" id="note"></div>
+    <div class="row"><button class="link" id="okMap">Back to the map</button></div>`,false);
+  speak(Q); $('okQ').onclick=()=>speak(Q); $('okMap').onclick=()=>openMap();
+  card.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{ if(over) return; if(b.dataset.ok==='no'){ over=true; b.classList.add('yes'); speak(NO); ['naha','hikouki','haneda'].forEach(x=>enc(x,'train'));
+      setNoteHTML(`<span class="okmark">✓</span>Trick question! <span lang="ja">なは</span> is in Okinawa, on an island: no train goes there. You fly from <span lang="ja">はねだ</span> (Haneda). <span lang="ja">${wordOf(who).kana}: ひこうきですね！ ありがとう！</span>`,'good');
+      $('okMap').parentNode.insertAdjacentHTML('afterbegin','<button class="big go" id="okNext" style="flex:1">Another traveler</button>'); $('okNext').onclick=()=>trainAsk(); }
+    else { b.classList.add('no'); b.disabled=true; setNoteHTML(`<span lang="ja">${wordOf(b.dataset.ok).kana}</span> doesn't go to <span lang="ja">なは</span>. Look at the map: is <span lang="ja">なは</span> on it at all?`,'warm'); } });
+}
 function trainAsk(){
+  if(LINE_ORDER.filter(learned).length>=3&&Date.now()-(S.okiAt||0)>DAY&&Math.random()<.2) return okinawaTrick();
   const sts=askStations(); if(!sts.length) return openMap();
   if(Math.random()<.45){ const tr=transferPair(); if(tr) return trainTransfer(tr); }
   const pool=sts.filter(x=>x!==lastAskSt), st=(pool.length?pool:sts)[Math.floor(Math.random()*(pool.length||sts.length))]; lastAskSt=st;
@@ -7254,7 +7386,7 @@ function mapSVG(){
   const K=ALL.kanji;
   let g='';
   // areas
-  for(const [ja,en,kj,x,y] of AREA_LABEL){ const lab=learned('st_'+(en==='Tokyo'?'tokyo':en==='Kyoto'?'kyoto':'osaka'))?ja:en; g+=`<text x="${x}" y="${y}" class="marea">${K?kj+' ':''}${lab}</text>`; }
+  for(const [ja,en,kj,x,y,sid] of AREA_LABEL){ if(!['st_tokyo','st_kyoto','st_osaka'].includes(sid)&&!LINE_ORDER.some(l=>lineSeen(l)&&LINES[l].st.some(([q])=>q===sid))) continue; const lab=learned(sid)?ja:en; g+=`<text x="${x}" y="${y}" class="marea">${K?kj+' ':''}${lab}</text>`; }
   // lines: learned in their real color, the next one dashed and faint, later ones a pale hint
   for(const l of LINE_ORDER){ const L1=LINES[l], on=learned(l), open=lineReady(l);
     if(L1.kind==='shin') g+=`<path d="${L1.path}" fill="none" stroke="${on?L1.color:'#c9c1b6'}" stroke-width="${on?11:7}" stroke-linejoin="round" ${on?'':`stroke-dasharray="${open?'10 7':'3 7'}" opacity="${open?.9:.5}"`} data-line="${l}"/>${on?`<path d="${L1.path}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`:''}`;
@@ -7270,7 +7402,7 @@ function mapSVG(){
     if(on) g+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="mst${worn?' worn':''}" lang="ja">${K?wordOf(st).kanji[0]:wordOf(st).kana}</text>`;
     else if(open) g+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="mst q">？</text>`;
     g+=`<circle cx="${x}" cy="${y}" r="16" fill="transparent" data-st="${st}" class="mhit"/>`; }
-  return `<svg viewBox="0 0 360 880" class="tmap" role="img" aria-label="The train map">${g}</svg>`;
+  return `<svg viewBox="0 0 360 ${LINE_ORDER.slice(8).some(lineSeen)?1012:880}" class="tmap" role="img" aria-label="The train map">${g}</svg>`;
 }
 let mapFocus=null;
 function openMap(focus){
@@ -7491,6 +7623,7 @@ function openMenu(){
     <button class="big alt" id="wantedBtn">Wanted list · ${(ALL.wanted||[]).length}</button>
     <div class="note" id="note"></div>
     <div class="step" style="margin-top:6px">Settings</div>
+    ${learned('ikimasu')?'<button class="big alt" id="storyBtn" style="background:#fff3c4">Story scroll</button>':''}
     <button class="big alt" id="kanjiBtn">Kanji signs · ${ALL.kanji?'on':'off'}</button>
     <div class="note">Optional. Shows kanji on the calendar, price tags and number words, just to recognize. You never need them.</div>
     <div class="note">Your towns save themselves on this device.</div>
@@ -7506,13 +7639,13 @@ function openMenu(){
       <button class="big alt" id="micCheck">Check the microphone</button>
       <div class="note">Shows whether this phone lets the game hear you.</div>
     </details>
-    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 16</div>
+    <div class="note" style="font-size:12px;margin-top:8px">Japanese Village · version 17</div>
     <div class="note" style="font-size:12px;margin-top:10px">Word look-up uses the <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> dictionary files. These files are the property of the <a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group</a>, and are used in conformance with the Group's <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licence</a> (CC BY-SA 4.0). Word frequency ranks come from <a href="https://www.npmjs.com/package/@langle/ja" target="_blank" rel="noopener">@langle/ja</a> (CC BY-SA 4.0), built from FrequencyWords by Hermit Dave (OpenSubtitles 2018), the Leipzig Corpora Collection, Tatoeba and Wiktionary.</div>`,false);
   $('kanaBtn').onclick=()=>openKana();
   $('howBtn').onclick=()=>openIntro(0,true);
   $('myWordsBtn').onclick=()=>openMyWords();
   $('kanjiBtn').onclick=()=>{ ALL.kanji=!ALL.kanji; save(); openMenu(); };
-  { const lb=$('littleBtn'); if(lb) lb.onclick=()=>openShelf(); }
+  { const lb=$('littleBtn'); if(lb) lb.onclick=()=>openShelf(); const sb=$('storyBtn'); if(sb) sb.onclick=()=>openStory(); }
   $('mediaBtn').onclick=()=>openMedia();
   { const sb=$('stepsBtn'); if(sb) sb.onclick=()=>openEnding(3); }
   $('wantedBtn').onclick=()=>openWanted();

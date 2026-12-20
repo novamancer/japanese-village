@@ -1,4 +1,4 @@
-Next: Amelia plays build 16 (phrasebook, travel scenes, と・の・も, すき, kanji you'll see) and tells us what to tune.
+Next: Amelia plays build 17 (story scrolls, Hakone/Fuji/KIX trains, the wish web) and tells us what to tune.
 
 # Japanese Village notes
 
@@ -69,3 +69,10 @@ Doing words, Tell the village, げんかん, the bedroom calendar, kanji signs. 
 - Likes and dislikes (phrasebook + café "Chat about food"): Xが すきですか？ answered for herself; resident replies with わたしも; ends with AとBが すきです. サーモン added (food) with the trip line サーモンが すきじゃないです.
 - と・の・も: picture fill-in; learns p_to/p_no/p_mo; also on the Little words shelf.
 - Kanji you'll see (kanji signs on): 18 real signs (出口 入口 駅 改札 切符 円 肉 魚 男 女 お手洗い 営業中 準備中 禁煙 押 引 右 左), recognition only.
+
+
+## Build 17 (Dec 19 2026, live): story scrolls, more trains, the wish web
+- Story scroll (menu, once いきます is learned): a short story built from her own residents, places and food; ▶ reads it aloud line by line; shows "N of M words you know"; at most one new word, only when the story has 50+ words (so it stays at 98%+); a question about the story. A new word met in three stories becomes a letter (おはなしの Xが ほしいです！).
+- Trains: Romancecar (OH01 しんじゅく, OH47 おだわら, OH51 はこねゆもと), Fuji Excursion (FJ01 おおつき, FJ18 かわぐちこ), Haruka (JR-S45 ひねの, JR-S47 かんさいくうこう), Nankai (NK01 なんば, NK03 しんいまみや, NK32 かんさいくうこう). Numbers checked against station pages; colors and fares close to real. Map grows to show the airport.
+- Okinawa trick question in Help a traveler: なはに いきたいです → でんしゃは ありません。ひこうきです！ (new words ひこうき, なは, はねだ).
+- Wish web: five new strands (cow → milk for the kitten or baby → cheese for the mouse; the bear and the hive cross the farm strand; river → boat; toast → bakery). Letters now say what set a wish off (うしを みました！). When a wish comes true, a neighbor notices (〜、よかったね！ 〜、いいな。).
