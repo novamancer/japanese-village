@@ -1,8 +1,18 @@
-Next: a real travel scene at the station: buying a ticket to a map station (〜まで、おとな いちまい), using the lines and stations you know.
+Next: the fashion boutique (inside, try-on, clothes words, and "what will you wear?" on the calendar).
 
 # Japanese Village notes
 
 One short note per build, newest first. Live game: https://novamancer.github.io/japanese-village/
+
+## Build 13 (live Dec 19 2026): inside the station
+- **Go inside the station** from the えき. It starts empty, and the station attendant (えきいん) asks for one thing at a time: ticket counter, ticket gates, platform, exit.
+- **Buy a ticket:** pick where to go from the stations you know. The attendant asks いらっしゃいませ。どちらまでですか？ and you answer 「しぶやまで、おとな いちまい。」 (まで is a new little word). If you leave a part out, the attendant says the full line back. Then you listen to the fare and pay it in coins. Fares are close to real ones: about ¥170 to ¥190 for a short ride, and ¥11,300 to ¥14,720 for the bullet train from Tokyo.
+- **Ride:** tap your ticket at the gates (ピッ). On the platform you hear まもなく、でんしゃが まいります。, the train pulls in in its line's color, and you get on. You arrive to 「しぶや、しぶやです。」 and the station's sign.
+- **People-watching:** sit on the bench. Three residents stroll past, some eating or drinking something. A neighbor says いい てんきですね。, you answer そうですね, and then you answer two questions about who you saw. Watch again for new people.
+- **Station signs:** find エーに でぐち (exit A2) among real-style yellow exit signs, or read what a sign says (でぐち, いりぐち, トイレ).
+- **Changing trains:** some travelers on the train map now say 「あさくさから はらじゅくまで いきたいです。」. You pick the first line, the station to change at (のりかえ), and the second line.
+- **Kanji signs on:** the station signs show 出口, 入口, 改札 and 切符売場, with the kana in small letters above.
+- New words: きっぷうりば, かいさつ, ホーム, でぐち, いりぐち, えきいん, おとな, いちまい. New little word: まで.
 
 ## Build 12 (live Dec 19 2026): going places, writing back, and the alarm clock
 - **Tell, with places (に and で):** a new doing word, いきます. 「うさぎが カフェに いきます」 sends the rabbit walking to the cafe. 「うさぎが カフェで たべます」 has it eat there, and ホテルで ねます puts it to sleep there. Places are the buildings in your town. に and で are learned the first time you use them.
